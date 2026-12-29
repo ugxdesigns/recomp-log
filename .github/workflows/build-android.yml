@@ -32,6 +32,9 @@ jobs:
           if [ ! -f android/app/google-services.json ]; then
             echo "::error::android/app/google-services.json is missing. Download it from the Firebase console (see the guide) and add it to the repo."; exit 1
           fi
+          if ! grep -q '"client_type": 3' android/app/google-services.json; then
+            echo "::error::google-services.json has no web sign-in client. In Firebase, turn on Authentication > Google, then download google-services.json again."; exit 1
+          fi
 
       - name: Build the web app and copy it into Android
         run: |
