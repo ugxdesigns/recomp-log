@@ -419,6 +419,42 @@ label.ed-flags input { margin-top: 3px; flex: none; }
   .tabs button { font-size: 16px; letter-spacing: .02em; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* phone layout: room for Android's status and navigation bars, compact sticky header */
+:root { --sa-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px)); --sa-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)); --sa-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px)); --sa-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px)); }
+.top { padding-top: calc(14px + var(--sa-top)); }
+.wrap { padding-left: max(16px, var(--sa-left)); padding-right: max(16px, var(--sa-right)); padding-bottom: calc(96px + var(--sa-bottom)); }
+body.resting .wrap { padding-bottom: calc(170px + var(--sa-bottom)); }
+.rest { padding-bottom: var(--sa-bottom); }
+.days { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(60px, 1fr); overflow-x: auto; scrollbar-width: none; }
+.days::-webkit-scrollbar { display: none; }
+.top .goal { transition: opacity .15s; }
+@media (max-width: 480px) {
+  .wrap { padding-left: max(12px, var(--sa-left)); padding-right: max(12px, var(--sa-right)); }
+  .top { padding: calc(8px + var(--sa-top)) 0 8px; }
+  .brand h1 { font-size: 23px; }
+  .pill { font-size: 12px; padding: 2px 8px; }
+  .goal { margin-top: 6px; gap: 2px 10px; }
+  .goal .label { font-size: 13px; }
+  #goal-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .tabs { margin-top: 8px; padding: 2px; }
+  .tabs button { padding: 7px 0; font-size: 15px; }
+  .top.scrolled .goal { display: none; }
+  section.view { padding-top: 12px; }
+  .days { gap: 5px; }
+  .days button { padding: 6px 2px; border-radius: 8px; }
+  .days button b { font-size: 16px; }
+  .days button span { font-size: 11px; }
+  .daytitle h2 { font-size: 22px; }
+  .logbar { gap: 6px; }
+  .logbar label { font-size: 13px; }
+  .logbar input[type="date"] { height: 36px; font-size: 15px; }
+  .lightbar { font-size: 13px; padding: 5px 4px 5px 10px; gap: 8px; }
+  .lightbar .btn, .light-on .btn { height: 32px; padding: 0 10px; font-size: 13px; }
+  .plate-btn { height: 42px; font-size: 16px; }
+  .plate.big { height: 40px; min-width: 50px; font-size: 15px; }
+  .rest-clock { font-size: 34px; }
+  .rest-btns button { height: 40px; min-width: 56px; padding: 0 12px; }
+}
 /* standalone app */
 .standalone #sync-pill:not(.err) { display: none; }
 .linkbtn { color: var(--accent); text-decoration: underline; cursor: pointer; font-weight: 600; }
@@ -1723,6 +1759,12 @@ function bindShell() {
   $('#setup-root').addEventListener('change', e => { if (e.target.name === 'dir') syncSetupDir(); if (e.target.name === 'bu') $('#su-wl').textContent = 'Current weight (' + e.target.value + ')'; });
   bindPlanEditor();
   bindTimer(); bindLightDay(); bindRate(); bindApp();
+  const topEl = $('#top');
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY, on = topEl.classList.contains('scrolled');
+    if (!on && y > 140) topEl.classList.add('scrolled');
+    else if (on && y < 24) topEl.classList.remove('scrolled');
+  }, { passive: true });
   // Phones keep pages open for days: when the date changes, follow it (unless a date was picked on purpose).
   const rollDay = () => {
     const t = todayIso(); if (t === state.today) return;

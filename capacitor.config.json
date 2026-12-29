@@ -10,6 +10,10 @@
     "LocalNotifications": {
       "smallIcon": "ic_stat_timer",
       "iconColor": "#2F6B4F"
+    },
+    "SystemBars": {
+      "insetsHandling": "css",
+      "style": "DEFAULT"
     }
   }
 }
