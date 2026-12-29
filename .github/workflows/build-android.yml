@@ -27,6 +27,12 @@ jobs:
       - name: Install
         run: npm ci
 
+      - name: Check the Firebase config
+        run: |
+          if [ ! -f android/app/google-services.json ]; then
+            echo "::error::android/app/google-services.json is missing. Download it from the Firebase console (see the guide) and add it to the repo."; exit 1
+          fi
+
       - name: Build the web app and copy it into Android
         run: |
           node scripts/build.mjs

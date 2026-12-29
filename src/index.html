@@ -455,6 +455,32 @@ body.resting .wrap { padding-bottom: calc(170px + var(--sa-bottom)); }
   .rest-clock { font-size: 34px; }
   .rest-btns button { height: 40px; min-width: 56px; padding: 0 12px; }
 }
+/* welcome, sign up and sign in */
+.welcome { max-width: 420px; margin: 0 auto; padding: 28px 4px 24px; text-align: center; }
+.wl-logo { width: 84px; height: 84px; margin: 6px auto 16px; border-radius: 22px; background: linear-gradient(#2a63d4, #1a4aa8); display: grid; place-items: center; box-shadow: 0 10px 24px rgba(31,86,195,.28); }
+.wl-logo svg { width: 58px; height: 50px; }
+.top.off { display: none; }
+.welcome-wrap { padding-top: var(--sa-top); }
+.welcome h2 { font-size: 34px; text-transform: uppercase; margin: 0; }
+.wl-tag { font-size: 17px; color: var(--muted); margin: 6px 0 22px; }
+.wl-points { list-style: none; padding: 0; margin: 0 0 26px; display: grid; gap: 10px; text-align: left; }
+.wl-points li { display: flex; gap: 12px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; font-size: 15px; }
+.wl-points li b { flex: none; width: 30px; height: 30px; border-radius: 8px; background: var(--accent-wash); color: var(--accent); display: grid; place-items: center; font-family: var(--display); font-size: 17px; }
+.wl-actions { display: grid; gap: 10px; }
+.wl-actions .btn { height: 50px; font-size: 17px; width: 100%; justify-content: center; }
+.gbtn { display: inline-flex; align-items: center; gap: 12px; background: var(--surface) !important; color: var(--ink) !important; border: 1px solid var(--line) !important; font-weight: 600; }
+.gbtn svg { width: 20px; height: 20px; flex: none; }
+.wl-sub { font-size: 14px; color: var(--muted); margin: 14px 0 0; }
+.wl-switch { margin-top: 18px; font-size: 15px; }
+.wl-switch button, .wl-skip { background: none; border: 0; padding: 6px; font: inherit; color: var(--accent); font-weight: 600; cursor: pointer; text-decoration: underline; }
+.wl-skip { color: var(--muted); font-weight: 500; font-size: 15px; }
+.wl-legal { font-size: 12px; color: var(--muted); margin-top: 20px; }
+.wl-back { display: block; margin: 0 0 8px; text-align: left; background: none; border: 0; color: var(--muted); font: inherit; font-size: 15px; padding: 4px 0; cursor: pointer; }
+.acct { display: flex; align-items: center; gap: 12px; }
+.acct .av { width: 40px; height: 40px; border-radius: 50%; background: var(--accent-wash); color: var(--accent); display: grid; place-items: center; font-family: var(--display); font-size: 20px; font-weight: 700; flex: none; }
+.acct small { display: block; color: var(--muted); }
+.btn.danger { background: var(--surface); color: var(--bad); border: 1px solid var(--bad); }
+.acct-btns .btn { height: 40px; font-size: 15px; padding: 0 16px; }
 /* standalone app */
 .standalone #sync-pill:not(.err) { display: none; }
 .linkbtn { color: var(--accent); text-decoration: underline; cursor: pointer; font-weight: 600; }
@@ -490,6 +516,10 @@ body.resting .wrap { padding-bottom: calc(170px + var(--sa-bottom)); }
 
   <section class="view on" id="view-loading">
     <div class="card empty" id="loading-msg">Loading your log…</div>
+  </section>
+
+  <section class="view" id="view-welcome">
+    <div id="welcome-root" class="welcome-wrap"></div>
   </section>
 
   <section class="view" id="view-setup">
@@ -1356,11 +1386,11 @@ const LS_MEMBER = 'recomp-profile-v1';
 // Drafts saved by earlier versions (weights filled in automatically, no reps) carry no version mark and are ignored.
 
 const state = {
-  role: null, mode: 'loading', readonly: false, noId: false, uid: null,
+  user: null, role: null, mode: 'loading', readonly: false, noId: false, uid: null,
   profile: null, sessions: {}, body: {}, ownerSettings: { inc: {}, units: {} }, ownerRoutine: null, ownerGoal: null,
   view: 'log', day: null, dayManual: false, date: todayIso(), dateManual: false, today: todayIso(), progressEx: null, progressGroup: 'all', loaded: {},
 };
-const ui = { active: {}, expanded: {}, editEx: null, openDays: {}, goalOpen: false, swapNotes: {}, focusName: false, barOpen: {}, appOpen: false, flash: '' };
+const ui = { active: {}, expanded: {}, editEx: null, openDays: {}, goalOpen: false, swapNotes: {}, focusName: false, barOpen: {}, appOpen: false, flash: '', authPage: 'start', authBusy: false, migrated: false };
 let db = null;
 let R = { days: PLAN, ex: EXERCISES, retired: [] };
 let G = OWNER_GOAL;
@@ -1416,9 +1446,19 @@ function restoreFrom(file) {
     const nOld = countLogged(state.sessions), wOld = Object.keys(state.body || {}).length;
     if ((nOld || wOld || state.profile) && !window.confirm('Replace the log on this phone (' + nOld + ' workouts, ' + wOld + ' weigh-ins) with this backup (' + nNew + ' workouts, ' + wNew + ' weigh-ins)?')) return;
     pending.clear(); timers.forEach(t => clearTimeout(t)); timers.clear();
+    const oldS = Object.keys(state.sessions || {}), oldB = Object.keys(state.body || {});
     state.profile = b.profile; state.sessions = b.sessions; state.body = b.body;
     state.dayManual = false; logSig = '';
-    try { lsWrite(); } catch (e) { flashNotice('There isn’t enough space on this phone to restore that backup.'); return; }
+    if (signedIn()) {
+      const jobs = [[base(), b.profile]];
+      Object.keys(b.sessions).forEach(k => jobs.push([sessPath(k), b.sessions[k]]));
+      Object.keys(b.body).forEach(k => jobs.push([bodyPath(k), b.body[k]]));
+      oldS.filter(k => !b.sessions[k]).forEach(k => jobs.push([sessPath(k), null]));
+      oldB.filter(k => !b.body[k]).forEach(k => jobs.push([bodyPath(k), null]));
+      (async () => { try { for (const j of jobs) await writeDoc(j[0], j[1]); } catch (e) { flashNotice('Part of the backup didn’t reach your account yet. It will retry when you’re online.'); } })();
+    } else {
+      try { lsWrite(); } catch (e) { flashNotice('There isn’t enough space on this phone to restore that backup.'); return; }
+    }
     applyRole(); render(); go('log');
     flashNotice('Restored ' + nNew + ' workout' + (nNew === 1 ? '' : 's') + ' and ' + wNew + ' weigh-in' + (wNew === 1 ? '' : 's') + '.');
   };
@@ -1430,8 +1470,10 @@ function lastBackupText() {
 }
 function appCard() {
   if (!STANDALONE) return '';
-  return '<details class="card acc" data-acc="app"' + (ui.appOpen ? ' open' : '') + '><summary><span><b>Backup' + (NA.native ? ' and rest alerts' : '') + '</b><small>' + esc(lastBackupText()) + '</small></span></summary><div class="stack" style="margin-top:12px">'
-    + '<p class="small" style="margin:0">Your log is saved on this phone only. Save a backup now and then (to Google Drive, email or Files) so you can move it to a new phone or get it back if the app is removed.</p>'
+  const acctLine = signedIn() ? 'Signed in as ' + (state.user.email || state.user.name) : lastBackupText();
+  return '<details class="card acc" data-acc="app"' + (ui.appOpen ? ' open' : '') + '><summary><span><b>' + (cloudOn() ? 'Account, backup' : 'Backup') + (NA.native ? ' and rest alerts' : '') + '</b><small>' + esc(acctLine) + '</small></span></summary><div class="stack" style="margin-top:12px">'
+    + accountHtml()
+    + '<p class="small" style="margin:0">' + (signedIn() ? 'Your log is saved to your account. You can also save a copy as a file (to Google Drive, email or Files).' : 'Your log is saved on this phone only. Save a backup now and then (to Google Drive, email or Files) so you can move it to a new phone or get it back if the app is removed.') + '</p>'
     + '<div class="selrow"><button type="button" class="btn" data-app="backup">Save a backup</button>'
     + '<label class="btn alt filebtn">Restore a backup<input type="file" accept=".json,application/json" data-app="restore"></label></div>'
     + (NA.native ? '<p class="small" style="margin:0">Rest alerts: <span id="alert-status" class="muted">checking…</span></p><div id="alert-fix"></div>' : '')
@@ -1462,6 +1504,178 @@ function bindApp() {
   }, true);
   // Back from the system settings screen: refresh what the card says.
   document.addEventListener('visibilitychange', () => { if (!document.hidden && state.view === 'plan') updateAlertStatus(); });
+}
+
+// ---------- Google account (optional): welcome, sign up, sign in, sync ----------
+const SIGNED_OUT = 'recomp-signed-out', LOCAL_CHOICE = 'recomp-local-choice';
+const G_LOGO = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+const APP_MARK = '<svg viewBox="270 290 484 420" aria-hidden="true"><g fill="#fff"><rect x="300" y="548" width="424" height="36" rx="18"/><rect x="322" y="470" width="44" height="192" rx="16"/><rect x="376" y="500" width="36" height="132" rx="14"/><rect x="658" y="470" width="44" height="192" rx="16"/><rect x="612" y="500" width="36" height="132" rx="14"/></g><path d="M420 420 L512 340 L604 420" fill="none" stroke="#fff" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function lsFlag(k) { try { return localStorage.getItem(k) === '1'; } catch (e) { return false; } }
+function setFlag(k, on) { try { if (on) localStorage.setItem(k, '1'); else localStorage.removeItem(k); } catch (e) {} }
+function cloudOn() { return !!(NA && NA.cloud); }
+function signedIn() { return state.mode === 'remote' && !!state.user; }
+
+async function startApp() {
+  if (cloudOn()) {
+    let u = null;
+    try { u = await NA.currentUser(); } catch (e) {}
+    if (u) { startCloud(u); return; }
+    if (lsFlag(SIGNED_OUT) || (!lsGet(LS_MEMBER) && !lsFlag(LOCAL_CHOICE))) { showWelcome('start'); return; }
+  }
+  startLocal('member');
+}
+function showWelcome(page) {
+  delete $('#setup-root').dataset.ready;
+  state.mode = 'welcome'; state.role = null; ui.authPage = page || 'start'; ui.authBusy = false;
+  render();
+}
+function startCloud(u) {
+  db = NA.makeDb();
+  delete $('#setup-root').dataset.ready;
+  setFlag(SIGNED_OUT, false); setFlag(LOCAL_CHOICE, false);
+  state.user = { uid: u.uid, email: u.email || '', name: u.displayName || '' };
+  state.uid = u.uid; state.role = 'member'; state.mode = 'remote'; state.readonly = false;
+  state.profile = null; state.sessions = {}; state.body = {}; state.loaded = {};
+  pending.clear(); timers.forEach(t => clearTimeout(t)); timers.clear();
+  logSig = ''; state.dayManual = false; ui.migrated = false;
+  clearTimeout(loadTimer);
+  loadTimer = setTimeout(() => { if (!allLoaded()) { $('#loading-msg').textContent = 'Can’t reach your account yet. Check your connection; the app keeps trying.'; } }, 10000);
+  $('#loading-msg').textContent = 'Loading your log…';
+  setSync('loading'); subscribeMember(); render();
+}
+// First load after signing in: workouts logged on this phone without an account go up to the account.
+// If the account already has a log, the phone's entries are offered with a button instead (renderNotice).
+function afterCloudLoad() {
+  if (ui.migrated || !signedIn()) return;
+  ui.migrated = true;
+  const d = lsGet(LS_MEMBER);
+  if (!d || state.profile || !d.profile) return;
+  const sess = d.sessions || {}, body = d.body || {};
+  state.profile = d.profile;
+  state.sessions = Object.assign({}, sess, state.sessions);
+  state.body = Object.assign({}, body, state.body);
+  applyRole();
+  const jobs = [[base(), d.profile]];
+  Object.keys(sess).forEach(k => { if (hasLogged(sess[k])) jobs.push([sessPath(k), sess[k]]); });
+  Object.keys(body).forEach(k => jobs.push([bodyPath(k), body[k]]));
+  (async () => {
+    try {
+      for (const j of jobs) await writeDoc(j[0], j[1]);
+      try { localStorage.removeItem(LS_MEMBER); } catch (e) {}
+      flashNotice('Your log from this phone is now saved to your account.');
+    } catch (e) { flashNotice('Some entries couldn’t be moved to your account yet. They’re still on this phone.'); }
+  })();
+  render();
+}
+async function doGoogle(btn) {
+  if (ui.authBusy) return;
+  const st = $('#wl-status') || null;
+  ui.authBusy = true;
+  const old = btn ? btn.innerHTML : '';
+  if (btn) { btn.disabled = true; btn.innerHTML = G_LOGO + ' Signing in…'; }
+  try {
+    const u = await NA.signInGoogle();
+    if (!u) return;
+    startCloud(u);
+    go('log');
+  } catch (e) {
+    const msg = /network/i.test(String(e && e.message)) ? 'No connection. Check your internet and try again.' : 'Google sign-in didn’t work. Try again.';
+    if (st) st.textContent = msg; else flashNotice(msg);
+  } finally {
+    ui.authBusy = false;
+    if (btn && document.body.contains(btn)) { btn.disabled = false; btn.innerHTML = old; }
+  }
+}
+function useWithoutAccount() {
+  setFlag(LOCAL_CHOICE, true); setFlag(SIGNED_OUT, false);
+  startLocal('member'); go('log');
+}
+async function signOutNow(btn) {
+  if (btn) { btn.disabled = true; btn.textContent = 'Signing out…'; }
+  try { await NA.signOut(); } catch (e) {}
+  db = null; state.user = null; state.uid = null; state.profile = null; state.sessions = {}; state.body = {};
+  pending.clear(); timers.forEach(t => clearTimeout(t)); timers.clear();
+  setFlag(SIGNED_OUT, true);
+  showWelcome('signin');
+}
+async function deleteAccountNow(btn) {
+  btn.disabled = true; btn.textContent = 'Deleting…';
+  const paths = Object.keys(state.sessions).map(sessPath).concat(Object.keys(state.body).map(bodyPath)).concat([base()]);
+  try {
+    await NA.stopSync();
+    await NA.deleteDocs(paths);
+    await NA.deleteAccount();
+  } catch (e) {
+    btn.disabled = false; btn.textContent = 'Delete account';
+    flashNotice(/cancel/i.test(String(e && e.message)) ? 'Account not deleted.' : 'The account couldn’t be deleted. Check your connection and try again.');
+    if (state.uid) subscribeMember();
+    return;
+  }
+  db = null; state.user = null; state.uid = null; state.profile = null; state.sessions = {}; state.body = {};
+  setFlag(SIGNED_OUT, true);
+  showWelcome('start');
+  flashNotice('Your account and everything in it were deleted.');
+}
+function renderWelcome() {
+  const root = $('#welcome-root');
+  const page = ui.authPage || 'start';
+  const legal = '<p class="wl-legal">By continuing you agree to the <a href="privacy.html">privacy policy</a>.</p>';
+  const gbtn = label => '<button type="button" class="btn gbtn" data-auth="google">' + G_LOGO + ' ' + label + '</button>';
+  let html;
+  if (page === 'signup') {
+    html = '<button type="button" class="wl-back" data-auth="start">← Back</button>'
+      + '<div class="wl-logo">' + APP_MARK + '</div><h2>Create your account</h2>'
+      + '<p class="wl-tag">Your log is backed up and follows you to any phone.</p>'
+      + '<div class="wl-actions">' + gbtn('Sign up with Google') + '</div>'
+      + '<p class="wl-sub">We only use your name and email to keep your log in your account.</p>'
+      + '<div class="wl-switch">Already have an account? <button type="button" data-auth="signin">Sign in</button></div>'
+      + '<button type="button" class="wl-skip" data-auth="local">Use without an account</button>' + legal;
+  } else if (page === 'signin') {
+    html = '<button type="button" class="wl-back" data-auth="start">← Back</button>'
+      + '<div class="wl-logo">' + APP_MARK + '</div><h2>Welcome back</h2>'
+      + '<p class="wl-tag">Sign in to pick up your log where you left off.</p>'
+      + '<div class="wl-actions">' + gbtn('Sign in with Google') + '</div>'
+      + '<div class="wl-switch">New here? <button type="button" data-auth="signup">Create an account</button></div>'
+      + '<button type="button" class="wl-skip" data-auth="local">Use without an account</button>' + legal;
+  } else {
+    html = '<div class="wl-logo">' + APP_MARK + '</div><h2>Recomp Log</h2>'
+      + '<p class="wl-tag">The workout log that tells you what to lift next.</p>'
+      + '<ul class="wl-points"><li><b>1</b>Suggested weight and reps for every set</li><li><b>2</b>Rest timer right on your lock screen</li><li><b>3</b>Progress for every lift and muscle group</li></ul>'
+      + '<div class="wl-actions"><button type="button" class="btn" data-auth="signup">Get started</button>'
+      + '<button type="button" class="btn alt" data-auth="signin">I already have an account</button></div>'
+      + '<button type="button" class="wl-skip" data-auth="local" style="margin-top:14px">Use without an account</button>';
+  }
+  root.innerHTML = '<div class="welcome">' + html + '<div class="status-line" id="wl-status" aria-live="polite"></div></div>';
+}
+function accountHtml() {
+  if (!cloudOn()) return '';
+  if (signedIn()) {
+    const u = state.user, initial = (u.name || u.email || '?').trim().charAt(0).toUpperCase();
+    return '<div class="acct"><span class="av">' + esc(initial) + '</span><span><b>' + esc(u.name || 'Signed in') + '</b><small>' + esc(u.email) + ' · syncs automatically</small></span></div>'
+      + '<div class="selrow acct-btns"><button type="button" class="btn alt" data-auth="signout">Sign out</button>'
+      + '<button type="button" class="btn danger" data-auth="delete">Delete account</button></div>';
+  }
+  return '<p class="small" style="margin:0">Sign in with Google to back up your log automatically and use it on another phone.</p>'
+    + '<div class="selrow"><button type="button" class="btn gbtn" data-auth="google">' + G_LOGO + ' Sign in with Google</button></div>';
+}
+function bindAuth() {
+  if (!STANDALONE) return;
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-auth]'); if (!b) return;
+    const a = b.dataset.auth;
+    if (a === 'signup' || a === 'signin' || a === 'start') { ui.authPage = a; renderWelcome(); window.scrollTo(0, 0); }
+    else if (a === 'google') doGoogle(b);
+    else if (a === 'local') useWithoutAccount();
+    else if (a === 'signout') { if (window.confirm('Sign out? Your log stays in your account. Sign in again any time to get it back.')) signOutNow(b); }
+    else if (a === 'delete') {
+      if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = 'Tap again to delete everything'; setTimeout(() => { if (document.body.contains(b) && !b.disabled) { b.dataset.armed = ''; b.textContent = 'Delete account'; } }, 5000); return; }
+      deleteAccountNow(b);
+    }
+  });
+  window.addEventListener('cloud-write-error', e => {
+    const code = e.detail && e.detail.code;
+    flashNotice(code === 'permission_denied' ? 'Your account can’t save right now. Sign out and back in.' : 'A change didn’t reach your account. It will retry when you’re online.');
+  });
 }
 function nativeRest() { if (NA && NA.native && timer.end > Date.now()) NA.restStart(timer.end, timer.next || ''); }
 function nativeRestStop() { if (NA && NA.native) NA.restStop(); }
@@ -1628,7 +1842,7 @@ async function init() {
   bindShell();
   render();
   restoreTimer();
-  if (STANDALONE) { startLocal('member'); return; }
+  if (STANDALONE) { startApp(); return; }
   const c = window.claude;
   if (!c || typeof c.use !== 'function') { startLocal(); return; }
   let dbn = null, usr = null;
@@ -1661,7 +1875,7 @@ function allLoaded() { return state.mode === 'local' || needs().every(k => state
 function markLoaded(k) {
   if (state.loaded[k]) return;
   state.loaded[k] = true;
-  if (allLoaded()) { clearTimeout(loadTimer); if (syncState === 'loading' || syncState === 'slow') setSync('synced'); render(); }
+  if (allLoaded()) { clearTimeout(loadTimer); if (syncState === 'loading' || syncState === 'slow') setSync('synced'); if (STANDALONE) afterCloudLoad(); render(); }
 }
 function onDbError(e) { setSync(e && e.code === 'revoked' ? 'offline' : 'error'); }
 function overlay(prefix, next) {
@@ -1758,7 +1972,7 @@ function bindShell() {
   $('#setup-root').addEventListener('submit', onSetupSubmit);
   $('#setup-root').addEventListener('change', e => { if (e.target.name === 'dir') syncSetupDir(); if (e.target.name === 'bu') $('#su-wl').textContent = 'Current weight (' + e.target.value + ')'; });
   bindPlanEditor();
-  bindTimer(); bindLightDay(); bindRate(); bindApp();
+  bindTimer(); bindLightDay(); bindRate(); bindApp(); bindAuth();
   const topEl = $('#top');
   window.addEventListener('scroll', () => {
     const y = window.scrollY, on = topEl.classList.contains('scrolled');
@@ -1780,8 +1994,10 @@ function bindShell() {
 }
 function hashView() { const h = (location.hash || '').replace('#', ''); return VIEWS.indexOf(h) !== -1 ? h : 'log'; }
 function go(v) { location.hash = '#' + v; setView(v); }
-function showSection(id) { ['loading', 'setup', 'log', 'progress', 'body', 'plan'].forEach(n => $('#view-' + n).classList.toggle('on', n === id)); }
+function showSection(id) { ['loading', 'welcome', 'setup', 'log', 'progress', 'body', 'plan'].forEach(n => $('#view-' + n).classList.toggle('on', n === id)); }
 function setView(v) {
+  $('#top').classList.toggle('off', state.mode === 'welcome');
+  if (state.mode === 'welcome') { state.view = 'welcome'; showSection('welcome'); renderWelcome(); return; }
   if (!allLoaded() || !state.role) { state.view = 'loading'; showSection('loading'); $('#top').classList.add('bare'); return; }
   if (needsSetup()) { state.view = 'setup'; showSection('setup'); $('#top').classList.add('bare'); renderSetup(); return; }
   $('#top').classList.remove('bare');
@@ -1796,7 +2012,7 @@ function render() {
   $('#tab-plan').hidden = !state.role;
   $('#top').style.setProperty('--tabs', state.role ? 4 : 3);
   if (state.role && !state.dayManual) state.day = pickDay(state.sessions, state.date, R.days, G.start);
-  setView(state.view === 'loading' || state.view === 'setup' ? hashView() : state.view);
+  setView(state.view === 'loading' || state.view === 'setup' || state.view === 'welcome' ? hashView() : state.view);
 }
 
 // ---------- notice ----------
@@ -1806,7 +2022,12 @@ function localCount() {
 }
 function renderNotice() {
   const el = $('#notice');
-  if (STANDALONE) { el.innerHTML = ui.flash ? '<div class="banner" role="status">' + esc(ui.flash) + '</div>' : ''; return; }
+  if (STANDALONE) {
+    const n = signedIn() && allLoaded() && state.profile && ui.migrated ? localCount() : 0;
+    el.innerHTML = (ui.flash ? '<div class="banner" role="status">' + esc(ui.flash) + '</div>' : '')
+      + (n ? '<div class="banner warn"><b>' + n + ' entr' + (n === 1 ? 'y is' : 'ies are') + ' on this phone only.</b> <button type="button" class="btn" id="migrate" style="height:32px;margin-left:6px">Add to my account</button></div>' : '');
+    return;
+  }
   if (state.readonly) { el.innerHTML = '<div class="banner warn"><b>View only.</b> Nothing you enter here is saved. Ask the person who shared this page to invite you by email with “Can edit” access.</div>'; return; }
   if (state.mode === 'local' && state.role) {
     el.innerHTML = '<div class="banner warn"><b>Saving in this browser only.</b> ' + (state.noId
@@ -1868,7 +2089,7 @@ function renderSetup() {
   root.dataset.ready = '1';
   const end = addDays(weekStart(todayIso()), 83);
   root.innerHTML = '<div class="card"><div class="section-h"><h2>Set up your log</h2></div>'
-    + (STANDALONE ? '<p style="margin:0 0 8px">Pick a goal and a starting routine. The log then suggests the weight and reps for every set, based on what you did last time.</p>' + '<p class="small muted" style="margin:0 0 14px">Everything stays on this phone. Moving from another phone? <label class="linkbtn filebtn">Restore a backup<input type="file" accept=".json,application/json" data-app="restore"></label></p>' : '<p style="margin:0 0 14px">This page is shared, but what you log here is private to you. The person who shared it can’t see your entries.</p>')
+    + (STANDALONE ? '<p style="margin:0 0 8px">Pick a goal and a starting routine. The log then suggests the weight and reps for every set, based on what you did last time.</p>' + '<p class="small muted" style="margin:0 0 14px">' + (signedIn() ? 'Your log is saved to your account.' : 'Everything stays on this phone.') + ' Have a backup file? <label class="linkbtn filebtn">Restore a backup<input type="file" accept=".json,application/json" data-app="restore"></label></p>' : '<p style="margin:0 0 14px">This page is shared, but what you log here is private to you. The person who shared it can’t see your entries.</p>')
     + '<form id="setup-form" class="stack" novalidate>'
     + '<label class="form2" style="display:block"><span class="lbl">Your name (optional, shown at the top)</span><input class="in" id="su-name" type="text" autocomplete="nickname" maxlength="30" style="height:40px"></label>'
     + '<fieldset class="fieldset"><legend>Goal</legend><div class="radios">'
