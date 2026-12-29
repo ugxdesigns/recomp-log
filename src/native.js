@@ -13,6 +13,51 @@
     try { return native && C.isPluginAvailable(name) ? C.registerPlugin(name) : null; } catch (e) { return null; }
   }
   var LN = reg('LocalNotifications'), FS = reg('Filesystem'), SH = reg('Share'), RT = reg('RestTimer'), APP = reg('App');
+  var AUTH = reg('FirebaseAuthentication'), DB = reg('FirebaseFirestore');
+
+  // ---- Firestore, shaped like the small database API the app already uses (doc/collection, set/delete/onSnapshot) ----
+  function normErr(e) {
+    var code = String((e && (e.code || e.errorCode)) || '').toLowerCase().replace(/^firestore\//, '').replace(/-/g, '_');
+    var err = new Error((e && e.message) || 'Sync error'); err.code = code || 'unknown'; return err;
+  }
+  function makeDb() {
+    return {
+      doc: function (path) {
+        return {
+          // Firestore keeps writes on the phone and sends them when there's signal, but only reports success
+          // once the server has them. A gym with no signal shouldn't block the next save, so after a moment
+          // the write counts as done; a real failure (such as a permission error) still surfaces.
+          set: function (data) {
+            var p = DB.setDocument({ reference: path, data: data });
+            p.catch(function (e) { window.dispatchEvent(new CustomEvent('cloud-write-error', { detail: normErr(e) })); });
+            return Promise.race([p, new Promise(function (r) { setTimeout(r, 1500); })]);
+          },
+          delete: function () {
+            var p = DB.deleteDocument({ reference: path });
+            p.catch(function (e) { window.dispatchEvent(new CustomEvent('cloud-write-error', { detail: normErr(e) })); });
+            return Promise.race([p, new Promise(function (r) { setTimeout(r, 1500); })]);
+          },
+          onSnapshot: function (cb, onErr) {
+            DB.addDocumentSnapshotListener({ reference: path }, function (ev, e) {
+              if (e || !ev) { if (onErr) onErr(normErr(e)); return; }
+              var s = ev.snapshot || {};
+              cb({ exists: s.data != null, data: function () { return s.data; }, metadata: { fromCache: !!(s.metadata && s.metadata.fromCache) } });
+            });
+          },
+        };
+      },
+      collection: function (path) {
+        return {
+          onSnapshot: function (cb, onErr) {
+            DB.addCollectionSnapshotListener({ reference: path }, function (ev, e) {
+              if (e || !ev) { if (onErr) onErr(normErr(e)); return; }
+              cb({ docs: (ev.snapshots || []).map(function (s) { return { id: s.id, exists: s.data != null, data: function () { return s.data; } }; }), metadata: { fromCache: false } });
+            });
+          },
+        };
+      },
+    };
+  }
 
   var END_ID = 4101;          // the "rest done" alert
   var ASKED = 'recomp-asked-notify';
@@ -115,5 +160,46 @@
       await SH.share({ title: 'Recomp Log backup', files: [r.uri], dialogTitle: 'Save your backup' });
     },
     openUrl: function (url) { window.open(url, '_blank'); },
+
+    // ---- Google account ----
+    cloud: !!(AUTH && DB),
+    makeDb: makeDb,
+    currentUser: async function () {
+      var r = await AUTH.getCurrentUser();
+      return r && r.user ? r.user : null;
+    },
+    // Resolves with the user, or null if the person closed the Google sheet.
+    signInGoogle: async function () {
+      try {
+        var r = await AUTH.signInWithGoogle();
+        return r && r.user ? r.user : null;
+      } catch (e) {
+        var m = String((e && (e.message || e.code)) || '');
+        if (/cancel/i.test(m)) return null;
+        throw e;
+      }
+    },
+    signOut: async function () {
+      try { await DB.removeAllListeners(); } catch (e) {}
+      await AUTH.signOut();
+    },
+    stopSync: async function () { try { await DB.removeAllListeners(); } catch (e) {} },
+    deleteDocs: async function (paths) {
+      for (var i = 0; i < paths.length; i++) {
+        await Promise.race([DB.deleteDocument({ reference: paths[i] }), new Promise(function (r) { setTimeout(r, 4000); })]);
+      }
+    },
+    // Deleting an account can need a fresh sign-in; this signs in again once and retries.
+    deleteAccount: async function () {
+      try { await AUTH.deleteUser(); }
+      catch (e) {
+        if (!/recent|reauth/i.test(String((e && (e.message || e.code)) || ''))) throw e;
+        var u = await window.NativeApp.signInGoogle();
+        if (!u) throw new Error('cancelled');
+        await AUTH.deleteUser();
+      }
+      try { await DB.removeAllListeners(); } catch (e) {}
+      try { await AUTH.signOut(); } catch (e) {}
+    },
   };
 })();

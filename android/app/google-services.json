@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "740285431363",
+    "project_id": "recomp-log-bc38b",
+    "storage_bucket": "recomp-log-bc38b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:740285431363:android:041b795d9546c1d57c9ef6",
+        "android_client_info": {
+          "package_name": "com.recomplog.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "740285431363-mc7ib0hdv5iue1iurte70upjcuvu4jd1.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.recomplog.app",
+            "certificate_hash": "c2af050c2e365281f9ddd3cae54196f59176de2d"
+          }
+        },
+        {
+          "client_id": "740285431363-sdacpjkhbs7fu0ipmjpd9vpl1451v362.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBKHG5lOVii0qaotVgQUbrpvf9hlpOIpW8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "740285431363-sdacpjkhbs7fu0ipmjpd9vpl1451v362.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

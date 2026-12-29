@@ -31,5 +31,8 @@ const privacy = fs.readFileSync(path.join(root, 'src/privacy.html'), 'utf8')
 fs.writeFileSync(path.join(www, 'privacy.html'), privacy);
 fs.mkdirSync(path.join(root, 'docs'), { recursive: true });
 fs.writeFileSync(path.join(root, 'docs', 'privacy.html'), privacy);
+const del = fs.readFileSync(path.join(root, 'src/delete-account.html'), 'utf8').replaceAll('{{CONTACT_EMAIL}}', email || 'you@example.com');
+fs.writeFileSync(path.join(root, 'docs', 'delete-account.html'), del);
+fs.writeFileSync(path.join(www, 'delete-account.html'), del);
 fs.writeFileSync(path.join(root, 'docs', 'index.html'), '<!DOCTYPE html><meta charset="utf-8"><title>Recomp Log</title><meta http-equiv="refresh" content="0; url=privacy.html"><a href="privacy.html">Privacy policy</a>\n');
 console.log('Built www/ and docs/ (version ' + cfg.versionName + ')');
