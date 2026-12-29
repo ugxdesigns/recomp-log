@@ -1,0 +1,136 @@
+package com.recomplog.app;
+
+import android.Manifest;
+import android.app.Activity;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import android.provider.Settings;
+import android.view.WindowManager;
+import androidx.core.app.NotificationCompat;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+
+/**
+ * Rest timer on the lock screen: an ongoing notification whose clock counts down to the end of the rest.
+ * The clock is drawn by Android itself, so it stays right even when the app is in the background.
+ * The "rest done" alert with sound is scheduled separately (Local Notifications plugin).
+ */
+@CapacitorPlugin(name = "RestTimer")
+public class RestTimerPlugin extends Plugin {
+
+    private static final String CHANNEL = "rest_live";
+    private static final int NOTIFICATION_ID = 7101;
+
+    private NotificationManager manager() {
+        return (NotificationManager) getContext().getSystemService(Context.NOTIFICATION_SERVICE);
+    }
+
+    private void ensureChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationChannel ch = new NotificationChannel(CHANNEL, "Rest countdown", NotificationManager.IMPORTANCE_LOW);
+            ch.setDescription("Shows the time left in your rest between sets, including on the lock screen");
+            ch.setShowBadge(false);
+            ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+            manager().createNotificationChannel(ch);
+        }
+    }
+
+    private boolean allowed() {
+        if (Build.VERSION.SDK_INT >= 33) {
+            return getContext().checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
+        }
+        return manager().areNotificationsEnabled();
+    }
+
+    @PluginMethod
+    public void start(PluginCall call) {
+        Double endD = call.getDouble("end");
+        long end = endD == null ? 0L : endD.longValue();
+        String title = call.getString("title", "Rest");
+        String text = call.getString("text", "");
+        long left = end - System.currentTimeMillis();
+        JSObject ret = new JSObject();
+        if (left <= 0 || !allowed()) {
+            manager().cancel(NOTIFICATION_ID);
+            ret.put("shown", false);
+            call.resolve(ret);
+            return;
+        }
+        ensureChannel();
+        Context ctx = getContext();
+        Intent open = ctx.getPackageManager().getLaunchIntentForPackage(ctx.getPackageName());
+        PendingIntent tap = null;
+        if (open != null) {
+            open.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            tap = PendingIntent.getActivity(ctx, 0, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        }
+        NotificationCompat.Builder b = new NotificationCompat.Builder(ctx, CHANNEL)
+            .setSmallIcon(R.drawable.ic_stat_timer)
+            .setContentTitle(title)
+            .setWhen(end)
+            .setShowWhen(true)
+            .setUsesChronometer(true)
+            .setChronometerCountDown(true)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setSilent(true)
+            .setCategory(NotificationCompat.CATEGORY_STOPWATCH)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setTimeoutAfter(left);
+        if (text != null && !text.isEmpty()) b.setContentText(text);
+        if (tap != null) b.setContentIntent(tap);
+        // Android 16+: ask for a "Live Update" (status bar chip / Now Bar). Set by name so it compiles everywhere;
+        // older systems simply ignore it.
+        b.getExtras().putBoolean("android.requestPromotedOngoing", true);
+        manager().notify(NOTIFICATION_ID, b.build());
+        ret.put("shown", true);
+        call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void stop(PluginCall call) {
+        manager().cancel(NOTIFICATION_ID);
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void keepAwake(PluginCall call) {
+        final boolean on = Boolean.TRUE.equals(call.getBoolean("on", false));
+        final Activity activity = getActivity();
+        if (activity == null) {
+            call.resolve();
+            return;
+        }
+        activity.runOnUiThread(() -> {
+            if (on) activity.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            else activity.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        });
+        call.resolve();
+    }
+
+    /** Opens this app's notification settings (for when notifications were turned off). */
+    @PluginMethod
+    public void openSettings(PluginCall call) {
+        Context ctx = getContext();
+        Intent i;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            i = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+            i.putExtra(Settings.EXTRA_APP_PACKAGE, ctx.getPackageName());
+        } else {
+            i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + ctx.getPackageName()));
+        }
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        ctx.startActivity(i);
+        call.resolve();
+    }
+}

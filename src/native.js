@@ -1,0 +1,119 @@
+// Recomp Log: bridge between the web app and Android.
+// In a plain browser this still marks the page as the standalone app (on-device storage, backups),
+// and every native call quietly does nothing.
+(function () {
+  'use strict';
+  var C = window.Capacitor;
+  var native = !!(C && typeof C.isNativePlatform === 'function' && C.isNativePlatform());
+  document.documentElement.classList.add('standalone');
+  if (native) document.documentElement.classList.add('native');
+
+  function noop() {}
+  function reg(name) {
+    try { return native && C.isPluginAvailable(name) ? C.registerPlugin(name) : null; } catch (e) { return null; }
+  }
+  var LN = reg('LocalNotifications'), FS = reg('Filesystem'), SH = reg('Share'), RT = reg('RestTimer'), APP = reg('App');
+
+  var END_ID = 4101;          // the "rest done" alert
+  var ASKED = 'recomp-asked-notify';
+  var rest = null;            // { end: ms, next: text } while a rest is running
+  var active = true;          // app in the foreground
+  var channelReady = false;
+
+  async function makeChannel() {
+    if (channelReady || !LN) return;
+    channelReady = true;
+    try {
+      await LN.createChannel({ id: 'rest_done', name: 'Rest finished', description: 'Alert when your rest between sets is over', importance: 5, visibility: 1, vibration: true });
+    } catch (e) {}
+  }
+  async function canNotify(ask) {
+    if (!LN) return false;
+    try {
+      var p = await LN.checkPermissions();
+      if (p.display === 'granted') return true;
+      var already = false;
+      try { already = localStorage.getItem(ASKED) === '1'; } catch (e) {}
+      if (ask && !already) {
+        try { localStorage.setItem(ASKED, '1'); } catch (e) {}
+        p = await LN.requestPermissions();
+        return p.display === 'granted';
+      }
+    } catch (e) {}
+    return false;
+  }
+  async function exactOk() {
+    try { var r = await LN.checkExactNotificationSetting(); return r.exact_alarm === 'granted'; } catch (e) { return true; }
+  }
+  async function cancelEnd() {
+    if (!LN) return;
+    try { await LN.cancel({ notifications: [{ id: END_ID }] }); } catch (e) {}
+  }
+  // The end-of-rest alert is only needed when the app isn't on screen; in the app the page beeps itself.
+  async function scheduleEnd() {
+    if (!LN || !rest || rest.end <= Date.now() + 1500) return;
+    if (!(await canNotify(false))) return;
+    await makeChannel();
+    var exact = await exactOk();   // never ask for exact alarms here: asking opens a settings screen
+    await cancelEnd();
+    if (!rest) return;
+    try {
+      await LN.schedule({ notifications: [{
+        id: END_ID, title: 'Rest done, go', body: rest.next ? 'Next: ' + rest.next : 'Time for your next set',
+        channelId: 'rest_done', smallIcon: 'ic_stat_timer', autoCancel: true,
+        schedule: { at: new Date(rest.end), allowWhileIdle: true }, isExactNotification: exact,
+      }] });
+    } catch (e) {}
+  }
+  if (APP) {
+    APP.addListener('appStateChange', function (s) {
+      active = !!(s && s.isActive);
+      if (active) cancelEnd(); else scheduleEnd();
+    });
+  }
+
+  window.NativeApp = {
+    standalone: true,
+    native: native,
+    // A rest started or changed: countdown on the lock screen, screen kept on.
+    restStart: function (end, next) {
+      rest = { end: end, next: next || '' };
+      if (RT) {
+        RT.keepAwake({ on: true }).catch(noop);
+        canNotify(true).then(function (ok) {
+          if (ok && rest) RT.start({ end: rest.end, title: 'Rest', text: rest.next ? 'Next: ' + rest.next : '' }).catch(noop);
+        });
+      }
+      if (!active) scheduleEnd();
+    },
+    restStop: function () {
+      rest = null;
+      if (RT) { RT.stop().catch(noop); RT.keepAwake({ on: false }).catch(noop); }
+      cancelEnd();
+    },
+    // { notify: bool, exact: bool } or null in a browser.
+    alertStatus: async function () {
+      if (!LN) return null;
+      var n = false;
+      try { n = (await LN.checkPermissions()).display === 'granted'; } catch (e) {}
+      return { notify: n, exact: n ? await exactOk() : false };
+    },
+    fixAlerts: async function () {
+      var st = await window.NativeApp.alertStatus();
+      if (!st) return;
+      if (!st.notify) {
+        var p = { display: 'denied' };
+        try { p = await LN.requestPermissions(); } catch (e) {}
+        if (p.display !== 'granted' && RT) RT.openSettings().catch(noop);
+        return;
+      }
+      if (!st.exact) { try { await LN.changeExactNotificationSetting(); } catch (e) {} }
+    },
+    // Hand a text file to Android's share sheet (Drive, Gmail, Files…).
+    shareFile: async function (name, text) {
+      var r = await FS.writeFile({ path: name, data: text, directory: 'CACHE', encoding: 'utf8' });
+      await SH.share({ title: 'Recomp Log backup', files: [r.uri], dialogTitle: 'Save your backup' });
+    },
+    openUrl: function (url) { window.open(url, '_blank'); },
+  };
+})();

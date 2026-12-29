@@ -1,0 +1,35 @@
+// Builds www/ (what goes inside the Android app) and docs/ (the privacy policy page for the Play listing).
+// Usage: node scripts/build.mjs            (fails if app.config.json has no contact email)
+//        node scripts/build.mjs --preview  (allows a missing email, for local testing)
+import fs from 'node:fs';
+import path from 'node:path';
+
+const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const preview = process.argv.includes('--preview');
+const cfg = JSON.parse(fs.readFileSync(path.join(root, 'app.config.json'), 'utf8'));
+const email = String(cfg.contactEmail || '').trim();
+if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) && !preview) {
+  console.error('\nSet "contactEmail" in app.config.json first (Google Play requires a contact in the privacy policy).\n');
+  process.exit(1);
+}
+const today = new Date().toISOString().slice(0, 10);
+
+const www = path.join(root, 'www');
+fs.rmSync(www, { recursive: true, force: true });
+fs.mkdirSync(path.join(www, 'fonts'), { recursive: true });
+
+const copy = (from, to) => fs.copyFileSync(path.join(root, from), path.join(www, to));
+let html = fs.readFileSync(path.join(root, 'src/index.html'), 'utf8');
+html = html.replace("const APP_VERSION = '1.0.0';", "const APP_VERSION = '" + cfg.versionName + "';");
+fs.writeFileSync(path.join(www, 'index.html'), html);
+copy('src/native.js', 'native.js');
+copy('node_modules/@capacitor/core/dist/capacitor.js', 'capacitor.js');
+for (const f of fs.readdirSync(path.join(root, 'src/fonts'))) copy('src/fonts/' + f, 'fonts/' + f);
+
+const privacy = fs.readFileSync(path.join(root, 'src/privacy.html'), 'utf8')
+  .replaceAll('{{CONTACT_EMAIL}}', email || 'you@example.com').replaceAll('{{UPDATED}}', today);
+fs.writeFileSync(path.join(www, 'privacy.html'), privacy);
+fs.mkdirSync(path.join(root, 'docs'), { recursive: true });
+fs.writeFileSync(path.join(root, 'docs', 'privacy.html'), privacy);
+fs.writeFileSync(path.join(root, 'docs', 'index.html'), '<!DOCTYPE html><meta charset="utf-8"><title>Recomp Log</title><meta http-equiv="refresh" content="0; url=privacy.html"><a href="privacy.html">Privacy policy</a>\n');
+console.log('Built www/ and docs/ (version ' + cfg.versionName + ')');

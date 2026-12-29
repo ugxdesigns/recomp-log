@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recomp Log · Privacy policy</title>
+<style>
+  :root { color-scheme: light dark; --ink: #12171b; --muted: #59646b; --bg: #fff; --accent: #1f56c3; }
+  @media (prefers-color-scheme: dark) { :root { --ink: #e6ebee; --muted: #97a2a9; --bg: #0f1316; --accent: #7ea4ff; } }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 24px 20px 48px; }
+  h1 { font-size: 26px; margin: 0 0 4px; } h2 { font-size: 18px; margin: 28px 0 6px; }
+  .muted { color: var(--muted); } a { color: var(--accent); }
+  .back { display: inline-block; margin-bottom: 16px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html#plan" id="back">← Back to the app</a>
+  <h1>Privacy policy</h1>
+  <p class="muted">Recomp Log · Last updated {{UPDATED}}</p>
+
+  <p>Recomp Log is a workout log. This policy explains what happens to the information you put into it. The short version: it stays on your phone, and we never see it.</p>
+
+  <h2>What the app stores</h2>
+  <p>What you enter: your goal (for example a target weight and date), your routine, the sets, weights and reps you log, how a workout felt, and the body measurements you choose to record (weight, and optionally body fat and waist). The app also remembers small settings such as whether the timer makes a sound.</p>
+
+  <h2>Where it is stored</h2>
+  <p>Only on your device, inside the app's private storage. The app has no account, no sign-in and no server. Nothing you log is sent to us or to anyone else. The app works without an internet connection.</p>
+
+  <h2>What we collect</h2>
+  <p>Nothing. The app contains no analytics, no advertising, no crash reporting and no tracking, and it does not share data with third parties.</p>
+
+  <h2>Backups</h2>
+  <p>You can choose to save a backup file. When you do, Android's share menu opens and <em>you</em> pick where the file goes, such as Google Drive, email or your phone's storage. That service then handles the file under its own privacy policy. Restoring reads a backup file you pick from your device.</p>
+  <p>If your phone's Google backup is turned on, Android may include the app's data in your device backup, which Google stores for you so it can be restored on a new phone. You can turn this off in your phone's settings.</p>
+
+  <h2>Notifications</h2>
+  <p>If you allow notifications, the app shows your rest countdown on the lock screen and alerts you when the rest is over. These are created on your phone; no data is sent anywhere.</p>
+
+  <h2>Deleting your data</h2>
+  <p>To delete everything, uninstall the app or clear its storage in Android's settings (Settings → Apps → Recomp Log → Storage → Clear storage). Backup files you saved elsewhere stay there until you delete them.</p>
+
+  <h2>Health information</h2>
+  <p>The app is for tracking workouts and is not a medical device. Its suggestions are general training guidance, not medical advice. Check with a doctor before starting a new exercise program, and stop if something hurts.</p>
+
+  <h2>Children</h2>
+  <p>The app is not directed at children under 13.</p>
+
+  <h2>Changes</h2>
+  <p>If this policy changes, the new version will be posted here with a new date.</p>
+
+  <h2>Contact</h2>
+  <p>Questions about this policy: <a href="mailto:{{CONTACT_EMAIL}}">{{CONTACT_EMAIL}}</a></p>
+</main>
+<script>
+  // On the web (the Play Store link) there's no app to go back to.
+  if (!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) document.getElementById('back').remove();
+</script>
+</body>
+</html>

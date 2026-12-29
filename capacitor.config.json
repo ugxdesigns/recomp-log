@@ -1,0 +1,15 @@
+{
+  "appId": "com.recomplog.app",
+  "appName": "Recomp Log",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_timer",
+      "iconColor": "#2F6B4F"
+    }
+  }
+}
