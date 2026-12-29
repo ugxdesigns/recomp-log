@@ -15,7 +15,9 @@ When a build goes to Google Play, note its build number and the date here.
 
 ## 1.0.0 (first Google Play release)
 
-Status: ready to upload. Play track, build number and date are filled in when it's uploaded.
+Build 7 · submitted to Google Play closed testing on 29 Dec 2026 · Git tag `v1.0.0`
+
+- Build 7 also blocks the advertising ID permission (no ads or analytics).
 
 **Logging and suggestions**
 - Suggested weight and reps for every set, from an estimated 1-rep max of each logged set
