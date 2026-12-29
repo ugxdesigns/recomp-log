@@ -15,7 +15,7 @@ When a build goes to Google Play, note its build number and the date here.
 
 ## 1.0.0 (first Google Play release)
 
-Build 7 · submitted to Google Play closed testing on 29 Dec 2026 · Git tag `v1.0.0`
+Build 7 · submitted to Google Play closed testing on 29 Dec 2026 · Code saved as branch `release/1.0.0`
 
 - Build 7 also blocks the advertising ID permission (no ads or analytics).
 
