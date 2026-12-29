@@ -76,6 +76,7 @@ jobs:
 
   # Publishes docs/ (the privacy policy) at https://<your-username>.github.io/<repo>/privacy.html
   privacy-page:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       pages: write
