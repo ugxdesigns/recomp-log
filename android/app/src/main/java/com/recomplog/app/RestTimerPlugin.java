@@ -27,7 +27,10 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 @CapacitorPlugin(name = "RestTimer")
 public class RestTimerPlugin extends Plugin {
 
-    private static final String CHANNEL = "rest_live";
+    // Normal importance with no sound: Android treats LOW-importance notifications as "silent" and
+    // hides them from the lock screen by default (Samsung included), which hid the countdown.
+    private static final String CHANNEL = "rest_countdown";
+    private static final String OLD_CHANNEL = "rest_live";
     private static final int NOTIFICATION_ID = 7101;
 
     private NotificationManager manager() {
@@ -36,7 +39,10 @@ public class RestTimerPlugin extends Plugin {
 
     private void ensureChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            NotificationChannel ch = new NotificationChannel(CHANNEL, "Rest countdown", NotificationManager.IMPORTANCE_LOW);
+            manager().deleteNotificationChannel(OLD_CHANNEL);
+            NotificationChannel ch = new NotificationChannel(CHANNEL, "Rest countdown", NotificationManager.IMPORTANCE_DEFAULT);
+            ch.setSound(null, null);
+            ch.enableVibration(false);
             ch.setDescription("Shows the time left in your rest between sets, including on the lock screen");
             ch.setShowBadge(false);
             ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
@@ -85,7 +91,7 @@ public class RestTimerPlugin extends Plugin {
             .setSilent(true)
             .setCategory(NotificationCompat.CATEGORY_STOPWATCH)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setTimeoutAfter(left);
         if (text != null && !text.isEmpty()) b.setContentText(text);
         if (tap != null) b.setContentIntent(tap);

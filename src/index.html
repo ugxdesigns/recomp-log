@@ -1487,6 +1487,7 @@ async function updateAlertStatus() {
   if (!st.notify) { el.innerHTML = '<span class="app-warn">Off.</span> The countdown won’t show on your lock screen.'; fix.innerHTML = '<button type="button" class="btn alt" data-app="alerts">Turn on rest alerts</button>'; }
   else if (!st.exact) { el.innerHTML = '<span class="app-ok">On.</span> With the screen off, the “rest done” alert can arrive a little late.'; fix.innerHTML = '<button type="button" class="btn alt" data-app="alerts">Make it arrive on time</button>'; }
   else { el.innerHTML = '<span class="app-ok">On, right on time.</span> The countdown shows on your lock screen.'; fix.innerHTML = ''; }
+  if (st.notify) fix.innerHTML += '<button type="button" class="btn ghost" data-app="testrest" style="margin-top:6px">Test lock-screen timer (15 s)</button>';
 }
 function bindApp() {
   if (!STANDALONE) return;
@@ -1498,6 +1499,10 @@ function bindApp() {
     const b = e.target.closest('button[data-app]'); if (!b) return;
     if (b.dataset.app === 'backup') saveBackup(b);
     else if (b.dataset.app === 'alerts') { await NA.fixAlerts(); setTimeout(updateAlertStatus, 600); }
+    else if (b.dataset.app === 'testrest') {
+      timer.exId = null; timer.total = 15; timer.end = Date.now() + 15000; timer.next = 'This is a test. Lock your phone now.'; timer.doneShown = false;
+      persistTimer(); armSound(); tick(); nativeRest();
+    }
   });
   $('#plan-root').addEventListener('toggle', e => {
     if (e.target.dataset && e.target.dataset.acc === 'app') { ui.appOpen = e.target.open; if (e.target.open) updateAlertStatus(); }

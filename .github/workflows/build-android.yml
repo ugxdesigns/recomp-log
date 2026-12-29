@@ -64,13 +64,15 @@ jobs:
 
       - name: Collect files
         run: |
+          V=$(node -p "require('./app.config.json').versionName")
+          echo "APP_VERSION=$V" >> "$GITHUB_ENV"
           mkdir -p out
-          cp android/app/build/outputs/bundle/release/*.aab out/recomp-log-${{ github.run_number }}.aab
-          cp android/app/build/outputs/apk/release/*.apk out/recomp-log-${{ github.run_number }}.apk
+          cp android/app/build/outputs/bundle/release/*.aab "out/recomp-log-$V-build${{ github.run_number }}.aab"
+          cp android/app/build/outputs/apk/release/*.apk "out/recomp-log-$V-build${{ github.run_number }}.apk"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: recomp-log-build-${{ github.run_number }}
+          name: recomp-log-${{ env.APP_VERSION }}-build${{ github.run_number }}
           path: out/
           retention-days: 30
 

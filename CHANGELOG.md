@@ -1,0 +1,52 @@
+# Recomp Log: version history
+
+Each release has a **version name** (what users see, for example 1.0.0) and a **build number** (the GitHub Actions run number, which Play uses as the version code and which always goes up).
+Build files are named `recomp-log-<version>-build<number>.aab`, so the file you upload tells you exactly which version it is.
+
+How versions move:
+- **1.0.x**: fixes only (1.0.0 → 1.0.1)
+- **1.x.0**: new features (1.0.1 → 1.1.0)
+- **2.0.0**: a big change, such as a redesign
+
+To start a new version, change `versionName` in `app.config.json` and add a section at the top of this file.
+When a build goes to Google Play, note its build number and the date here.
+
+---
+
+## 1.0.0 (first Google Play release)
+
+Status: ready to upload. Play track, build number and date are filled in when it's uploaded.
+
+**Logging and suggestions**
+- Suggested weight and reps for every set, from an estimated 1-rep max of each logged set
+- Progression tuned to the goal (lose fat, build muscle, maintain): jump caps, stall handling, holds and resets
+- Back-off sets from the top set actually done; later sets follow a changed weight
+- Light day for the whole session, deload weeks, comeback after a break
+- Rate each workout (easy, solid, hard, too much); the next session adjusts
+- Barbell, dumbbell, machine or cable per exercise, each with its own weights; one-dumbbell exercises
+- Plate calculator with bar choice, kg and lb
+- Skip a set (0 reps), skip or postpone an exercise
+
+**Rest timer**
+- Countdown in the app with sound, ±15 s and skip
+- Countdown on the lock screen and an alert when the rest is over; screen stays on while resting
+- "Test lock-screen timer" button under Plan → Account, backup and rest alerts
+
+**Progress and body**
+- Weekly sessions, sets and new bests; strength trend per lift and per muscle group
+- Weigh-ins with a 7-day average against the plan; two-week pace check
+
+**Routine**
+- Templates (5-day recomp, 3-day full body, 4-day upper/lower, build your own); add, swap, reorder and edit exercises
+
+**Account and data**
+- Optional Google sign-in with cloud sync (Firebase); use without an account keeps everything on the phone
+- Welcome, sign-up and sign-in screens
+- Phone entries move to the account on first sign-in
+- Sign out and delete account in the app; account deletion page on the web
+- Backup to a file (Drive, email, Files) and restore
+
+**Phone layout**
+- Room for the status bar; compact header that folds away when scrolling
+
+Built on Capacitor 9, target Android API 37, minimum Android 8.0 (API 26).
