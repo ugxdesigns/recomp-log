@@ -10,7 +10,9 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
+import android.os.SystemClock;
 import android.provider.Settings;
+import android.widget.RemoteViews;
 import android.view.WindowManager;
 import androidx.core.app.NotificationCompat;
 import com.getcapacitor.JSObject;
@@ -82,13 +84,21 @@ public class RestTimerPlugin extends Plugin {
             open.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
             tap = PendingIntent.getActivity(ctx, 0, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         }
+        // Big countdown: a Chronometer counts down to (now + time left) on Android's own clock,
+        // so it keeps ticking on the lock screen with the app in the background.
+        RemoteViews big = new RemoteViews(ctx.getPackageName(), R.layout.notif_rest);
+        big.setChronometer(R.id.rest_clock, SystemClock.elapsedRealtime() + left, null, true);
+        big.setChronometerCountDown(R.id.rest_clock, true);
+        big.setTextViewText(R.id.rest_title, title);
+        big.setTextViewText(R.id.rest_text, text == null ? "" : text);
         NotificationCompat.Builder b = new NotificationCompat.Builder(ctx, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_timer)
             .setContentTitle(title)
-            .setWhen(end)
-            .setShowWhen(true)
-            .setUsesChronometer(true)
-            .setChronometerCountDown(true)
+            .setCustomContentView(big)
+            .setCustomBigContentView(big)
+            .setCustomHeadsUpContentView(big)
+            .setStyle(new NotificationCompat.DecoratedCustomViewStyle())
+            .setShowWhen(false)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setCategory(NotificationCompat.CATEGORY_STOPWATCH)
