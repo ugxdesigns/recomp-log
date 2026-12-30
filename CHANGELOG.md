@@ -26,11 +26,12 @@ Build 19 · ready to upload to closed testing
 - **Reminders (Profile, off by default):** training days (named after the workout that's up next) and weigh-in mornings, with your own days and time. Kept on this phone; uses the notification permission the app already asks for.
 
 **Improved**
+- Send feedback card in Profile (planned for 1.1.1)
 - Goal line works for any goal: after the target date it says so and points to Profile; a reached goal weight shows "Goal weight reached ✓"
 
 ## 1.1.1 (clean-up and polish)
 
-Build 18 · ready to upload to closed testing (builds 16–17 were earlier steps; skip them)
+Not uploaded: 1.2.0 includes everything here (builds 16–17 were steps; build 18 was cancelled while stuck in GitHub's queue)
 
 **Workout**
 - After the last set of an exercise, the workout waits for your rest to end (or for Skip) before moving to the next exercise; "Next" still goes straight away
