@@ -16,10 +16,16 @@ The full list of builds (date, commit, result, download link) is in [`releases/R
 
 ## 1.1.1 (clean-up and polish)
 
-Build 16 · ready to upload to closed testing
+Build 17 · ready to upload to closed testing (build 16 was an earlier step; skip it)
 
 **Workout**
 - After the last set of an exercise, the workout waits for your rest to end (or for Skip) before moving to the next exercise; "Next" still goes straight away
+- "Do later" and "Skip" move straight to the next exercise (one less tap); "Do now" and "Bring back" open that exercise
+- The workout remembers where you were: leave it and come back, and Resume opens the same exercise, never one you put off or skipped
+- Progress bar colours: green done, blue current, amber later, outlined skipped; later and skipped exercises sit at the end
+- New wrap-up screen at the end: "How was today?" and "Anything hurt?" right in the workout, any exercises not done yet with "Do now", then Finish workout
+- "Finish workout early" replaced by "End workout now", which opens the wrap-up screen so nothing ends by surprise
+- Rest timer no longer hides under the Today button, and stays dark in dark mode; finishing the workout stops it
 
 **Profile**
 - One guide, "How Recomp Log works": the quick steps plus how the suggestions work, with a link to show the tips on Today again

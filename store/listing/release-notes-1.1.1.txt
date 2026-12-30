@@ -1,3 +1,6 @@
-- Workout waits for your rest to end before moving to the next exercise
-- One clear guide in Profile, plus a Troubleshooting section (rest alerts, lock-screen timer test, version)
-- Behind-the-scenes clean-up and better crash reports
+- Do later and Skip go straight to the next exercise; the workout remembers where you were
+- New wrap-up screen: rate the workout and flag anything that hurt, then finish
+- Progress bar colours for done, current, later and skipped
+- Workout waits for your rest to end before moving on
+- Rest timer no longer hidden by the bottom menu
+- Simpler Profile with one guide and a Troubleshooting section

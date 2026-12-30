@@ -517,7 +517,11 @@ section.view { padding-top: 6px; }
 body.nonav .bnav, body.focusing .bnav { display: none; }
 body:not(.nonav):not(.focusing) .wrap { padding-bottom: calc(var(--bnav-h) + 40px + var(--sa-bottom)); }
 body.resting:not(.nonav):not(.focusing) .wrap { padding-bottom: calc(var(--bnav-h) + 180px + var(--sa-bottom)); }
-body:not(.nonav):not(.focusing) .rest { bottom: calc(var(--bnav-h) + var(--sa-bottom)); padding-bottom: 0; }
+body:not(.nonav):not(.focusing) .rest { bottom: calc(var(--bnav-h) + var(--sa-bottom)); padding-bottom: 30px; }
+body.resting:not(.nonav):not(.focusing) .wrap { padding-bottom: calc(var(--bnav-h) + 210px + var(--sa-bottom)); }
+.rest:not(.over) { background: #161b22; color: #f2f4f7; }
+:root[data-theme="dark"] .rest:not(.over) { background: #222a35; box-shadow: 0 -1px 0 var(--line), 0 -6px 20px rgba(0,0,0,.4); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rest:not(.over) { background: #222a35; box-shadow: 0 -1px 0 var(--line), 0 -6px 20px rgba(0,0,0,.4); } }
 
 /* Today card */
 .today { position: relative; overflow: hidden; border-radius: 18px; padding: 18px 18px 16px; color: #fff; background: linear-gradient(140deg, var(--hero1), var(--hero2)); box-shadow: 0 8px 24px rgba(23,63,147,.25); }
@@ -565,8 +569,16 @@ body:not(.nonav):not(.focusing) .rest { bottom: calc(var(--bnav-h) + var(--sa-bo
 .fx-prog { display: flex; gap: 4px; margin-top: 6px; }
 .fx-prog i { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
 .fx-prog i.done { background: var(--good); }
-.fx-prog i.cur { background: var(--accent); }
+.fx-prog i.later { background: var(--warn); opacity: .75; }
+.fx-prog i.skip { background: transparent; box-shadow: inset 0 0 0 1.5px var(--muted); opacity: .6; }
+.fx-prog i.cur { background: var(--accent); opacity: 1; box-shadow: none; }
 .fx-prog i.done.cur { background: linear-gradient(90deg, var(--good), var(--accent)); }
+.focus.wrapup #log-cards { display: none; }
+.focus.wrapup #log-rate { display: block !important; order: 1; }
+.focus.wrapup #fx-after { order: 2; }
+.wrap-left { display: grid; gap: 8px; margin-bottom: 12px; }
+.wl-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.fx-end { text-align: center; margin: 10px 0 0; }
 .fx-close { height: 44px; padding: 0 12px; border-radius: 12px; border: 0; background: none; color: var(--muted); font-weight: 600; cursor: pointer; }
 .fx-after { margin-top: 4px; }
 .fx-wait { text-align: center; margin: 8px 0 0; }
@@ -1684,7 +1696,7 @@ const state = {
   profile: null, sessions: {}, body: {},
   view: 'log', day: null, dayManual: false, date: todayIso(), dateManual: false, today: todayIso(), progressEx: null, progressGroup: 'all', loaded: {},
 };
-const ui = { active: {}, expanded: {}, editEx: null, openDays: {}, goalOpen: false, swapNotes: {}, focusName: false, barOpen: {}, padOpen: {}, appOpen: false, howOpen: false, helpOpen: false, pendingFocus: null, focus: false, fIdx: 0, finished: false, flash: '', authPage: 'start', authBusy: false, migrated: false };
+const ui = { active: {}, expanded: {}, editEx: null, openDays: {}, goalOpen: false, swapNotes: {}, focusName: false, barOpen: {}, padOpen: {}, appOpen: false, howOpen: false, helpOpen: false, pendingFocus: null, fId: null, wrap: false, focus: false, fIdx: 0, finished: false, flash: '', authPage: 'start', authBusy: false, migrated: false };
 let db = null;
 let R = { days: PLAN, ex: EXERCISES, retired: [] };
 let G = OWNER_GOAL;
@@ -2762,12 +2774,8 @@ function setBar(ex, v) {
 function setActive(exId, i) { ui.active[exId] = i; refreshCard(exId); }
 function scrollToNext(exId) {
   if (ui.focus) {
-    const ids = focusIds(), i = ids.indexOf(exId);
-    const nx = ids.findIndex((x, k) => k > i && !exDone(x));
     // Resting: stay on the finished exercise until the rest ends (or is skipped), then move on.
-    if (nx >= 0 && timer.end && timer.end > Date.now()) { ui.pendingFocus = nx; applyFocus(); return; }
-    if (nx >= 0) { focusTo(nx); return; }
-    applyFocus(); window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' }); return;
+    advanceFocus(exId, true); return;
   }
   const cards = Array.from(document.querySelectorAll('#log-cards [data-card]'));
   const idx = cards.findIndex(c => c.dataset.card === exId);
@@ -2848,7 +2856,10 @@ function bindLog() {
     if (lt || sk) {
       const key = lt ? 'later' : 'skip';
       updateSession(sess => { sess[key] = (sess[key] || []).filter(id => id !== bid).concat([bid]); });
-      ui.expanded[ex.id] = false; renderLog(true); retarget();
+      if (key === 'skip') updateSession(sess => { sess.later = (sess.later || []).filter(id => id !== bid); });
+      ui.expanded[ex.id] = false;
+      if (ui.focus) { retarget(); advanceFocus(ex.id, false); return; }
+      renderLog(true); retarget();
       const first = Array.from(document.querySelectorAll('#log-cards [data-card]')).find(cd => !cd.classList.contains('complete') && !cd.classList.contains('skipped') && laterIds().indexOf(baseIdOf(cd.dataset.card)) === -1);
       if (first) first.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' });
       return;
@@ -2856,7 +2867,9 @@ function bindLog() {
     const nw = e.target.closest('[data-now]'), us = e.target.closest('[data-unskip]');
     if (nw || us) {
       updateSession(sess => { sess.later = (sess.later || []).filter(id => id !== bid); sess.skip = (sess.skip || []).filter(id => id !== bid); });
-      ui.expanded[ex.id] = true; renderLog(true); retarget();
+      ui.expanded[ex.id] = true;
+      if (ui.focus) { retarget(); focusOn(ex.id); return; }
+      renderLog(true); retarget();
       const back = document.querySelector('[data-card="' + CSS.escape(ex.id) + '"]');
       if (back) back.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' });
       return;
@@ -3526,31 +3539,74 @@ function renderIntro() {
 // ---------- Today card and focused workout ----------
 function exDone(id) { const ex = R.ex[id]; if (!ex) return true; const c = cardCtx(ex, isDeload(state.date, G)); return c.complete; }
 function focusIds() { const dp = dayPlan(state.day); return dp ? orderedIds(dp).filter(id => R.ex[id]) : []; }
+// Where an exercise stands today: done, skipped, put off for later, or still to do.
+function exState(id) {
+  if (exDone(id)) return 'done';
+  const b = baseIdOf(id);
+  if (skipIds().indexOf(b) !== -1) return 'skip';
+  if (laterIds().indexOf(b) !== -1) return 'later';
+  return 'todo';
+}
+// The next exercise to do: the next one still to do after `fromId`, then any earlier one, then ones put off for later. Null = nothing left.
+function nextPendingId(fromId) {
+  const ids = focusIds(), fb = fromId ? baseIdOf(fromId) : null;
+  const i = fb ? ids.findIndex(x => baseIdOf(x) === fb) : -1;
+  const todo = ids.filter((x, k) => exState(x) === 'todo' && baseIdOf(x) !== fb);
+  const after = todo.find(x => ids.indexOf(x) > i);
+  if (after) return after;
+  if (todo.length) return todo[0];
+  const later = ids.filter(x => exState(x) === 'later' && baseIdOf(x) !== fb);
+  return later.length ? later[0] : null;
+}
+function curFocusId() {
+  const ids = focusIds(); if (!ids.length) return null;
+  const hit = ui.fId ? ids.find(x => baseIdOf(x) === ui.fId) : null;
+  return hit || ids[0];
+}
+function setFocusId(id) { ui.fId = id ? baseIdOf(id) : null; ui.fIdx = Math.max(0, focusIds().indexOf(id)); if (id) ui.expanded[id] = true; }
 function startFocus() {
   const ids = focusIds(); if (!ids.length) return;
-  let i = ids.findIndex(id => !exDone(id)); if (i < 0) i = 0;
-  ui.focus = true; ui.fIdx = i; ui.expanded[ids[i]] = true;
+  ui.focus = true; ui.wrap = false; ui.pendingFocus = null;
+  const cur = ui.fId ? ids.find(x => baseIdOf(x) === ui.fId) : null;
+  const pick = cur && exState(cur) === 'todo' ? cur : nextPendingId(null);
+  if (pick) setFocusId(pick); else { setFocusId(ids[0]); ui.wrap = true; }
   renderLog(true); window.scrollTo(0, 0);
 }
 function goPendingFocus() {
   if (ui.pendingFocus == null) return;
-  const i = ui.pendingFocus; ui.pendingFocus = null;
-  if (ui.focus && state.view === 'log') focusTo(i);
+  const id = ui.pendingFocus; ui.pendingFocus = null;
+  if (ui.focus && state.view === 'log') { if (id === 'wrap') showWrap(); else focusOn(id); }
+}
+function focusOn(id) {
+  ui.pendingFocus = null; ui.wrap = false;
+  setFocusId(id); renderLog(true); window.scrollTo(0, 0);
 }
 function focusTo(i) {
-  ui.pendingFocus = null;
   const ids = focusIds(); if (!ids.length) return;
-  ui.fIdx = Math.max(0, Math.min(ids.length - 1, i)); ui.expanded[ids[ui.fIdx]] = true;
+  if (i >= ids.length) { showWrap(); return; }
+  focusOn(ids[Math.max(0, i)]);
+}
+// Move on after the current exercise is finished, skipped or put off. Waits for a running rest first.
+function advanceFocus(fromId, waitRest) {
+  const nx = nextPendingId(fromId);
+  const target = nx || 'wrap';
+  if (waitRest && timer.end && timer.end > Date.now()) { ui.pendingFocus = target; applyFocus(); return; }
+  if (nx) focusOn(nx); else showWrap();
+}
+function showWrap() {
+  ui.pendingFocus = null; ui.wrap = true; ui.focus = true;
   renderLog(true); window.scrollTo(0, 0);
 }
 function finishFocus() {
-  ui.focus = false; ui.finished = true;
+  ui.focus = false; ui.wrap = false; ui.finished = true; ui.pendingFocus = null;
+  if (timer.end) hideTimer();
   renderLog(true);
   const r = $('#done-card'); if (r) r.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' });
 }
 function applyFocus() {
   const on = !!ui.focus && state.view === 'log';
   $('#view-log').classList.toggle('focus', on);
+  $('#view-log').classList.toggle('wrapup', on && !!ui.wrap);
   document.body.classList.toggle('focusing', on);
   $('#focusbar').hidden = !on;
   const cards = Array.from(document.querySelectorAll('#log-cards [data-card]'));
@@ -3559,22 +3615,34 @@ function applyFocus() {
   if (!on) { $('#fx-after').innerHTML = ''; $('#fx-tip').innerHTML = ''; if (state.view && TITLES[state.view]) setTitle(state.view); return; }
   const ids = focusIds(); const n = ids.length;
   if (!n) { ui.focus = false; applyFocus(); return; }
-  if (ui.fIdx >= n) ui.fIdx = n - 1;
-  const id = ids[ui.fIdx];
-  const card = cards.find(c => c.dataset.card === id); if (card) card.classList.add('cur');
+  const id = curFocusId(); ui.fIdx = ids.indexOf(id);
+  if (!ui.wrap) { const card = cards.find(c => c.dataset.card === id); if (card) card.classList.add('cur'); }
   $('#brand').textContent = (dayPlan(state.day).name || 'Workout');
-  $('#fx-count').textContent = 'Exercise ' + (ui.fIdx + 1) + ' of ' + n;
-  $('#fx-prog').innerHTML = ids.map((x, i) => '<i class="' + (exDone(x) ? 'done' : '') + (i === ui.fIdx ? ' cur' : '') + '"></i>').join('');
-  $('#fx-prev').disabled = ui.fIdx === 0;
-  $('#fx-next').disabled = ui.fIdx === n - 1;
-  const pend = ui.pendingFocus != null && ids[ui.pendingFocus] ? ui.pendingFocus : null;
-  const target = pend != null ? pend : ui.fIdx + 1;
-  const done = exDone(id), last = ui.fIdx === n - 1 && pend == null, nextName = !last ? ((R.ex[ids[target]] || {}).name || 'Next exercise') : '';
-  const allDone = ids.every(exDone);
-  $('#fx-after').innerHTML = '<div class="fx-after">' + (last || allDone
-    ? '<button type="button" class="btn big' + (allDone ? '' : ' alt') + '" data-fx="finish">' + (allDone ? 'Finish workout' : 'Finish workout early') + '</button>'
-    : '<button type="button" class="btn big' + (done ? '' : ' alt') + '" data-fx="next" data-to="' + target + '">Next: ' + esc(nextName) + ' ›</button>'
-      + (pend != null ? '<p class="muted small fx-wait">Moves on when your rest ends. Tap to go now.</p>' : '')) + '</div>';
+  const st = ids.map(exState);
+  const nDone = st.filter(x => x === 'done').length;
+  $('#fx-count').textContent = ui.wrap ? 'Wrap up · ' + nDone + ' of ' + n + ' done' : 'Exercise ' + (ui.fIdx + 1) + ' of ' + n;
+  $('#fx-prog').innerHTML = ids.map((x, i) => '<i class="' + st[i] + (!ui.wrap && i === ui.fIdx ? ' cur' : '') + '" title="' + esc(R.ex[x].name || '') + '"></i>').join('');
+  $('#fx-prev').disabled = !ui.wrap && ui.fIdx === 0;
+  $('#fx-next').disabled = !!ui.wrap;
+  const pend = ui.pendingFocus;
+  const nx = pend && pend !== 'wrap' ? ids.find(x => baseIdOf(x) === pend) : (pend === 'wrap' ? null : nextPendingId(id));
+  const curSt = exState(id);
+  const left = st.filter(x => x === 'todo' || x === 'later').length;
+  let html = '';
+  if (ui.wrap) {
+    const laterL = ids.filter(x => exState(x) === 'later'), todoL = ids.filter(x => exState(x) === 'todo');
+    html = (todoL.length + laterL.length ? '<div class="card wrap-left"><b>Not done yet</b>' + todoL.concat(laterL).map(x => '<div class="wl-row"><span>' + esc(R.ex[x].name) + (exState(x) === 'later' ? ' <small class="muted">· later</small>' : '') + '</span><button type="button" class="btn ghost later-btn now" data-fx="go" data-id="' + esc(baseIdOf(x)) + '">Do now</button></div>').join('') + '<p class="muted small" style="margin:8px 0 0">Finish anyway and these stay unlogged for today.</p></div>' : '')
+      + '<button type="button" class="btn big" data-fx="finish">Finish workout</button>';
+  } else if (nx) {
+    const go = curSt !== 'todo';
+    html = '<button type="button" class="btn big' + (go ? '' : ' alt') + '" data-fx="go" data-id="' + esc(baseIdOf(nx)) + '">Next: ' + esc(R.ex[nx].name || 'Next exercise') + ' ›</button>'
+      + (pend ? '<p class="muted small fx-wait">Moves on when your rest ends. Tap to go now.</p>' : '');
+  } else {
+    html = '<button type="button" class="btn big' + (curSt === 'todo' ? ' alt' : '') + '" data-fx="wrap">' + (curSt === 'todo' ? 'Wrap up' : 'Wrap up workout') + ' ›</button>'
+      + (pend ? '<p class="muted small fx-wait">Moves on when your rest ends. Tap to go now.</p>' : '');
+  }
+  if (!ui.wrap && left > (curSt === 'todo' || curSt === 'later' ? 1 : 0) && nDone > 0) html += '<p class="fx-end"><button type="button" class="linklike" data-fx="wrap">End workout now</button></p>';
+  $('#fx-after').innerHTML = '<div class="fx-after">' + html + '</div>';
   $('#fx-tip').innerHTML = tipSeen('focus') ? '' : '<div class="coach"><span><b>Tip:</b> the blue numbers are your target. Tap ✓ to log a set as shown, or change a number first. Enter 0 reps and tap ✓ to skip a set.</span><button type="button" class="linklike" data-tip-close="focus">OK</button></div>';
 }
 function renderToday(info) {
@@ -3600,12 +3668,18 @@ function renderToday(info) {
 }
 function bindToday() {
   $('#start-btn').addEventListener('click', startFocus);
-  $('#fx-prev').addEventListener('click', () => focusTo(ui.fIdx - 1));
+  $('#fx-prev').addEventListener('click', () => { if (ui.wrap) focusTo(focusIds().length - 1); else focusTo(ui.fIdx - 1); });
   $('#fx-next').addEventListener('click', () => focusTo(ui.fIdx + 1));
-  $('#fx-close').addEventListener('click', () => { ui.focus = false; ui.pendingFocus = null; renderLog(true); });
+  $('#fx-close').addEventListener('click', () => { ui.focus = false; ui.wrap = false; ui.pendingFocus = null; renderLog(true); });
   $('#fx-after').addEventListener('click', e => {
     const b = e.target.closest('[data-fx]'); if (!b) return;
-    if (b.dataset.fx === 'next') focusTo(b.dataset.to != null ? +b.dataset.to : ui.fIdx + 1); else finishFocus();
+    const f = b.dataset.fx;
+    if (f === 'go') {
+      const id = focusIds().find(x => baseIdOf(x) === b.dataset.id); if (!id) return;
+      if (ui.wrap || exState(id) === 'later') updateSession(sess => { sess.later = (sess.later || []).filter(x => x !== b.dataset.id); });
+      focusOn(focusIds().find(x => baseIdOf(x) === b.dataset.id));
+    } else if (f === 'wrap') showWrap();
+    else finishFocus();
   });
   document.addEventListener('click', e => {
     const c = e.target.closest('[data-tip-close]'); if (c) { tipDone(c.dataset.tipClose); applyFocus(); renderIntro(); return; }
