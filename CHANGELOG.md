@@ -16,7 +16,7 @@ The full list of builds (date, commit, result, download link) is in [`releases/R
 
 ## 1.1.1 (clean-up and polish)
 
-Build 17 · ready to upload to closed testing (build 16 was an earlier step; skip it)
+Build 18 · ready to upload to closed testing (builds 16–17 were earlier steps; skip them)
 
 **Workout**
 - After the last set of an exercise, the workout waits for your rest to end (or for Skip) before moving to the next exercise; "Next" still goes straight away
@@ -28,6 +28,7 @@ Build 17 · ready to upload to closed testing (build 16 was an earlier step; ski
 - Rest timer no longer hides under the Today button, and stays dark in dark mode; finishing the workout stops it
 
 **Profile**
+- New **Send feedback** card: opens an email to the contact address from app.config.json, with the app version, build and phone model filled in
 - One guide, "How Recomp Log works": the quick steps plus how the suggestions work, with a link to show the tips on Today again
 - New Troubleshooting section: rest alerts, the lock-screen timer test, privacy policy, and the version with its build number
 - "Account and backup" no longer mixes in the rest alert settings

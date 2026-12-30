@@ -680,6 +680,7 @@ button:active:not(:disabled), .btn:active, label.btn:active { transform: scale(.
 .filebtn input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .app-ok { color: var(--good); font-weight: 600; }
 .app-warn { color: var(--warn); font-weight: 600; }
+a.btn[data-feedback] { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; flex: none; }
 .howto-h { margin: 16px 0 4px; font-size: 15px; }
 .howto .intro-steps { margin-top: 4px; }
 .ex-move { display: flex; flex-direction: column; align-items: center; flex: none; width: 40px; margin-left: -6px; }
@@ -1707,6 +1708,7 @@ const NA = window.NativeApp || null;
 const STANDALONE = !!(NA && NA.standalone);
 const APP_VERSION = '1.0.0';
 const APP_BUILD = '';
+const CONTACT_EMAIL = ''; // filled in from app.config.json (contactEmail) by scripts/build.mjs
 const BACKUP_KEY = 'recomp-last-backup';
 function backupData() {
   return { app: 'recomp-log', format: 1, exportedAt: new Date().toISOString(), profile: state.profile, sessions: state.sessions, body: state.body };
@@ -1787,8 +1789,20 @@ function appCard() {
 }
 function versionText() { return 'Version ' + APP_VERSION + (APP_BUILD ? ' (build ' + APP_BUILD + ')' : ''); }
 // Help: feedback and troubleshooting (rest alerts, lock-screen test, version).
+function phoneText() {
+  const m = /Android ([\d.]+);\s*([^;)]+)/.exec(navigator.userAgent || '');
+  return m ? m[2].replace(/ Build\/.*$/, '').trim() + ', Android ' + m[1] : 'unknown';
+}
+function feedbackHref() {
+  const body = '\n\n\n---\nPlease keep this so we can help:\nRecomp Log ' + versionText() + '\nPhone: ' + phoneText() + '\nSigned in: ' + (signedIn() ? 'yes' : 'no');
+  return 'mailto:' + CONTACT_EMAIL + '?subject=' + encodeURIComponent('Recomp Log feedback (' + APP_VERSION + ')') + '&body=' + encodeURIComponent(body);
+}
+function feedbackCard() {
+  if (!CONTACT_EMAIL) return '';
+  return '<div class="card"><div class="set-line"><div><b>Send feedback</b><small>Found a bug or have an idea? Your version and phone are filled in.</small></div><a class="btn" href="' + esc(feedbackHref()) + '" data-feedback>Email us</a></div></div>';
+}
 function helpCard() {
-  return '<details class="card acc" data-acc="help"' + (ui.helpOpen ? ' open' : '') + '><summary><span><b>Troubleshooting</b><small>Rest alerts, lock-screen timer test, app version</small></span></summary><div class="stack" style="margin-top:12px">'
+  return feedbackCard() + '<details class="card acc" data-acc="help"' + (ui.helpOpen ? ' open' : '') + '><summary><span><b>Troubleshooting</b><small>Rest alerts, lock-screen timer test, app version</small></span></summary><div class="stack" style="margin-top:12px">'
     + (NA && NA.native ? '<p class="small" style="margin:0">Rest alerts: <span id="alert-status" class="muted">checking…</span></p><div id="alert-fix"></div>' : '')
     + '<p class="muted small" style="margin:0"><a href="privacy.html">Privacy policy</a> · ' + versionText() + '</p>'
     + '</div></details>';

@@ -18,7 +18,7 @@ Google's rule for new personal developer accounts: at least 12 testers must stay
 - [ ] Use 1.1.0 at the gym yourself and note anything awkward.
 
 ### Improve
-- [ ] **Send feedback** in Profile. It opens an email to ugx.designs@gmail.com with the version, build and phone model filled in. The app has no analytics, so testers need a way to report problems.
+- [x] **Send feedback** in Profile. It opens an email to ugx.designs@gmail.com with the version, build and phone model filled in. The app has no analytics, so testers need a way to report problems.
 - [x] **Rest before moving on.** In a workout, wait for the rest timer before jumping to the next exercise. Right now it moves as soon as the last set is ticked.
 - [x] **New store screenshots** that show the 1.1 design. The current ones show 1.0, and Play reviews the listing at the production application.
 - [x] **Debug symbols in the build** (one Gradle setting), so the Play warning goes away and any native crash is readable.
