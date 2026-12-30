@@ -45,6 +45,8 @@ android {
             if (System.getenv('ANDROID_KEYSTORE_FILE')) signingConfig signingConfigs.release
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // Puts native debug symbols (from Firebase and other libraries) in the .aab for Play's crash reports.
+            ndk { debugSymbolLevel 'SYMBOL_TABLE' }
         }
     }
 }

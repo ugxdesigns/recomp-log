@@ -21,6 +21,7 @@ fs.mkdirSync(path.join(www, 'fonts'), { recursive: true });
 const copy = (from, to) => fs.copyFileSync(path.join(root, from), path.join(www, to));
 let html = fs.readFileSync(path.join(root, 'src/index.html'), 'utf8');
 html = html.replace("const APP_VERSION = '1.0.0';", "const APP_VERSION = '" + cfg.versionName + "';");
+html = html.replace("const APP_BUILD = '';", "const APP_BUILD = '" + (process.env.GITHUB_RUN_NUMBER || '') + "';");
 fs.writeFileSync(path.join(www, 'index.html'), html);
 copy('src/native.js', 'native.js');
 copy('node_modules/@capacitor/core/dist/capacitor.js', 'capacitor.js');

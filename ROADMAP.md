@@ -19,19 +19,19 @@ Google's rule for new personal developer accounts: at least 12 testers must stay
 
 ### Improve
 - [ ] **Send feedback** in Profile. It opens an email to ugx.designs@gmail.com with the version, build and phone model filled in. The app has no analytics, so testers need a way to report problems.
-- [ ] **Rest before moving on.** In a workout, wait for the rest timer before jumping to the next exercise. Right now it moves as soon as the last set is ticked.
-- [ ] **New store screenshots** that show the 1.1 design. The current ones show 1.0, and Play reviews the listing at the production application.
-- [ ] **Debug symbols in the build** (one Gradle setting), so the Play warning goes away and any native crash is readable.
+- [x] **Rest before moving on.** In a workout, wait for the rest timer before jumping to the next exercise. Right now it moves as soon as the last set is ticked.
+- [x] **New store screenshots** that show the 1.1 design. The current ones show 1.0, and Play reviews the listing at the production application.
+- [x] **Debug symbols in the build** (one Gradle setting), so the Play warning goes away and any native crash is readable.
 
 ### Remove what's no longer needed
-- [ ] **claude.ai owner mode:** code that only ran inside the original claude.ai artifact (owner vs member data paths). The Android app never uses them.
-- [ ] **`src/claude-artifact-v18.html`:** the old artifact copy. Git history keeps it.
-- [ ] **One guide instead of two.** The Today intro card and "How the suggestions work" in Profile overlap, so merge them into one guide that Profile can reopen.
-- [ ] **"Test lock-screen timer"** moves out of the main Profile card into a small **Troubleshooting** section. It's a developer check, not an everyday setting.
+- [x] **claude.ai owner mode:** code that only ran inside the original claude.ai artifact (owner vs member data paths). The Android app never uses them.
+- [x] **`src/claude-artifact-v18.html`:** the old artifact copy. Git history keeps it.
+- [x] **One guide instead of two.** The Today intro card and "How the suggestions work" in Profile overlap, so merge them into one guide that Profile can reopen.
+- [x] **"Test lock-screen timer"** moves out of the main Profile card into a small **Troubleshooting** section. It's a developer check, not an everyday setting.
 - [ ] **Old branches:** delete `ui-1.1` and `google-signin`; both are merged. Keep the `release/*` branches.
 
 ### Safety nets
-- [ ] **Logic tests in the repo.** The 23 suggestion-engine tests (assisted machines, back-offs, comebacks, timed holds) currently exist only in a temporary workspace. Move them to `tests/` and run them in every build, so a build fails before a wrong suggestion reaches testers.
+- [x] **Logic tests in the repo.** The 23 suggestion-engine tests (assisted machines, back-offs, comebacks, timed holds) currently exist only in a temporary workspace. Move them to `tests/` and run them in every build, so a build fails before a wrong suggestion reaches testers.
 - [ ] Release 1.1.1 to closed testing and record it in `releases/README.md`.
 
 ---

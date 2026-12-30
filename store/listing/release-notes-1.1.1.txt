@@ -1,0 +1,3 @@
+- Workout waits for your rest to end before moving to the next exercise
+- One clear guide in Profile, plus a Troubleshooting section (rest alerts, lock-screen timer test, version)
+- Behind-the-scenes clean-up and better crash reports

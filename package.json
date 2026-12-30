@@ -5,7 +5,8 @@
   "description": "Recomp Log: a workout log that suggests your next weights",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "sync": "npm run build && npx cap sync android"
+    "sync": "npm run build && npx cap sync android",
+    "test": "node tests/engine.test.cjs"
   },
   "dependencies": {
     "@capacitor-firebase/authentication": "^9.0.0",

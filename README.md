@@ -16,7 +16,6 @@ GitHub Actions builds the signed files for Google Play, so nothing needs to be i
 | `app.config.json` | Contact email, version name and number. |
 | `.github/workflows/build-android.yml` | Cloud build: makes the `.aab` for Play and an `.apk` to install directly. |
 | `scripts/build.mjs` | Copies the app into `www/` and the privacy page into `docs/`. |
-| `src/claude-artifact-v18.html` | The original claude.ai version, kept for reference. |
 | `CHANGELOG.md` | What changed in each version. |
 | `ROADMAP.md` | What's planned for the next releases. |
 | `releases/README.md` | Every build: date, version, commit, result, download link, and what went to Play. |

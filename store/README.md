@@ -26,7 +26,7 @@ Images: `store/images/`. Text: `store/listing/` (open a file, select all, copy, 
 | Full description (4000 max) | `listing/full-description.txt` |
 | App icon (512 × 512) | `images/icon-512.png` |
 | Feature graphic (1024 × 500) | `images/feature-graphic-1024x500.png` |
-| Phone screenshots (2–8) | `images/phone-1-log.png` … `images/phone-7-welcome.png`, in number order |
+| Phone screenshots (2–8) | `images/phone-1-today.png` … `images/phone-8-setup.png`, in number order (1.1 design; replace the old 1.0 ones in Play Console → Main store listing) |
 
 Tablet screenshots are optional; leave them empty.
 

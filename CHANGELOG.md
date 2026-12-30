@@ -14,6 +14,27 @@ The full list of builds (date, commit, result, download link) is in [`releases/R
 
 ---
 
+## 1.1.1 (clean-up and polish)
+
+Build 16 · not uploaded yet
+
+**Workout**
+- After the last set of an exercise, the workout waits for your rest to end (or for Skip) before moving to the next exercise; "Next" still goes straight away
+
+**Profile**
+- One guide, "How Recomp Log works": the quick steps plus how the suggestions work, with a link to show the tips on Today again
+- New Troubleshooting section: rest alerts, the lock-screen timer test, privacy policy, and the version with its build number
+- "Account and backup" no longer mixes in the rest alert settings
+
+**Store**
+- Eight new screenshots in the 1.1 design (made-up profile "Alex"), including dark mode and setup
+
+**Under the hood**
+- Removed the leftover claude.ai code (owner mode) and the old artifact copy
+- The 23 suggestion-engine tests live in `tests/` and run in every build; a failing test stops the build
+- Native debug symbols included in the .aab (clears the Play Console warning)
+- Each build zip includes BUILD-INFO.txt; builds are kept 90 days
+
 ## 1.1.0 (new design)
 
 Build 15 · submitted to Google Play closed testing on 30 Dec 2026, in review (builds 12–14 were earlier steps) · Code saved as branch `release/1.1.0` · Release notes: `store/listing/release-notes-1.1.0.txt`

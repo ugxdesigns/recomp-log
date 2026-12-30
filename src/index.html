@@ -569,6 +569,7 @@ body:not(.nonav):not(.focusing) .rest { bottom: calc(var(--bnav-h) + var(--sa-bo
 .fx-prog i.done.cur { background: linear-gradient(90deg, var(--good), var(--accent)); }
 .fx-close { height: 44px; padding: 0 12px; border-radius: 12px; border: 0; background: none; color: var(--muted); font-weight: 600; cursor: pointer; }
 .fx-after { margin-top: 4px; }
+.fx-wait { text-align: center; margin: 8px 0 0; }
 .coach { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; background: var(--accent-wash); color: var(--ink); border-radius: var(--radius); padding: 12px 14px; font-size: 14px; }
 
 /* guide */
@@ -667,6 +668,8 @@ button:active:not(:disabled), .btn:active, label.btn:active { transform: scale(.
 .filebtn input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .app-ok { color: var(--good); font-weight: 600; }
 .app-warn { color: var(--warn); font-weight: 600; }
+.howto-h { margin: 16px 0 4px; font-size: 15px; }
+.howto .intro-steps { margin-top: 4px; }
 .ex-move { display: flex; flex-direction: column; align-items: center; flex: none; width: 40px; margin-left: -6px; }
 .ex-move .ex-num { width: auto; text-align: center; font-size: 15px; font-weight: 600; line-height: 1; padding: 1px 0; color: var(--ink); }
 .mvbtn { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 30px; border: 0; border-radius: 8px; background: transparent; color: var(--accent); cursor: pointer; padding: 0; }
@@ -1673,16 +1676,15 @@ function signed(x, digits) { const v = x.toFixed(digits == null ? 1 : digits); r
 
 const UNIT_SUFFIX = { db: ' each', carry: '/hand' };
 const PLATE_SET = { kg: [25, 20, 15, 10, 5, 2.5, 1.25], lb: [45, 35, 25, 10, 5, 2.5] };
-const LS_OWNER = 'recomp-log-v1';
 const LS_MEMBER = 'recomp-profile-v1';
 // Drafts saved by earlier versions (weights filled in automatically, no reps) carry no version mark and are ignored.
 
 const state = {
-  user: null, role: null, mode: 'loading', readonly: false, noId: false, uid: null,
-  profile: null, sessions: {}, body: {}, ownerSettings: { inc: {}, units: {} }, ownerRoutine: null, ownerGoal: null,
+  user: null, role: null, mode: 'loading', readonly: false, uid: null,
+  profile: null, sessions: {}, body: {},
   view: 'log', day: null, dayManual: false, date: todayIso(), dateManual: false, today: todayIso(), progressEx: null, progressGroup: 'all', loaded: {},
 };
-const ui = { active: {}, expanded: {}, editEx: null, openDays: {}, goalOpen: false, swapNotes: {}, focusName: false, barOpen: {}, padOpen: {}, appOpen: false, howOpen: false, focus: false, fIdx: 0, finished: false, flash: '', authPage: 'start', authBusy: false, migrated: false };
+const ui = { active: {}, expanded: {}, editEx: null, openDays: {}, goalOpen: false, swapNotes: {}, focusName: false, barOpen: {}, padOpen: {}, appOpen: false, howOpen: false, helpOpen: false, pendingFocus: null, focus: false, fIdx: 0, finished: false, flash: '', authPage: 'start', authBusy: false, migrated: false };
 let db = null;
 let R = { days: PLAN, ex: EXERCISES, retired: [] };
 let G = OWNER_GOAL;
@@ -1692,6 +1694,7 @@ let logSig = '', logStale = false, loadTimer = null;
 const NA = window.NativeApp || null;
 const STANDALONE = !!(NA && NA.standalone);
 const APP_VERSION = '1.0.0';
+const APP_BUILD = '';
 const BACKUP_KEY = 'recomp-last-backup';
 function backupData() {
   return { app: 'recomp-log', format: 1, exportedAt: new Date().toISOString(), profile: state.profile, sessions: state.sessions, body: state.body };
@@ -1763,13 +1766,19 @@ function lastBackupText() {
 function appCard() {
   if (!STANDALONE) return '';
   const acctLine = signedIn() ? 'Signed in as ' + (state.user.email || state.user.name) : lastBackupText();
-  return '<details class="card acc" data-acc="app"' + (ui.appOpen ? ' open' : '') + '><summary><span><b>' + (cloudOn() ? 'Account, backup' : 'Backup') + (NA.native ? ' and rest alerts' : '') + '</b><small>' + esc(acctLine) + '</small></span></summary><div class="stack" style="margin-top:12px">'
+  return '<details class="card acc" data-acc="app"' + (ui.appOpen ? ' open' : '') + '><summary><span><b>' + (cloudOn() ? 'Account and backup' : 'Backup') + '</b><small>' + esc(acctLine) + '</small></span></summary><div class="stack" style="margin-top:12px">'
     + accountHtml()
     + '<p class="small" style="margin:0">' + (signedIn() ? 'Your log is saved to your account. You can also save a copy as a file (to Google Drive, email or Files).' : 'Your log is saved on this phone only. Save a backup now and then (to Google Drive, email or Files) so you can move it to a new phone or get it back if the app is removed.') + '</p>'
     + '<div class="selrow"><button type="button" class="btn" data-app="backup">Save a backup</button>'
     + '<label class="btn alt filebtn">Restore a backup<input type="file" accept=".json,application/json" data-app="restore"></label></div>'
-    + (NA.native ? '<p class="small" style="margin:0">Rest alerts: <span id="alert-status" class="muted">checking…</span></p><div id="alert-fix"></div>' : '')
-    + '<p class="muted small" style="margin:0"><a href="privacy.html">Privacy policy</a> · Version ' + APP_VERSION + '</p>'
+    + '</div></details>';
+}
+function versionText() { return 'Version ' + APP_VERSION + (APP_BUILD ? ' (build ' + APP_BUILD + ')' : ''); }
+// Help: feedback and troubleshooting (rest alerts, lock-screen test, version).
+function helpCard() {
+  return '<details class="card acc" data-acc="help"' + (ui.helpOpen ? ' open' : '') + '><summary><span><b>Troubleshooting</b><small>Rest alerts, lock-screen timer test, app version</small></span></summary><div class="stack" style="margin-top:12px">'
+    + (NA && NA.native ? '<p class="small" style="margin:0">Rest alerts: <span id="alert-status" class="muted">checking…</span></p><div id="alert-fix"></div>' : '')
+    + '<p class="muted small" style="margin:0"><a href="privacy.html">Privacy policy</a> · ' + versionText() + '</p>'
     + '</div></details>';
 }
 async function updateAlertStatus() {
@@ -1804,7 +1813,8 @@ function bindApp() {
     }
   });
   $('#profile-root').addEventListener('toggle', e => {
-    if (e.target.dataset && e.target.dataset.acc === 'app') { ui.appOpen = e.target.open; if (e.target.open) updateAlertStatus(); }
+    if (e.target.dataset && e.target.dataset.acc === 'app') ui.appOpen = e.target.open;
+    if (e.target.dataset && e.target.dataset.acc === 'help') { ui.helpOpen = e.target.open; if (e.target.open) updateAlertStatus(); }
   }, true);
   // Back from the system settings screen: refresh what the card says.
   document.addEventListener('visibilitychange', () => { if (!document.hidden && state.view === 'profile') updateAlertStatus(); });
@@ -1827,7 +1837,7 @@ async function startApp() {
     if (u) { startCloud(u); return; }
     if (lsFlag(SIGNED_OUT) || (!lsGet(LS_MEMBER) && !lsFlag(LOCAL_CHOICE))) { showWelcome('start'); return; }
   }
-  startLocal('member');
+  startLocal();
 }
 function showWelcome(page) {
   delete $('#setup-root').dataset.ready;
@@ -1893,7 +1903,7 @@ async function doGoogle(btn) {
 }
 function useWithoutAccount() {
   setFlag(LOCAL_CHOICE, true); setFlag(SIGNED_OUT, false);
-  startLocal('member'); go('log');
+  startLocal(); go('log');
 }
 async function signOutNow(btn) {
   if (btn) { btn.disabled = true; btn.textContent = 'Signing out…'; }
@@ -1991,7 +2001,6 @@ function nativeRest() { if (NA && NA.native && timer.end > Date.now()) NA.restSt
 function nativeRestStop() { if (NA && NA.native) NA.restStop(); }
 
 // ---------- role, goal and routine ----------
-function isOwner() { return state.role === 'owner'; }
 function goalFrom(g, bodyUnit, deloadEvery, fallback) {
   g = g || {}; fallback = fallback || {};
   const start = g.startDate || fallback.start || weekStart(todayIso());
@@ -2004,25 +2013,18 @@ function goalFrom(g, bodyUnit, deloadEvery, fallback) {
     direction: dir, deloadEvery: deloadEvery === 0 ? 0 : 6, bodyUnit: bodyUnit || fallback.bodyUnit || 'kg' };
 }
 function applyRole() {
-  if (isOwner()) {
-    const days = (state.ownerRoutine && state.ownerRoutine.days) || PLAN;
-    R = { days: days, ex: indexRoutine(days), retired: (state.ownerRoutine && state.ownerRoutine.retired) || [] };
-    const og = state.ownerGoal || {};
-    G = goalFrom(og.goal, og.bodyUnit, og.deloadEvery, OWNER_GOAL);
-    return;
-  }
   const rt = (state.profile && state.profile.routine) || {};
   const days = rt.days || [];
   R = { days: days, ex: indexRoutine(days), retired: rt.retired || [] };
   const p = state.profile || {};
   G = goalFrom(p.goal, p.bodyUnit, p.deloadEvery);
 }
-function settings() { return isOwner() ? (state.ownerSettings || {}) : ((state.profile && state.profile.settings) || {}); }
+function settings() { return (state.profile && state.profile.settings) || {}; }
 function dayPlan(k) { return R.days.find(d => d.key === k) || R.days[0] || null; }
 function sessKey() { return state.date + '_' + state.day; }
 function base() { return 'data/users/' + state.uid + '/profile'; }
-function sessPath(k) { return isOwner() ? 'sessions/' + k : base() + '/sessions/' + k; }
-function bodyPath(d) { return isOwner() ? 'body/' + d : base() + '/body/' + d; }
+function sessPath(k) { return base() + '/sessions/' + k; }
+function bodyPath(d) { return base() + '/body/' + d; }
 function bodyU() { return G.bodyUnit || 'kg'; }
 function showW(kg) { return kg == null ? null : fromKg(kg, bodyU()); }
 function waistU() { return bodyU() === 'lb' ? 'in' : 'cm'; }
@@ -2094,8 +2096,7 @@ function setSync(s) {
 function lsGet(k) { try { const raw = localStorage.getItem(k); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } }
 function lsWrite() {
   try {
-    if (isOwner()) localStorage.setItem(LS_OWNER, JSON.stringify({ sessions: state.sessions, body: state.body, settings: state.ownerSettings, routine: state.ownerRoutine, goal: state.ownerGoal }));
-    else localStorage.setItem(LS_MEMBER, JSON.stringify({ profile: state.profile, sessions: state.sessions, body: state.body }));
+    localStorage.setItem(LS_MEMBER, JSON.stringify({ profile: state.profile, sessions: state.sessions, body: state.body }));
   } catch (e) { const err = new Error('local'); err.code = 'local'; throw err; }
 }
 const pending = new Map(), timers = new Map(), chains = new Map();
@@ -2140,8 +2141,7 @@ function retryAll() {
 }
 function remote() { return state.mode === 'remote'; }
 function saveSettings(next) {
-  if (isOwner()) { state.ownerSettings = next; save(remote() ? 'config/settings' : 'local/settings', next, 0); }
-  else { const p = clone(state.profile); p.settings = next; state.profile = p; save(remote() ? base() : 'local/profile', p, 0); }
+  const p = clone(state.profile); p.settings = next; state.profile = p; save(remote() ? base() : 'local/profile', p, 0);
 }
 function updateSettings(fn) { const st = clone(settings()); fn(st); saveSettings(st); }
 function saveProfile(p, delay) { state.profile = p; applyRole(); save(remote() ? base() : 'local/profile', p, delay); }
@@ -2152,35 +2152,18 @@ async function init() {
   bindShell();
   render();
   restoreTimer();
-  if (STANDALONE) { startApp(); return; }
-  const c = window.claude;
-  if (!c || typeof c.use !== 'function') { startLocal(); return; }
-  let dbn = null, usr = null;
-  try { const r = await Promise.all([c.use('db'), c.use('user')]); dbn = r[0]; usr = r[1]; } catch (e) { dbn = null; }
-  if (!dbn) { startLocal(); return; }
-  db = dbn;
-  const owner = usr ? await usr.isOwner() : false;
-  loadTimer = setTimeout(() => { if (!allLoaded()) { setSync('slow'); $('#loading-msg').textContent = 'Can’t reach your saved data yet. Check your connection; this page keeps trying.'; } }, 10000);
-  if (owner) { state.role = 'owner'; state.mode = 'remote'; applyRole(); setSync('loading'); subscribeOwner(); render(); return; }
-  const uid = usr ? await usr.id() : null;
-  if (!uid) { state.noId = true; startLocal('member'); return; }
-  state.uid = uid; state.role = 'member'; state.mode = 'remote'; setSync('loading'); subscribeMember(); render();
+  // On the phone the app starts with the welcome / sign-in flow; in a desktop browser (previews and tests) it keeps everything in this browser.
+  if (STANDALONE) startApp(); else startLocal();
 }
-function startLocal(forceRole) {
+function startLocal() {
   state.mode = 'local';
-  const own = forceRole === 'member' ? null : lsGet(LS_OWNER);
-  if (own) {
-    state.role = 'owner'; state.sessions = own.sessions || {}; state.body = own.body || {};
-    state.ownerSettings = own.settings || { inc: {}, units: {} }; state.ownerRoutine = own.routine || null; state.ownerGoal = own.goal || null;
-  } else {
-    state.role = 'member';
-    const m = lsGet(LS_MEMBER);
-    if (m) { state.profile = m.profile || null; state.sessions = m.sessions || {}; state.body = m.body || {}; }
-  }
+  state.role = 'member';
+  const m = lsGet(LS_MEMBER);
+  if (m) { state.profile = m.profile || null; state.sessions = m.sessions || {}; state.body = m.body || {}; }
   state.loaded = { all: true };
   applyRole(); setSync('local'); render();
 }
-function needs() { return isOwner() ? ['sessions', 'body', 'settings', 'routine', 'goal'] : ['profile', 'sessions', 'body']; }
+function needs() { return ['profile', 'sessions', 'body']; }
 function allLoaded() { return state.mode === 'local' || needs().every(k => state.loaded[k]); }
 function markLoaded(k) {
   if (state.loaded[k]) return;
@@ -2214,13 +2197,6 @@ function listenDoc(path, key, loadKey, fallback) {
     if (!snap.metadata.fromCache || snap.exists) markLoaded(loadKey);
     dataChanged();
   }, onDbError);
-}
-function subscribeOwner() {
-  listen('sessions', 'sessions/', 'sessions');
-  listen('body', 'body/', 'body');
-  listenDoc('config/settings', 'ownerSettings', 'settings', { inc: {}, units: {} });
-  listenDoc('config/routine', 'ownerRoutine', 'routine', null);
-  listenDoc('config/goal', 'ownerGoal', 'goal', null);
 }
 function subscribeMember() {
   listenDoc(base(), 'profile', 'profile', null);
@@ -2339,7 +2315,7 @@ function render() {
 
 // ---------- notice ----------
 function localCount() {
-  const d = lsGet(isOwner() ? LS_OWNER : LS_MEMBER); if (!d) return 0;
+  const d = lsGet(LS_MEMBER); if (!d) return 0;
   return Object.keys(d.sessions || {}).filter(k => hasLogged(d.sessions[k])).length + Object.keys(d.body || {}).length;
 }
 function renderNotice() {
@@ -2350,28 +2326,18 @@ function renderNotice() {
       + (n ? '<div class="banner warn"><b>' + n + ' entr' + (n === 1 ? 'y is' : 'ies are') + ' on this phone only.</b> <button type="button" class="btn" id="migrate" style="height:32px;margin-left:6px">Add to my account</button></div>' : '');
     return;
   }
-  if (state.readonly) { el.innerHTML = '<div class="banner warn"><b>View only.</b> Nothing you enter here is saved. Ask the person who shared this page to invite you by email with “Can edit” access.</div>'; return; }
-  if (state.mode === 'local' && state.role) {
-    el.innerHTML = '<div class="banner warn"><b>Saving in this browser only.</b> ' + (state.noId
-      ? 'This page can’t give your account a private synced log, so entries stay on this device.'
-      : 'Your synced log can’t be reached here, usually because you aren’t signed in to claude.ai. Entries you make now stay on this device. Open this page while signed in and you can move them to your synced log.') + '</div>';
-    return;
-  }
-  const n = state.mode === 'remote' && allLoaded() ? localCount() : 0;
-  el.innerHTML = n ? '<div class="banner warn"><b>' + n + ' entr' + (n === 1 ? 'y was' : 'ies were') + ' saved in this browser only.</b> <button type="button" class="btn" id="migrate" style="height:32px;margin-left:6px">Move to synced log</button></div>' : '';
+  el.innerHTML = ui.flash ? '<div class="banner" role="status">' + esc(ui.flash) + '</div>' : '';
 }
 async function migrateLocal(btn) {
-  const d = lsGet(isOwner() ? LS_OWNER : LS_MEMBER); if (!d) return;
+  const d = lsGet(LS_MEMBER); if (!d) return;
   btn.disabled = true; btn.textContent = 'Moving…';
   const jobs = [];
-  if (!isOwner() && d.profile && !state.profile) jobs.push([base(), d.profile]);
+  if (d.profile && !state.profile) jobs.push([base(), d.profile]);
   Object.keys(d.sessions || {}).forEach(k => { if (!state.sessions[k] && hasLogged(d.sessions[k])) jobs.push([sessPath(k), d.sessions[k]]); });
   Object.keys(d.body || {}).forEach(k => { if (!state.body[k]) jobs.push([bodyPath(k), d.body[k]]); });
-  if (isOwner() && d.routine && !state.ownerRoutine) jobs.push(['config/routine', d.routine]);
-  if (isOwner() && d.goal && !state.ownerGoal) jobs.push(['config/goal', d.goal]);
   try {
     for (const j of jobs) { await writeDoc(j[0], j[1]); await sleep(150); }
-    try { localStorage.removeItem(isOwner() ? LS_OWNER : LS_MEMBER); } catch (e) {}
+    try { localStorage.removeItem(LS_MEMBER); } catch (e) {}
     $('#notice').innerHTML = '<div class="banner">Moved ' + jobs.length + ' item' + (jobs.length === 1 ? '' : 's') + ' to your synced log.</div>';
   } catch (e) { btn.disabled = false; btn.textContent = 'Try again'; }
 }
@@ -2379,9 +2345,9 @@ async function migrateLocal(btn) {
 // ---------- header ----------
 function renderHeader() {
   const brand = $('#brand');
-  if (isOwner() || !state.role) brand.innerHTML = '<span class="b1">Recomp</span> <span>log</span>';
+  if (!state.role) brand.innerHTML = '<span class="b1">Recomp</span> <span>log</span>';
   else { const nm = state.profile && state.profile.name; brand.innerHTML = (nm ? '<span class="b1"></span> ' : '<span class="b1">Training</span> ') + '<span>log</span>'; if (nm) brand.querySelector('.b1').textContent = nm + '’s'; }
-  if (!state.role || (!isOwner() && !state.profile)) return;
+  if (!state.role || !state.profile) return;
   const t = todayIso(); const wk = weekOf(t, G.start); const tw = totalWeeks(G);
   $('#week-pill').textContent = wk === 0 ? 'Starts ' + fmtDate(G.start, true) : wk > tw ? 'Past target date' : 'Week ' + wk + ' of ' + tw + (isDeload(t, G) ? ' · deload' : '');
   const u = bodyU();
@@ -2640,8 +2606,8 @@ function renderDayChips() {
   days.innerHTML = R.days.map((d, i) => { const t = times[d.key] || 0; const n = (d.ex || []).length; return '<button type="button" data-day="' + esc(d.key) + '" aria-pressed="' + (d.key === state.day) + '"' + (t ? ' class="did"' : '') + '><b>' + esc(d.name || 'Day ' + (i + 1)) + '</b><small class="d-meta">' + esc((d.focus ? d.focus + ' · ' : '') + n + ' exercise' + (n === 1 ? '' : 's')) + '</small><span>' + (t ? '✓ ' + (t === 1 ? 'Done' : t === 2 ? 'Twice' : t + '×') + ' this week' : d.key === nextUp ? 'Up next' : 'Not yet') + '</span></button>'; }).join('');
   return times;
 }
-// Sessions a week to aim for: 5 for the owner's plan (5 of 7 days), otherwise one per day in the routine.
-function weeklyGoal() { return isOwner() ? Math.min(5, R.days.length) || 5 : Math.max(1, R.days.length); }
+// Workouts a week to aim for: one per day in the routine.
+function weeklyGoal() { return Math.max(1, R.days.length); }
 const RATES = [['easy', 'Easy', 'Had plenty left'], ['solid', 'Solid', 'Worked hard, felt right'], ['hard', 'Hard', 'Tough, form held'], ['toomuch', 'Too much', 'Wiped out or form slipped']];
 const RATE_NEXT = {
   easy: 'Next time pushes a little harder: an extra rep, or an earlier jump on the main lift.',
@@ -2798,6 +2764,8 @@ function scrollToNext(exId) {
   if (ui.focus) {
     const ids = focusIds(), i = ids.indexOf(exId);
     const nx = ids.findIndex((x, k) => k > i && !exDone(x));
+    // Resting: stay on the finished exercise until the rest ends (or is skipped), then move on.
+    if (nx >= 0 && timer.end && timer.end > Date.now()) { ui.pendingFocus = nx; applyFocus(); return; }
     if (nx >= 0) { focusTo(nx); return; }
     applyFocus(); window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' }); return;
   }
@@ -2847,7 +2815,9 @@ function bindLog() {
         row.classList.remove('done', 'skipset');
         if (wasSkip) rIn.value = '';
         commitCard(ex.id); refreshCard(ex.id);
+        ui.pendingFocus = null;
         if (timer.end && !wasSkip) hideTimer();
+        if (ui.focus) applyFocus();
         return;
       }
       // 0 reps + tick = skip this set: no rest, nothing logged, the exercise can still finish.
@@ -3030,6 +3000,7 @@ function tick() {
   if (left > 0) timer.t = setTimeout(tick, 250);
   else if (!timer.doneShown) {
     timer.doneShown = true;
+    goPendingFocus();
     try { if (navigator.vibrate) navigator.vibrate([400, 150, 400]); } catch (e) {}
     $('#rest-sr').textContent = 'Rest done. ' + (timer.next ? 'Next: ' + timer.next : '');
     timer.t = setTimeout(hideTimer, 45000);
@@ -3056,6 +3027,7 @@ function adjustRest(d) {
 function hideTimer() {
   clearTimeout(timer.t); timer.end = 0; stopBeep(); persistTimer(); nativeRestStop();
   $('#rest').hidden = true; document.body.classList.remove('resting');
+  goPendingFocus();
 }
 function persistTimer() { try { if (timer.end) localStorage.setItem('recomp-timer', JSON.stringify({ end: timer.end, total: timer.total, next: timer.next, exId: timer.exId })); else localStorage.removeItem('recomp-timer'); } catch (e) {} }
 function restoreTimer() {
@@ -3355,11 +3327,6 @@ function onBodyClick(e) {
 
 // ---------- plan (routine and goal, for everyone) ----------
 function myGoal() {
-  if (isOwner()) {
-    const og = state.ownerGoal || {};
-    const g = Object.assign({ direction: OWNER_GOAL.direction, startWeight: OWNER_GOAL.startWeight, targetWeight: OWNER_GOAL.goalWeight, startDate: OWNER_GOAL.start, targetDate: OWNER_GOAL.end, targetBf: OWNER_GOAL.goalBf }, og.goal || {});
-    return { goal: g, bodyUnit: og.bodyUnit || 'kg', deloadEvery: og.deloadEvery === 0 ? 0 : 6, name: null };
-  }
   const p = state.profile || {};
   return { goal: p.goal || {}, bodyUnit: p.bodyUnit || 'kg', deloadEvery: p.deloadEvery === 0 ? 0 : 6, name: p.name || '' };
 }
@@ -3367,14 +3334,12 @@ function mutateRoutine(fn, rerender) {
   if (state.readonly) return;
   const cur = clone({ days: R.days, retired: R.retired || [] });
   fn(cur);
-  if (isOwner()) { state.ownerRoutine = cur; applyRole(); save(remote() ? 'config/routine' : 'local/routine', cur, rerender ? 0 : 600); }
-  else { const p = clone(state.profile); p.routine = Object.assign({}, p.routine, cur); saveProfile(p, rerender ? 0 : 600); }
+  const p = clone(state.profile); p.routine = Object.assign({}, p.routine, cur); saveProfile(p, rerender ? 0 : 600);
   logSig = '';
   if (rerender) renderPlan();
 }
 function saveGoal(goal, bodyUnit, deloadEvery, name) {
-  if (isOwner()) { state.ownerGoal = { goal: goal, bodyUnit: bodyUnit, deloadEvery: deloadEvery }; applyRole(); save(remote() ? 'config/goal' : 'local/goal', state.ownerGoal, 0); }
-  else { const p = clone(state.profile); p.goal = goal; p.bodyUnit = bodyUnit; p.deloadEvery = deloadEvery; p.name = name; saveProfile(p, 0); }
+  const p = clone(state.profile); p.goal = goal; p.bodyUnit = bodyUnit; p.deloadEvery = deloadEvery; p.name = name; saveProfile(p, 0);
   logSig = '';
 }
 function hasHistory(exId) { return Object.keys(state.sessions).some(k => { const s = state.sessions[k]; return s && s.ex && Object.keys(s.ex).some(id => baseIdOf(id) === exId && (s.ex[id].sets || []).some(isDoneSet)); }); }
@@ -3423,7 +3388,7 @@ function exEditHtml(ex, di, ei) {
 }
 function renderPlan() {
   const root = $('#plan-root');
-  if (!state.role || (!isOwner() && !state.profile)) { root.innerHTML = ''; return; }
+  if (!state.role || !state.profile) { root.innerHTML = ''; return; }
   const dayCards = R.days.map((d, di) => {
     const open = ui.openDays[d.key] != null ? ui.openDays[d.key] : false;
     const items = (d.ex || []).map((e, ei) => {
@@ -3451,8 +3416,17 @@ function renderPlan() {
     + '<p class="muted small">Swapping or removing an exercise keeps its history under Progress. Goal, units and backups are under Profile.</p>';
   if (ui.focusName) { const el = root.querySelector('.ex-edit [data-rf="name"]'); if (el) el.focus(); ui.focusName = false; }
 }
+function introSteps() {
+  return '<ol class="intro-steps">'
+    + '<li><b>Start your workout.</b> You get one exercise at a time with the weight and reps to aim for.</li>'
+    + '<li><b>Tap ✓ after each set.</b> Did something different? Change the numbers first. The rest timer starts on its own.</li>'
+    + '<li><b>Rate the workout at the end.</b> Next time’s suggestions adjust to how it felt.</li>'
+    + '<li><b>Weigh in a few mornings a week</b> under Body, so you can see if you’re on pace.</li></ol>';
+}
 function howToHtml() {
-  return '<details class="card acc" id="howto" data-acc="howto"' + (ui.howOpen ? ' open' : '') + '><summary><span><b>How the suggestions work</b><small>Weights and reps for every set, worked out from what you logged</small></span></summary><div class="howto small">'
+  return '<details class="card acc" id="howto" data-acc="howto"' + (ui.howOpen ? ' open' : '') + '><summary><span><b>How Recomp Log works</b><small>The basics, and how the weights and reps are worked out</small></span></summary><div class="howto small">'
+    + introSteps()
+    + '<h4 class="howto-h">How the suggestions work</h4>'
     + '<p><b>Every set is a strength reading.</b> Weight × reps gives an estimated 1-rep max. Suggestions come from it, leaving about 1 rep in the tank on top sets and straight sets and 2 on back-offs.</p>'
     + '<p><b>In the range:</b> same weight, one more rep. <b>Top of the range:</b> go up. If you blew past it (say 10 reps when the range is 5–7), the jump is bigger, capped at ' + (G.direction === 'lose' ? '7.5% per workout while you’re in a calorie deficit' : '10% per workout') + '.</p>'
     + '<p><b>Big jumps on light weights</b> (15 → 20 lb dumbbells is +33%): push a few extra reps first, then go up. After a jump, you build reps at the new weight; it won’t bounce you back down.</p>'
@@ -3461,6 +3435,7 @@ function howToHtml() {
     + '<p><b>Stalls:</b> ' + (G.direction === 'lose' ? 'in a deficit, no new best for 4 workouts is a <i>hold</i>, which is the goal while losing fat. Only if it slides two workouts running does it suggest a reset about 7.5% lighter.' : 'no new best for 3 workouts suggests a reset about 10% lighter, then build back up.') + '</p>'
     + '<p><b>After the workout:</b> rate it. <i>Easy</i> pushes next time a little harder (an extra rep, an earlier jump). <i>Hard</i> keeps the jumps small. <i>Too much</i> holds the same weights and reps. Two “too much” sessions close together, or three hard ones in a row, and the log suggests a light day. Anything you mark as hurting starts about 15% lighter next time.</p>'
     + '<p><b>Light days and breaks:</b> “Make it a light day” at the top of the log takes about 15% off everything (you can keep any exercise at normal weights) and doesn’t count against your progress. After 10+ days off, or a month since an exercise, it eases you back in about 10% lighter. Deload weeks and sets logged with no weight are left out too.</p>'
+    + '<p><button type="button" class="linklike" data-tips="reset">Show the tips on Today again</button></p>'
     + '</div></details>';
 }
 
@@ -3470,7 +3445,7 @@ function goalCardHtml() {
   const wv = kg => kg == null ? '' : String(Math.round(fromKg(kg, u) * 100) / 100);
   const goalCard = '<details class="card acc" data-acc="goal"' + (ui.goalOpen ? ' open' : '') + '><summary><span><b>Goal and dates</b><small>' + esc(goalSummary()) + '</small></span></summary>'
     + '<form id="goal-form" class="stack" novalidate style="margin-top:12px"><div class="form2">'
-    + (isOwner() ? '' : '<label for="g-name">Name<input id="g-name" type="text" maxlength="30" value="' + esc(m.name || '') + '"></label>')
+    + '<label for="g-name">Name<input id="g-name" type="text" maxlength="30" value="' + esc(m.name || '') + '"></label>'
     + '<label for="g-dir">Goal<select id="g-dir">' + [['lose', 'Lose fat'], ['gain', 'Build muscle'], ['maintain', 'Maintain and get stronger']].map(o => '<option value="' + o[0] + '"' + ((g.direction || 'lose') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label>'
     + '<label for="g-bu">Body weight unit<select id="g-bu"><option value="kg"' + (u === 'kg' ? ' selected' : '') + '>kg</option><option value="lb"' + (u === 'lb' ? ' selected' : '') + '>lb</option></select></label>'
     + '<label for="g-sd">Start date<input id="g-sd" type="date" value="' + esc(g.startDate || '') + '"></label>'
@@ -3504,8 +3479,8 @@ function renderProfile() {
     + [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']].map(o => '<button type="button" data-theme-set="' + o[0] + '" aria-pressed="' + (th === o[0]) + '">' + o[1] + '</button>').join('') + '</div></div></div>'
     + appCard()
     + howToHtml()
-    + '<div class="card"><div class="set-line"><div><b>Intro and tips</b><small>Show the quick guide and workout tips again</small></div><button type="button" class="btn alt" data-tips="reset">Show again</button></div></div>';
-  if (ui.appOpen) updateAlertStatus();
+    + helpCard();
+  if (ui.helpOpen) updateAlertStatus();
 }
 function bindProfile() {
   $('#profile-root').addEventListener('click', e => { if (e.target.closest('[data-acc-open]')) { ui.appOpen = true; renderProfile(); const d = $('#profile-root details[data-acc="app"]'); if (d) d.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' }); } });
@@ -3530,7 +3505,7 @@ function bindProfile() {
     if (sw == null || toKg(sw, nu) < 30 || toKg(sw, nu) > 250) { st.textContent = 'Enter a starting weight in ' + nu + '.'; return; }
     if (!sd || !td || td <= sd) { st.textContent = 'The target date must come after the start date.'; return; }
     const goal = { direction: dir, startWeight: +toKg(sw, nu).toFixed(4), targetWeight: dir === 'maintain' || tw == null ? null : +toKg(tw, nu).toFixed(4), startDate: sd, targetDate: td, targetBf: bf || null };
-    saveGoal(goal, nu, $('#g-deload').checked ? 6 : 0, isOwner() ? null : ($('#g-name').value || '').trim().slice(0, 30));
+    saveGoal(goal, nu, $('#g-deload').checked ? 6 : 0, ($('#g-name').value || '').trim().slice(0, 30));
     state.dayManual = false;
     st.textContent = 'Saved.';
     renderHeader(); setTitle(state.view);
@@ -3544,11 +3519,8 @@ function tipsReset() { ['intro', 'focus'].forEach(k => { try { localStorage.remo
 function renderIntro() {
   const host = $('#intro-card'); if (!host) return;
   if (tipSeen('intro') || ui.focus) { host.innerHTML = ''; return; }
-  host.innerHTML = '<section class="card intro"><div class="intro-h"><h3>How Recomp Log works</h3><button type="button" class="linklike" data-tip-close="intro">Got it</button></div><ol class="intro-steps">'
-    + '<li><b>Start your workout.</b> You get one exercise at a time with the weight and reps to aim for.</li>'
-    + '<li><b>Tap ✓ after each set.</b> Did something different? Change the numbers first. The rest timer starts on its own.</li>'
-    + '<li><b>Rate the workout at the end.</b> Next time’s suggestions adjust to how it felt.</li>'
-    + '<li><b>Weigh in a few mornings a week</b> under Body, so you can see if you’re on pace.</li></ol></section>';
+  host.innerHTML = '<section class="card intro"><div class="intro-h"><h3>How Recomp Log works</h3><button type="button" class="linklike" data-tip-close="intro">Got it</button></div>' + introSteps()
+    + '<p class="muted small" style="margin:8px 0 0">More detail any time in Profile → How Recomp Log works.</p></section>';
 }
 
 // ---------- Today card and focused workout ----------
@@ -3560,7 +3532,13 @@ function startFocus() {
   ui.focus = true; ui.fIdx = i; ui.expanded[ids[i]] = true;
   renderLog(true); window.scrollTo(0, 0);
 }
+function goPendingFocus() {
+  if (ui.pendingFocus == null) return;
+  const i = ui.pendingFocus; ui.pendingFocus = null;
+  if (ui.focus && state.view === 'log') focusTo(i);
+}
 function focusTo(i) {
+  ui.pendingFocus = null;
   const ids = focusIds(); if (!ids.length) return;
   ui.fIdx = Math.max(0, Math.min(ids.length - 1, i)); ui.expanded[ids[ui.fIdx]] = true;
   renderLog(true); window.scrollTo(0, 0);
@@ -3589,11 +3567,14 @@ function applyFocus() {
   $('#fx-prog').innerHTML = ids.map((x, i) => '<i class="' + (exDone(x) ? 'done' : '') + (i === ui.fIdx ? ' cur' : '') + '"></i>').join('');
   $('#fx-prev').disabled = ui.fIdx === 0;
   $('#fx-next').disabled = ui.fIdx === n - 1;
-  const done = exDone(id), last = ui.fIdx === n - 1, nextName = !last ? (R.ex[ids[ui.fIdx + 1]].name || 'Next exercise') : '';
+  const pend = ui.pendingFocus != null && ids[ui.pendingFocus] ? ui.pendingFocus : null;
+  const target = pend != null ? pend : ui.fIdx + 1;
+  const done = exDone(id), last = ui.fIdx === n - 1 && pend == null, nextName = !last ? ((R.ex[ids[target]] || {}).name || 'Next exercise') : '';
   const allDone = ids.every(exDone);
   $('#fx-after').innerHTML = '<div class="fx-after">' + (last || allDone
     ? '<button type="button" class="btn big' + (allDone ? '' : ' alt') + '" data-fx="finish">' + (allDone ? 'Finish workout' : 'Finish workout early') + '</button>'
-    : '<button type="button" class="btn big' + (done ? '' : ' alt') + '" data-fx="next">Next: ' + esc(nextName) + ' ›</button>') + '</div>';
+    : '<button type="button" class="btn big' + (done ? '' : ' alt') + '" data-fx="next" data-to="' + target + '">Next: ' + esc(nextName) + ' ›</button>'
+      + (pend != null ? '<p class="muted small fx-wait">Moves on when your rest ends. Tap to go now.</p>' : '')) + '</div>';
   $('#fx-tip').innerHTML = tipSeen('focus') ? '' : '<div class="coach"><span><b>Tip:</b> the blue numbers are your target. Tap ✓ to log a set as shown, or change a number first. Enter 0 reps and tap ✓ to skip a set.</span><button type="button" class="linklike" data-tip-close="focus">OK</button></div>';
 }
 function renderToday(info) {
@@ -3621,10 +3602,10 @@ function bindToday() {
   $('#start-btn').addEventListener('click', startFocus);
   $('#fx-prev').addEventListener('click', () => focusTo(ui.fIdx - 1));
   $('#fx-next').addEventListener('click', () => focusTo(ui.fIdx + 1));
-  $('#fx-close').addEventListener('click', () => { ui.focus = false; renderLog(true); });
+  $('#fx-close').addEventListener('click', () => { ui.focus = false; ui.pendingFocus = null; renderLog(true); });
   $('#fx-after').addEventListener('click', e => {
     const b = e.target.closest('[data-fx]'); if (!b) return;
-    if (b.dataset.fx === 'next') focusTo(ui.fIdx + 1); else finishFocus();
+    if (b.dataset.fx === 'next') focusTo(b.dataset.to != null ? +b.dataset.to : ui.fIdx + 1); else finishFocus();
   });
   document.addEventListener('click', e => {
     const c = e.target.closest('[data-tip-close]'); if (c) { tipDone(c.dataset.tipClose); applyFocus(); renderIntro(); return; }
@@ -3716,7 +3697,7 @@ function bindPlanEditor() {
     if (sw == null || toKg(sw, nu) < 30 || toKg(sw, nu) > 250) { st.textContent = 'Enter a starting weight in ' + nu + '.'; return; }
     if (!sd || !td || td <= sd) { st.textContent = 'The target date must come after the start date.'; return; }
     const goal = { direction: dir, startWeight: +toKg(sw, nu).toFixed(4), targetWeight: dir === 'maintain' || tw == null ? null : +toKg(tw, nu).toFixed(4), startDate: sd, targetDate: td, targetBf: bf || null };
-    saveGoal(goal, nu, $('#g-deload').checked ? 6 : 0, isOwner() ? null : ($('#g-name').value || '').trim().slice(0, 30));
+    saveGoal(goal, nu, $('#g-deload').checked ? 6 : 0, ($('#g-name').value || '').trim().slice(0, 30));
     state.dayManual = false;
     st.textContent = 'Saved.';
     renderHeader();
