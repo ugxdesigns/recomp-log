@@ -10,7 +10,7 @@ This folder records every version and every build of Recomp Log. Each entry give
 
 | Version | Build to use | Branch | Play Store | Release notes |
 |---|---|---|---|---|
-| **1.1.0** (new design) | **15** | `release/1.1.0` | Not uploaded yet | [release-notes-1.1.0.txt](../store/listing/release-notes-1.1.0.txt) |
+| **1.1.0** (new design) | **15** | `release/1.1.0` | Closed testing, submitted 30 Dec 2026 (in review) | [release-notes-1.1.0.txt](../store/listing/release-notes-1.1.0.txt) |
 | **1.0.1** (fixes) | 11 | `release/1.0.1` | Not uploaded (1.1.0 includes all of it) | [release-notes-1.0.1.txt](../store/listing/release-notes-1.0.1.txt) |
 | **1.0.0** (first release) | 7 | `release/1.0.0` | Closed testing, submitted 29 Dec 2026 | [release-notes-1.0.0.txt](../store/listing/release-notes-1.0.0.txt) |
 
@@ -20,7 +20,7 @@ The build number is the GitHub Actions run number. Play uses it as the version c
 
 | Build | Date | Version | Commit | Result | What it was | Status |
 |---|---|---|---|---|---|---|
-| 15 | 30 Dec 2026 | 1.1.0 | `d9a629d` | ✅ | Plan: reorder arrows on the left, more space between rows and in day settings | **use for 1.1.0** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52762265304) (re-run once because the first upload went missing) |
+| 15 | 30 Dec 2026 | 1.1.0 | `d9a629d` | ✅ | Plan: reorder arrows on the left, more space between rows and in day settings. Play warned that debug symbols weren't uploaded; that's fine to ignore | **on Play: closed testing** (submitted 30 Dec 2026, in review) · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52762265304) (re-run once because the first upload went missing) |
 | 14 | 30 Dec 2026 | 1.1.0 | `223b986` | ✅ | UI review: one tap look, workout bar alignment, plate calculator folded, wording | step · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52757605482) |
 | 13 | 30 Dec 2026 | 1.1.0 | `e3ea5ec` | ✅ | Today as the centre button; change workout day from the Today card | step · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52744669593) |
 | 12 | 30 Dec 2026 | 1.1.0 | `7f91324` | ✅ | New design: bottom menu, Profile tab, one exercise at a time, dark mode | step · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52742507462) |

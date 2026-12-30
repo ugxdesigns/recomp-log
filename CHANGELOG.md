@@ -16,7 +16,7 @@ The full list of builds (date, commit, result, download link) is in [`releases/R
 
 ## 1.1.0 (new design)
 
-Build 15 · ready to upload to closed testing (builds 12–14 were earlier steps; skip them) · Code saved as branch `release/1.1.0` · Release notes: `store/listing/release-notes-1.1.0.txt`
+Build 15 · submitted to Google Play closed testing on 30 Dec 2026, in review (builds 12–14 were earlier steps) · Code saved as branch `release/1.1.0` · Release notes: `store/listing/release-notes-1.1.0.txt`
 
 **Navigation**
 - Bottom menu with five tabs: Today, Progress, Body, Plan, Profile (replaces the tabs at the top)
