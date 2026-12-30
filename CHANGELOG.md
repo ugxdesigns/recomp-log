@@ -15,7 +15,7 @@ When a build goes to Google Play, note its build number and the date here.
 
 ## 1.0.1 (fix)
 
-Status: building; upload to closed testing.
+Build 10 · ready to upload to closed testing (builds 8 and 9 were steps toward this; skip them)
 
 - Lock-screen countdown: no longer marked as a silent notification and no longer requests Android 16 "Live Update" treatment, both of which can keep it off the lock screen on Samsung phones; it is also re-posted at the moment the phone locks
 - Fixed the real cause: the rest end time (a millisecond timestamp) was read as empty on Android, so the countdown removed itself immediately. The end alert was unaffected
