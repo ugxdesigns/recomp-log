@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#1f56c3">
 <title>Recomp Log</title>
 <link rel="stylesheet" href="fonts/fonts.css">
+<script>try{var t=localStorage.getItem("recomp-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
 <script src="capacitor.js"></script>
 <script src="native.js"></script>
 <style>
@@ -481,6 +482,125 @@ body.resting .wrap { padding-bottom: calc(170px + var(--sa-bottom)); }
 .acct small { display: block; color: var(--muted); }
 .btn.danger { background: var(--surface); color: var(--bad); border: 1px solid var(--bad); }
 .acct-btns .btn { height: 40px; font-size: 15px; padding: 0 16px; }
+
+/* ===== 1.1 design: bottom menu, Today card, focused workout, Profile ===== */
+:root { --radius: 14px; --bnav-h: 64px; --shadow: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08); --hero1: #2a63d4; --hero2: #173f93; }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --bg: #eef1f4; } }
+:root[data-theme="light"] { --bg: #eef1f4; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --shadow: none; --hero1: #2251b3; --hero2: #12295e; } }
+:root[data-theme="dark"] { --shadow: none; --hero1: #2251b3; --hero2: #12295e; }
+body { font-size: 16px; }
+.card { border-radius: var(--radius); box-shadow: var(--shadow); border-color: transparent; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .card { border-color: var(--line); } }
+:root[data-theme="dark"] .card { border-color: var(--line); }
+.btn { border-radius: 10px; height: 42px; }
+.btn.big { width: 100%; height: 54px; font-size: 17px; border-radius: 14px; }
+.btn.alt { border-width: 1.5px; }
+.linklike { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+
+/* header: a screen title */
+.top { padding: calc(12px + var(--sa-top)) 0 10px; border-bottom: 0; background: var(--bg); }
+.brand { align-items: center; }
+.brand h1 { font-size: 28px; letter-spacing: .02em; }
+.top .goal, .top .tabs { display: none !important; }
+section.view { padding-top: 6px; }
+
+/* bottom menu */
+.bnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; display: grid; grid-template-columns: repeat(5, 1fr); background: var(--surface); border-top: 1px solid var(--line); padding: 6px max(6px, var(--sa-left)) calc(6px + var(--sa-bottom)) max(6px, var(--sa-right)); }
+.bnav button { border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 2px 0; cursor: pointer; color: var(--muted); font: inherit; }
+.bnav button[hidden] { display: none; }
+.bnav .bi { width: 56px; height: 30px; border-radius: 15px; display: grid; place-items: center; transition: background .15s; }
+.bnav svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.bnav .bl { font-size: 12px; font-weight: 600; letter-spacing: .01em; }
+.bnav button[aria-selected="true"] { color: var(--accent); }
+.bnav button[aria-selected="true"] .bi { background: var(--accent-wash); }
+body.nonav .bnav, body.focusing .bnav { display: none; }
+body:not(.nonav):not(.focusing) .wrap { padding-bottom: calc(var(--bnav-h) + 40px + var(--sa-bottom)); }
+body.resting:not(.nonav):not(.focusing) .wrap { padding-bottom: calc(var(--bnav-h) + 180px + var(--sa-bottom)); }
+body:not(.nonav):not(.focusing) .rest { bottom: calc(var(--bnav-h) + var(--sa-bottom)); padding-bottom: 0; }
+
+/* Today card */
+.today { position: relative; overflow: hidden; border-radius: 18px; padding: 18px 18px 16px; color: #fff; background: linear-gradient(140deg, var(--hero1), var(--hero2)); box-shadow: 0 8px 24px rgba(23,63,147,.25); }
+.today::after { content: ''; position: absolute; right: -40px; top: -40px; width: 180px; height: 180px; border-radius: 50%; background: rgba(255,255,255,.07); pointer-events: none; }
+.today-eyebrow { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; opacity: .85; }
+.today h2 { font-size: 34px; line-height: 1.02; text-transform: uppercase; margin-top: 4px; color: #fff; }
+.today-sub { font-size: 15px; opacity: .9; margin-top: 4px; }
+.week-dots { display: flex; align-items: center; gap: 6px; margin-top: 14px; font-size: 13px; }
+.week-dots i { width: 22px; height: 8px; border-radius: 4px; background: rgba(255,255,255,.25); }
+.week-dots i.on { background: #fff; }
+.wd-l { opacity: .85; margin-right: 4px; }
+.wd-n { margin-left: auto; font-weight: 600; }
+.start-btn { display: block; width: 100%; height: 56px; margin-top: 16px; border: 0; border-radius: 14px; background: #fff; color: var(--hero2); font-family: var(--display); font-size: 22px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.15); }
+.start-btn.done { background: rgba(255,255,255,.16); color: #fff; box-shadow: none; }
+.start-btn[hidden] { display: none; }
+.today .goal { margin-top: 14px; grid-template-columns: 1fr auto; }
+.today .goal .label { color: rgba(255,255,255,.85); font-size: 13px; }
+.today .goal .label b { color: #fff; }
+.today .meter { background: rgba(255,255,255,.22); height: 6px; }
+.today .meter i { background: #fff; }
+.pick-day { display: flex; flex-direction: column; gap: 8px; }
+.pick-h { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 600; color: var(--muted); }
+.date-pick { display: flex; align-items: center; gap: 6px; font-weight: 500; font-size: 13px; }
+.date-pick input { height: 34px; padding: 0 8px; font-size: 14px; }
+.days button { border-radius: 12px; border-color: transparent; box-shadow: var(--shadow); padding: 8px 2px; }
+.list-h { display: flex; align-items: baseline; justify-content: space-between; margin-top: 4px; }
+.list-h h3 { font-size: 20px; text-transform: uppercase; }
+.donecard { display: flex; gap: 14px; align-items: center; }
+.donecard h3 { font-size: 22px; text-transform: uppercase; }
+.donecard p { margin: 2px 0 0; }
+.dc-ico { width: 48px; height: 48px; flex: none; border-radius: 50%; background: var(--good); color: #fff; display: grid; place-items: center; font-size: 24px; font-weight: 700; }
+
+/* focused workout */
+.focus #today-card, .focus .pick-day, .focus #list-h, .focus .log-help, .focus #intro-card, .focus #done-card, .focus #log-rate, .focus #log-empty { display: none !important; }
+.focus #log-banners .lightbar { display: none; }
+.focus #log-cards > .card.ex:not(.cur) { display: none; }
+.focus .card.ex.cur { padding: 18px 16px; }
+.focus .card.ex.cur .ex-head h3 { font-size: 28px; }
+.focusbar { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px auto; gap: 8px; align-items: center; background: var(--surface); border-radius: var(--radius); padding: 8px; box-shadow: var(--shadow); }
+.focusbar[hidden] { display: none; }
+.fx-btn { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); font-size: 26px; line-height: 1; cursor: pointer; color: var(--ink); }
+.fx-btn:disabled { opacity: .3; cursor: default; }
+.fx-mid { min-width: 0; text-align: center; }
+.fx-count { font-family: var(--display); font-size: 17px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.fx-prog { display: flex; gap: 4px; margin-top: 6px; }
+.fx-prog i { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
+.fx-prog i.done { background: var(--good); }
+.fx-prog i.cur { background: var(--accent); }
+.fx-prog i.done.cur { background: linear-gradient(90deg, var(--good), var(--accent)); }
+.fx-close { height: 44px; padding: 0 12px; border-radius: 12px; border: 0; background: none; color: var(--muted); font-weight: 600; cursor: pointer; }
+.fx-after { margin-top: 4px; }
+.coach { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; background: var(--accent-wash); color: var(--ink); border-radius: var(--radius); padding: 12px 14px; font-size: 14px; }
+
+/* guide */
+.intro { border: 1.5px solid var(--accent-wash); }
+.intro-h { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.intro h3 { font-size: 20px; text-transform: uppercase; }
+.intro-steps { margin: 10px 0 0; padding-left: 20px; display: grid; gap: 8px; font-size: 15px; }
+
+/* Profile */
+.prof-head { display: flex; gap: 14px; align-items: center; }
+.prof-head h2 { font-size: 26px; text-transform: uppercase; }
+.av.big { width: 56px; height: 56px; border-radius: 50%; flex: none; display: grid; place-items: center; background: linear-gradient(140deg, var(--hero1), var(--hero2)); color: #fff; font-family: var(--display); font-size: 28px; font-weight: 700; }
+.stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stat { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 12px; text-align: center; }
+.stat b { display: block; font-family: var(--display); font-size: 28px; line-height: 1; }
+.stat span { font-size: 12px; color: var(--muted); }
+.set-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.set-line b { display: block; font-family: var(--display); font-size: 21px; }
+.set-line small { display: block; color: var(--muted); font-size: 13px; }
+.set-line .btn { flex: none; white-space: nowrap; }
+.pill[hidden] { display: none; }
+.plan-peek { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); }
+.plan-peek .chip { margin: 0; }
+.card.ex.folded .ex-sum { margin-top: 6px; }
+.seg { display: inline-flex; background: var(--bg); border-radius: 10px; padding: 3px; gap: 2px; flex: none; }
+.seg button { border: 0; background: none; padding: 7px 12px; border-radius: 8px; font-weight: 600; font-size: 14px; color: var(--muted); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+@media (max-width: 480px) {
+  .today h2 { font-size: 30px; }
+  .brand h1 { font-size: 26px; }
+  .focus .card.ex.cur .ex-head h3 { font-size: 25px; }
+}
 /* standalone app */
 .standalone #sync-pill:not(.err) { display: none; }
 .linkbtn { color: var(--accent); text-decoration: underline; cursor: pointer; font-weight: 600; }
@@ -500,17 +620,6 @@ body.resting .wrap { padding-bottom: calc(170px + var(--sa-bottom)); }
         <button type="button" class="pill sync" id="sync-pill" aria-live="polite">Connecting…</button>
       </div>
     </div>
-    <div class="goal">
-      <div class="label" id="goal-label"><b>78.65 → 75 kg</b> · under 15% body fat by 31 Jan</div>
-      <div class="label num" id="goal-lost">0.0 of 3.65 kg</div>
-      <div class="meter" aria-hidden="true"><i id="goal-fill"></i></div>
-    </div>
-    <nav class="tabs" role="tablist" aria-label="Views">
-      <button type="button" role="tab" id="tab-log" data-view="log" aria-selected="true">Log</button>
-      <button type="button" role="tab" id="tab-progress" data-view="progress" aria-selected="false">Progress</button>
-      <button type="button" role="tab" id="tab-body" data-view="body" aria-selected="false">Body</button>
-      <button type="button" role="tab" id="tab-plan" data-view="plan" aria-selected="false" hidden>Plan</button>
-    </nav>
   </header>
   <div id="notice" class="stack" style="margin-top:12px"></div>
 
@@ -532,17 +641,43 @@ body.resting .wrap { padding-bottom: calc(170px + var(--sa-bottom)); }
 
   <section class="view" id="view-log" aria-labelledby="tab-log">
     <div class="stack">
-      <div class="days" id="day-buttons" role="group" aria-label="Training day"></div>
-      <div class="logbar">
-        <div class="daytitle"><h2 id="day-title">Upper · Strength</h2><div id="day-progress" class="muted small"></div></div>
-        <label for="log-date">Session date <input type="date" id="log-date"></label>
+      <div class="today" id="today-card">
+        <div class="today-eyebrow" id="today-eyebrow"></div>
+        <h2 id="day-title">Upper · Strength</h2>
+        <div id="day-progress" class="today-sub"></div>
+        <div class="week-dots" id="week-dots" aria-hidden="true"></div>
+        <button type="button" class="start-btn" id="start-btn">Start workout</button>
+        <div class="goal">
+          <div class="label" id="goal-label"></div>
+          <div class="label num" id="goal-lost"></div>
+          <div class="meter" aria-hidden="true"><i id="goal-fill"></i></div>
+        </div>
+      </div>
+      <div id="done-card"></div>
+      <div id="intro-card"></div>
+      <div class="pick-day">
+        <div class="pick-h"><span>Training day</span><label for="log-date" class="date-pick">Date <input type="date" id="log-date"></label></div>
+        <div class="days" id="day-buttons" role="group" aria-label="Training day"></div>
+      </div>
+      <div class="focusbar" id="focusbar" hidden>
+        <button type="button" class="fx-btn" id="fx-prev" aria-label="Previous exercise">‹</button>
+        <div class="fx-mid"><div class="fx-count" id="fx-count"></div><div class="fx-prog" id="fx-prog"></div></div>
+        <button type="button" class="fx-btn" id="fx-next" aria-label="Next exercise">›</button>
+        <button type="button" class="fx-close" id="fx-close">List</button>
       </div>
       <div id="log-banners" class="stack"></div>
+      <div id="fx-tip"></div>
+      <div class="list-h" id="list-h"><h3>Exercises</h3><span class="muted small">Tap one to open it</span></div>
       <div id="log-cards" class="stack"></div>
+      <div id="fx-after"></div>
       <div id="log-empty"></div>
       <div id="log-rate"></div>
-      <p class="muted small"><span class="sug-key">Blue numbers</span> are suggestions. Tap ✓ to log a set as suggested, or type what you actually did. Enter 0 reps and tap ✓ to skip a set. Finished exercises fold away; tap one to open it again.</p>
+      <p class="muted small log-help"><span class="sug-key">Blue numbers</span> are suggestions. Tap ✓ to log a set as shown, or type what you did first. 0 reps + ✓ skips a set. <button type="button" class="linklike" data-go="help">How suggestions work</button></p>
     </div>
+  </section>
+
+  <section class="view" id="view-profile" aria-labelledby="tab-profile">
+    <div class="stack" id="profile-root"></div>
   </section>
 
   <section class="view" id="view-progress" aria-labelledby="tab-progress">
@@ -566,6 +701,7 @@ body.resting .wrap { padding-bottom: calc(170px + var(--sa-bottom)); }
     </div>
   </section>
 </div>
+<nav class="bnav" id="bnav" role="tablist" aria-label="Main"><button type="button" role="tab" id="tab-log" data-view="log" aria-selected="true"><span class="bi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></svg></span><span class="bl">Today</span></button><button type="button" role="tab" id="tab-progress" data-view="progress" aria-selected="false"><span class="bi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg></span><span class="bl">Progress</span></button><button type="button" role="tab" id="tab-body" data-view="body" aria-selected="false"><span class="bi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14l-1.5 12h-11zM9 7a3 3 0 0 1 6 0M12 12v3"/></svg></span><span class="bl">Body</span></button><button type="button" role="tab" id="tab-plan" data-view="plan" aria-selected="false"><span class="bi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></span><span class="bl">Plan</span></button><button type="button" role="tab" id="tab-profile" data-view="profile" aria-selected="false"><span class="bi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span><span class="bl">Profile</span></button></nav>
 <div class="rest" id="rest" hidden role="region" aria-label="Rest timer">
   <div class="rest-bar"><i id="rest-fill"></i></div>
   <div class="rest-in">
@@ -1469,7 +1605,7 @@ const state = {
   profile: null, sessions: {}, body: {}, ownerSettings: { inc: {}, units: {} }, ownerRoutine: null, ownerGoal: null,
   view: 'log', day: null, dayManual: false, date: todayIso(), dateManual: false, today: todayIso(), progressEx: null, progressGroup: 'all', loaded: {},
 };
-const ui = { active: {}, expanded: {}, editEx: null, openDays: {}, goalOpen: false, swapNotes: {}, focusName: false, barOpen: {}, appOpen: false, flash: '', authPage: 'start', authBusy: false, migrated: false };
+const ui = { active: {}, expanded: {}, editEx: null, openDays: {}, goalOpen: false, swapNotes: {}, focusName: false, barOpen: {}, appOpen: false, howOpen: false, focus: false, fIdx: 0, finished: false, flash: '', authPage: 'start', authBusy: false, migrated: false };
 let db = null;
 let R = { days: PLAN, ex: EXERCISES, retired: [] };
 let G = OWNER_GOAL;
@@ -1512,7 +1648,7 @@ async function saveBackup(btn) {
   } catch (e) {
     // Closing the share sheet without picking anything also lands here; that's fine.
     if (!/cancel/i.test(String(e && e.message))) flashNotice('The backup couldn’t be saved. Try again.');
-  } finally { btn.disabled = false; btn.textContent = old; if (state.view === 'plan') renderPlan(); }
+  } finally { btn.disabled = false; btn.textContent = old; if (state.view === 'profile') renderProfile(); }
 }
 function restoreFrom(file) {
   const r = new FileReader();
@@ -1590,11 +1726,11 @@ function bindApp() {
       }, 1200);
     }
   });
-  $('#plan-root').addEventListener('toggle', e => {
+  $('#profile-root').addEventListener('toggle', e => {
     if (e.target.dataset && e.target.dataset.acc === 'app') { ui.appOpen = e.target.open; if (e.target.open) updateAlertStatus(); }
   }, true);
   // Back from the system settings screen: refresh what the card says.
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && state.view === 'plan') updateAlertStatus(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && state.view === 'profile') updateAlertStatus(); });
 }
 
 // ---------- Google account (optional): welcome, sign up, sign in, sync ----------
@@ -1607,6 +1743,7 @@ function cloudOn() { return !!(NA && NA.cloud); }
 function signedIn() { return state.mode === 'remote' && !!state.user; }
 
 async function startApp() {
+  if (NA && NA.setBars) NA.setBars(themePref());
   if (cloudOn()) {
     let u = null;
     try { u = await NA.currentUser(); } catch (e) {}
@@ -2023,15 +2160,18 @@ function dataChanged() {
   else if (state.view === 'progress') renderProgress();
   else if (state.view === 'body') renderBody();
   else if (state.view === 'plan' && !editingIn('#plan-root')) renderPlan();
+  else if (state.view === 'profile' && !editingIn('#profile-root')) renderProfile();
 }
 function editingIn(sel) { const a = document.activeElement; return !!(a && (a.tagName === 'INPUT' || a.tagName === 'SELECT' || a.tagName === 'TEXTAREA') && $(sel).contains(a)); }
 function editingLog() { const a = document.activeElement; return !!(a && a.tagName === 'INPUT' && $('#log-cards').contains(a)); }
 function needsSetup() { return state.role === 'member' && allLoaded() && !state.profile; }
 
 // ---------- shell ----------
-const VIEWS = ['log', 'progress', 'body', 'plan'];
+const VIEWS = ['log', 'progress', 'body', 'plan', 'profile'];
+const TITLES = { log: 'Today', progress: 'Progress', body: 'Body', plan: 'Plan', profile: 'Profile' };
 function bindShell() {
-  document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => { location.hash = '#' + b.dataset.view; setView(b.dataset.view); }));
+  document.querySelectorAll('.bnav button').forEach(b => b.addEventListener('click', () => { if (b.dataset.view === state.view) { window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' }); return; } if (ui.focus) { ui.focus = false; } location.hash = '#' + b.dataset.view; setView(b.dataset.view); window.scrollTo(0, 0); }));
+  bindToday();
   window.addEventListener('hashchange', () => setView(hashView()));
   $('#sync-pill').addEventListener('click', retryAll);
   $('#notice').addEventListener('click', e => { const b = e.target.closest('#migrate'); if (b) migrateLocal(b); });
@@ -2090,23 +2230,32 @@ function bindShell() {
 }
 function hashView() { const h = (location.hash || '').replace('#', ''); return VIEWS.indexOf(h) !== -1 ? h : 'log'; }
 function go(v) { location.hash = '#' + v; setView(v); }
-function showSection(id) { ['loading', 'welcome', 'setup', 'log', 'progress', 'body', 'plan'].forEach(n => $('#view-' + n).classList.toggle('on', n === id)); }
+function showSection(id) { ['loading', 'welcome', 'setup', 'log', 'progress', 'body', 'plan', 'profile'].forEach(n => $('#view-' + n).classList.toggle('on', n === id)); }
 function setView(v) {
   $('#top').classList.toggle('off', state.mode === 'welcome');
+  const nonav = state.mode === 'welcome' || !allLoaded() || !state.role || needsSetup();
+  document.body.classList.toggle('nonav', nonav);
   if (state.mode === 'welcome') { state.view = 'welcome'; showSection('welcome'); renderWelcome(); return; }
   if (!allLoaded() || !state.role) { state.view = 'loading'; showSection('loading'); $('#top').classList.add('bare'); return; }
   if (needsSetup()) { state.view = 'setup'; showSection('setup'); $('#top').classList.add('bare'); renderSetup(); return; }
   $('#top').classList.remove('bare');
+  if (v !== 'log' && ui.focus) ui.focus = false;
   state.view = v;
   showSection(v);
+  setTitle(v);
   VIEWS.forEach(n => $('#tab-' + n).setAttribute('aria-selected', String(n === v)));
-  if (v === 'log') renderLog(true); else if (v === 'progress') renderProgress(); else if (v === 'body') renderBody(); else renderPlan();
+  if (v === 'log') renderLog(true); else if (v === 'progress') renderProgress(); else if (v === 'body') renderBody(); else if (v === 'profile') renderProfile(); else renderPlan();
+  applyFocus();
+}
+function setTitle(v) {
+  const nm = state.profile && state.profile.name;
+  $('#brand').textContent = v === 'log' ? (nm ? 'Hi, ' + nm : 'Today') : TITLES[v] || 'Recomp Log';
+  $('#week-pill').hidden = v === 'log';
 }
 function render() {
   applyRole(); refreshBodyKg();
   renderHeader(); renderNotice();
-  $('#tab-plan').hidden = !state.role;
-  $('#top').style.setProperty('--tabs', state.role ? 4 : 3);
+  $('#tab-plan').hidden = !state.role; $('#tab-profile').hidden = !state.role;
   if (state.role && !state.dayManual) state.day = pickDay(state.sessions, state.date, R.days, G.start);
   setView(state.view === 'loading' || state.view === 'setup' || state.view === 'welcome' ? hashView() : state.view);
 }
@@ -2330,7 +2479,7 @@ function rowHtml(c, i, active) {
 function cardHtml(ex, deload) {
   const c = cardCtx(ex, deload);
   const id = esc(ex.id);
-  const expanded = ui.expanded[ex.id] != null ? ui.expanded[ex.id] : !c.complete;
+  const expanded = ui.expanded[ex.id] != null ? ui.expanded[ex.id] : (ui.focus ? !c.complete : false);
   const active = activeRow(c);
   const sfx = repSuffix(ex);
   const rs = restFor(ex);
@@ -2343,7 +2492,9 @@ function cardHtml(ex, deload) {
     + '<div class="ex-head" data-toggle="' + id + '" role="button" tabindex="0" aria-expanded="' + expanded + '"><div><h3>' + esc(ex.name || 'Untitled exercise') + '</h3><span class="target">' + target + '</span></div>' + status + '</div>';
   if (!expanded) {
     const sum = c.saved.filter(isDoneSet).map(s => fmtSet(ex, s)).join(' · ');
-    const sumTxt = (sum ? esc(sum) + (needsWeight(ex) && ex.load !== 'cardio' ? ' ' + c.unit : '') : '') + (c.skipN ? (sum ? ' · ' : '') + c.skipN + ' set' + (c.skipN > 1 ? 's' : '') + ' skipped' : '');
+    const p0 = !sum && !c.complete && c.plan && c.plan.sets && c.plan.sets[0];
+    const planTxt = p0 && p0.r != null ? '<span class="plan-peek"><span class="chip ' + c.plan.tag + '">' + esc(c.plan.label) + '</span> ' + esc((p0.w != null ? fmtSet(ex, p0) : p0.r + repSuffix(ex)) + (p0.w != null && needsWeight(ex) && ex.load !== 'cardio' ? ' ' + c.unit : '')) + (c.plan.sets.length > 1 ? ' first' : '') + '</span>' : '';
+    const sumTxt = (sum ? esc(sum) + (needsWeight(ex) && ex.load !== 'cardio' ? ' ' + c.unit : '') : planTxt) + (c.skipN ? (sum ? ' · ' : '') + c.skipN + ' set' + (c.skipN > 1 ? 's' : '') + ' skipped' : '');
     return html + '<div class="ex-sum num">' + (skipped ? (sumTxt ? sumTxt + ' · ' : '') + 'Skipped today. Tap to bring it back.' : sumTxt) + '</div></article>';
   }
   const equip = ex.equip && ex.equip.length > 1 ? '<div class="equip" role="group" aria-label="Equipment for ' + esc(ex.name) + '"><span class="muted small">Using</span>'
@@ -2454,7 +2605,8 @@ function renderDayProgress() {
   renderRate();
   const times = renderDayChips();
   const nDone = Object.keys(times).reduce((a, k) => a + times[k], 0);
-  $('#day-progress').textContent = all.length ? n + ' of ' + (all.length - skipped) + ' exercises done' + (skipped ? ' · ' + skipped + ' skipped' : '') + ' · ' + nDone + ' of ' + weeklyGoal() + ' sessions this week' : '';
+  renderToday({ n: n, total: all.length - skipped, nDone: nDone, any: !!(sess && hasLogged(sess)) });
+  $('#day-progress').textContent = all.length ? all.length + ' exercises' + (n ? ' · ' + n + ' done' : '') + (skipped ? ' · ' + skipped + ' skipped' : '') : '';
 }
 function renderLog(force) {
   if (!R.days.length) {
@@ -2492,6 +2644,7 @@ function renderLog(force) {
   $('#log-cards').innerHTML = orderedIds(dp).map(id => cardHtml(R.ex[id], deload)).join('');
   $('#log-empty').innerHTML = (dp.ex || []).length ? '' : '<div class="card empty">' + esc(dp.name || 'This day') + ' has no exercises yet. <button type="button" class="btn" data-go="plan" style="margin-left:6px">Add some on the Plan tab</button></div>';
   renderDayProgress();
+  applyFocus();
   if (activeId) { const el = document.getElementById(activeId); if (el && $('#log-cards').contains(el)) el.focus(); }
 }
 function bindLightDay() {
@@ -2561,6 +2714,12 @@ function setBar(ex, v) {
 }
 function setActive(exId, i) { ui.active[exId] = i; refreshCard(exId); }
 function scrollToNext(exId) {
+  if (ui.focus) {
+    const ids = focusIds(), i = ids.indexOf(exId);
+    const nx = ids.findIndex((x, k) => k > i && !exDone(x));
+    if (nx >= 0) { focusTo(nx); return; }
+    applyFocus(); window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' }); return;
+  }
   const cards = Array.from(document.querySelectorAll('#log-cards [data-card]'));
   const idx = cards.findIndex(c => c.dataset.card === exId);
   const next = cards.slice(idx + 1).find(c => !c.classList.contains('complete') && !c.classList.contains('skipped'));
@@ -3182,20 +3341,6 @@ function exEditHtml(ex, di, ei) {
 function renderPlan() {
   const root = $('#plan-root');
   if (!state.role || (!isOwner() && !state.profile)) { root.innerHTML = ''; return; }
-  const m = myGoal(), g = m.goal, u = m.bodyUnit;
-  const wv = kg => kg == null ? '' : String(Math.round(fromKg(kg, u) * 100) / 100);
-  const goalCard = '<details class="card acc" data-acc="goal"' + (ui.goalOpen ? ' open' : '') + '><summary><span><b>Goal and dates</b><small>' + esc(goalSummary()) + '</small></span></summary>'
-    + '<form id="goal-form" class="stack" novalidate style="margin-top:12px"><div class="form2">'
-    + (isOwner() ? '' : '<label for="g-name">Name<input id="g-name" type="text" maxlength="30" value="' + esc(m.name || '') + '"></label>')
-    + '<label for="g-dir">Goal<select id="g-dir">' + [['lose', 'Lose fat'], ['gain', 'Build muscle'], ['maintain', 'Maintain and get stronger']].map(o => '<option value="' + o[0] + '"' + ((g.direction || 'lose') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label>'
-    + '<label for="g-bu">Body weight unit<select id="g-bu"><option value="kg"' + (u === 'kg' ? ' selected' : '') + '>kg</option><option value="lb"' + (u === 'lb' ? ' selected' : '') + '>lb</option></select></label>'
-    + '<label for="g-sd">Start date<input id="g-sd" type="date" value="' + esc(g.startDate || '') + '"></label>'
-    + '<label for="g-td">Target date<input id="g-td" type="date" value="' + esc(g.targetDate || '') + '"></label>'
-    + '<label for="g-sw">Starting weight<input id="g-sw" type="text" inputmode="decimal" value="' + wv(g.startWeight) + '"></label>'
-    + '<label for="g-tw">Target weight<input id="g-tw" type="text" inputmode="decimal" value="' + wv(g.targetWeight) + '" placeholder="optional"></label>'
-    + '<label for="g-bf">Target body fat %<input id="g-bf" type="text" inputmode="decimal" value="' + (g.targetBf || '') + '" placeholder="optional"></label>'
-    + '</div><label class="ed-flags"><input type="checkbox" id="g-deload"' + (m.deloadEvery === 0 ? '' : ' checked') + '> Deload every 6th week (fewer sets, about 10% lighter)</label>'
-    + '<div class="selrow"><button class="btn" type="submit">Save</button><span class="status-line" id="g-status" aria-live="polite" style="margin:0"></span></div></form></details>';
   const dayCards = R.days.map((d, di) => {
     const open = ui.openDays[d.key] != null ? ui.openDays[d.key] : false;
     const items = (d.ex || []).map((e, ei) => {
@@ -3217,13 +3362,14 @@ function renderPlan() {
       + '<div class="ed-actions"><button type="button" class="btn ghost" data-ract="day-up"' + (di === 0 ? ' disabled' : '') + '>Move earlier</button><button type="button" class="btn ghost" data-ract="day-down"' + (di === R.days.length - 1 ? ' disabled' : '') + '>Move later</button><button type="button" class="btn ghost" data-ract="day-del">Remove day</button></div>'
       + '</details></details>';
   }).join('');
-  root.innerHTML = goalCard
-    + '<div class="section-h" style="margin-top:6px"><h2>Routine</h2><span class="muted small">Tap a day to open it. Days run in order on any days of the week.</span></div>'
+  root.innerHTML = '<div class="section-h"><h2>Your routine</h2><span class="muted small">Days run in order, on any days of the week. Tap a day to edit it.</span></div>'
     + dayCards
     + '<div><button type="button" class="btn alt" data-ract="day-add">+ Add day</button></div>'
-    + '<p class="muted small">Swapping or removing an exercise keeps its history under Progress.</p>'
-    + appCard()
-    + '<details class="card acc"><summary><span><b>How the suggestions work</b><small>Weights and reps for every set, worked out from what you logged</small></span></summary><div class="howto small">'
+    + '<p class="muted small">Swapping or removing an exercise keeps its history under Progress. Goal, units and backups are under Profile.</p>';
+  if (ui.focusName) { const el = root.querySelector('.ex-edit [data-rf="name"]'); if (el) el.focus(); ui.focusName = false; }
+}
+function howToHtml() {
+  return '<details class="card acc" id="howto" data-acc="howto"' + (ui.howOpen ? ' open' : '') + '><summary><span><b>How the suggestions work</b><small>Weights and reps for every set, worked out from what you logged</small></span></summary><div class="howto small">'
     + '<p><b>Every set is a strength reading.</b> Weight × reps gives an estimated 1-rep max. Suggestions come from it, leaving about 1 rep in the tank on top sets and straight sets and 2 on back-offs.</p>'
     + '<p><b>In the range:</b> same weight, one more rep. <b>Top of the range:</b> go up. If you blew past it (say 10 reps when the range is 5–7), the jump is bigger, capped at ' + (G.direction === 'lose' ? '7.5% per session while you’re in a calorie deficit' : '10% per session') + '.</p>'
     + '<p><b>Big jumps on light weights</b> (15 → 20 lb dumbbells is +33%): push a few extra reps first, then go up. After a jump, you build reps at the new weight; it won’t bounce you back down.</p>'
@@ -3233,8 +3379,174 @@ function renderPlan() {
     + '<p><b>After the workout:</b> rate it. <i>Easy</i> pushes next time a little harder (an extra rep, an earlier jump). <i>Hard</i> keeps the jumps small. <i>Too much</i> holds the same weights and reps. Two “too much” sessions close together, or three hard ones in a row, and the log suggests a light day. Anything you mark as hurting starts about 15% lighter next time.</p>'
     + '<p><b>Light days and breaks:</b> “Make it a light day” at the top of the log takes about 15% off everything (you can keep any exercise at normal weights) and doesn’t count against your progress. After 10+ days off, or a month since an exercise, it eases you back in about 10% lighter. Deload weeks and sets logged with no weight are left out too.</p>'
     + '</div></details>';
-  if (ui.focusName) { const el = root.querySelector('.ex-edit [data-rf="name"]'); if (el) el.focus(); ui.focusName = false; }
+}
+
+// ---------- Profile tab ----------
+function goalCardHtml() {
+  const m = myGoal(), g = m.goal, u = m.bodyUnit;
+  const wv = kg => kg == null ? '' : String(Math.round(fromKg(kg, u) * 100) / 100);
+  const goalCard = '<details class="card acc" data-acc="goal"' + (ui.goalOpen ? ' open' : '') + '><summary><span><b>Goal and dates</b><small>' + esc(goalSummary()) + '</small></span></summary>'
+    + '<form id="goal-form" class="stack" novalidate style="margin-top:12px"><div class="form2">'
+    + (isOwner() ? '' : '<label for="g-name">Name<input id="g-name" type="text" maxlength="30" value="' + esc(m.name || '') + '"></label>')
+    + '<label for="g-dir">Goal<select id="g-dir">' + [['lose', 'Lose fat'], ['gain', 'Build muscle'], ['maintain', 'Maintain and get stronger']].map(o => '<option value="' + o[0] + '"' + ((g.direction || 'lose') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label>'
+    + '<label for="g-bu">Body weight unit<select id="g-bu"><option value="kg"' + (u === 'kg' ? ' selected' : '') + '>kg</option><option value="lb"' + (u === 'lb' ? ' selected' : '') + '>lb</option></select></label>'
+    + '<label for="g-sd">Start date<input id="g-sd" type="date" value="' + esc(g.startDate || '') + '"></label>'
+    + '<label for="g-td">Target date<input id="g-td" type="date" value="' + esc(g.targetDate || '') + '"></label>'
+    + '<label for="g-sw">Starting weight<input id="g-sw" type="text" inputmode="decimal" value="' + wv(g.startWeight) + '"></label>'
+    + '<label for="g-tw">Target weight<input id="g-tw" type="text" inputmode="decimal" value="' + wv(g.targetWeight) + '" placeholder="optional"></label>'
+    + '<label for="g-bf">Target body fat %<input id="g-bf" type="text" inputmode="decimal" value="' + (g.targetBf || '') + '" placeholder="optional"></label>'
+    + '</div><label class="ed-flags"><input type="checkbox" id="g-deload"' + (m.deloadEvery === 0 ? '' : ' checked') + '> Deload every 6th week (fewer sets, about 10% lighter)</label>'
+    + '<div class="selrow"><button class="btn" type="submit">Save</button><span class="status-line" id="g-status" aria-live="polite" style="margin:0"></span></div></form></details>';
+  return goalCard;
+}
+function themePref() { try { const t = localStorage.getItem('recomp-theme'); return t === 'light' || t === 'dark' ? t : 'auto'; } catch (e) { return 'auto'; } }
+function setTheme(t) {
+  try { if (t === 'auto') localStorage.removeItem('recomp-theme'); else localStorage.setItem('recomp-theme', t); } catch (e) {}
+  if (t === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t);
+  if (NA && NA.setBars) NA.setBars(t);
+}
+function renderProfile() {
+  const root = $('#profile-root');
+  if (!state.role || !state.profile) { root.innerHTML = ''; return; }
+  const u = state.user, nm = (state.profile.name || (u && u.name) || '').trim();
+  const initial = (nm || (u && u.email) || 'R').charAt(0).toUpperCase();
+  const logged = Object.keys(state.sessions).filter(k => hasLogged(state.sessions[k])).length;
+  const ws = weighIns(state.body);
+  const th = themePref();
+  root.innerHTML = '<div class="card prof-head"><span class="av big">' + esc(initial) + '</span><div><h2>' + esc(nm || 'Your profile') + '</h2><div class="muted small">'
+    + (signedIn() ? esc(u.email) + ' · syncs to your account' : 'On this phone only') + '</div></div></div>'
+    + '<div class="stat-row"><div class="stat"><b class="num">' + logged + '</b><span>workouts</span></div><div class="stat"><b class="num">' + ws.length + '</b><span>weigh-ins</span></div><div class="stat"><b class="num">' + R.days.length + '</b><span>training days</span></div></div>'
+    + goalCardHtml()
+    + '<div class="card"><div class="set-line"><div><b>Appearance</b><small>Dark mode can follow your phone</small></div><div class="seg" role="group" aria-label="Theme">'
+    + [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']].map(o => '<button type="button" data-theme-set="' + o[0] + '" aria-pressed="' + (th === o[0]) + '">' + o[1] + '</button>').join('') + '</div></div></div>'
+    + appCard()
+    + howToHtml()
+    + '<div class="card"><div class="set-line"><div><b>Intro and tips</b><small>Show the quick guide and workout tips again</small></div><button type="button" class="btn alt" data-tips="reset">Show again</button></div></div>';
   if (ui.appOpen) updateAlertStatus();
+}
+function bindProfile() {
+  const root = $('#profile-root');
+  root.addEventListener('toggle', e => {
+    const d = e.target;
+    if (d.matches && d.matches('details[data-acc="goal"]')) ui.goalOpen = d.open;
+    if (d.matches && d.matches('details[data-acc="howto"]')) ui.howOpen = d.open;
+  }, true);
+  root.addEventListener('click', e => {
+    const t = e.target.closest('[data-theme-set]');
+    if (t) { setTheme(t.dataset.themeSet); renderProfile(); return; }
+    if (e.target.closest('[data-tips="reset"]')) { tipsReset(); flashNotice('The guide and tips will show again on Today.'); }
+  });
+  root.addEventListener('submit', e => {
+    if (e.target.id !== 'goal-form') return;
+    e.preventDefault();
+    const st = $('#g-status');
+    const nu = $('#g-bu').value;
+    const sw = parseNum($('#g-sw').value), tw = parseNum($('#g-tw').value), bf = parseNum($('#g-bf').value);
+    const dir = $('#g-dir').value, sd = $('#g-sd').value, td = $('#g-td').value;
+    if (sw == null || toKg(sw, nu) < 30 || toKg(sw, nu) > 250) { st.textContent = 'Enter a starting weight in ' + nu + '.'; return; }
+    if (!sd || !td || td <= sd) { st.textContent = 'The target date must come after the start date.'; return; }
+    const goal = { direction: dir, startWeight: +toKg(sw, nu).toFixed(4), targetWeight: dir === 'maintain' || tw == null ? null : +toKg(tw, nu).toFixed(4), startDate: sd, targetDate: td, targetBf: bf || null };
+    saveGoal(goal, nu, $('#g-deload').checked ? 6 : 0, isOwner() ? null : ($('#g-name').value || '').trim().slice(0, 30));
+    state.dayManual = false;
+    st.textContent = 'Saved.';
+    renderHeader(); setTitle(state.view);
+  });
+}
+
+// ---------- Guide and tips ----------
+function tipSeen(k) { try { return localStorage.getItem('recomp-tip-' + k) === '1'; } catch (e) { return true; } }
+function tipDone(k) { try { localStorage.setItem('recomp-tip-' + k, '1'); } catch (e) {} }
+function tipsReset() { ['intro', 'focus'].forEach(k => { try { localStorage.removeItem('recomp-tip-' + k); } catch (e) {} }); }
+function renderIntro() {
+  const host = $('#intro-card'); if (!host) return;
+  if (tipSeen('intro') || ui.focus) { host.innerHTML = ''; return; }
+  host.innerHTML = '<section class="card intro"><div class="intro-h"><h3>How Recomp Log works</h3><button type="button" class="linklike" data-tip-close="intro">Got it</button></div><ol class="intro-steps">'
+    + '<li><b>Start your workout.</b> You get one exercise at a time with the weight and reps to aim for.</li>'
+    + '<li><b>Tap ✓ after each set.</b> Did something different? Change the numbers first. The rest timer starts on its own.</li>'
+    + '<li><b>Rate the workout at the end.</b> Next time’s suggestions adjust to how it felt.</li>'
+    + '<li><b>Weigh in a few mornings a week</b> under Body, so you can see if you’re on pace.</li></ol></section>';
+}
+
+// ---------- Today card and focused workout ----------
+function exDone(id) { const ex = R.ex[id]; if (!ex) return true; const c = cardCtx(ex, isDeload(state.date, G)); return c.complete; }
+function focusIds() { const dp = dayPlan(state.day); return dp ? orderedIds(dp).filter(id => R.ex[id]) : []; }
+function startFocus() {
+  const ids = focusIds(); if (!ids.length) return;
+  let i = ids.findIndex(id => !exDone(id)); if (i < 0) i = 0;
+  ui.focus = true; ui.fIdx = i; ui.expanded[ids[i]] = true;
+  renderLog(true); window.scrollTo(0, 0);
+}
+function focusTo(i) {
+  const ids = focusIds(); if (!ids.length) return;
+  ui.fIdx = Math.max(0, Math.min(ids.length - 1, i)); ui.expanded[ids[ui.fIdx]] = true;
+  renderLog(true); window.scrollTo(0, 0);
+}
+function finishFocus() {
+  ui.focus = false; ui.finished = true;
+  renderLog(true);
+  const r = $('#done-card'); if (r) r.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' });
+}
+function applyFocus() {
+  const on = !!ui.focus && state.view === 'log';
+  $('#view-log').classList.toggle('focus', on);
+  document.body.classList.toggle('focusing', on);
+  $('#focusbar').hidden = !on;
+  const cards = Array.from(document.querySelectorAll('#log-cards [data-card]'));
+  cards.forEach(c => c.classList.remove('cur'));
+  renderIntro();
+  if (!on) { $('#fx-after').innerHTML = ''; $('#fx-tip').innerHTML = ''; return; }
+  const ids = focusIds(); const n = ids.length;
+  if (!n) { ui.focus = false; applyFocus(); return; }
+  if (ui.fIdx >= n) ui.fIdx = n - 1;
+  const id = ids[ui.fIdx];
+  const card = cards.find(c => c.dataset.card === id); if (card) card.classList.add('cur');
+  $('#brand').textContent = (dayPlan(state.day).name || 'Workout');
+  $('#fx-count').textContent = 'Exercise ' + (ui.fIdx + 1) + ' of ' + n;
+  $('#fx-prog').innerHTML = ids.map((x, i) => '<i class="' + (exDone(x) ? 'done' : '') + (i === ui.fIdx ? ' cur' : '') + '"></i>').join('');
+  $('#fx-prev').disabled = ui.fIdx === 0;
+  $('#fx-next').disabled = ui.fIdx === n - 1;
+  const done = exDone(id), last = ui.fIdx === n - 1, nextName = !last ? (R.ex[ids[ui.fIdx + 1]].name || 'Next exercise') : '';
+  const allDone = ids.every(exDone);
+  $('#fx-after').innerHTML = '<div class="fx-after">' + (last || allDone
+    ? '<button type="button" class="btn big' + (allDone ? '' : ' alt') + '" data-fx="finish">' + (allDone ? 'Finish workout' : 'Finish workout early') + '</button>'
+    : '<button type="button" class="btn big' + (done ? '' : ' alt') + '" data-fx="next">Next: ' + esc(nextName) + ' ›</button>') + '</div>';
+  $('#fx-tip').innerHTML = tipSeen('focus') ? '' : '<div class="coach"><span><b>Tip:</b> the blue numbers are your target. Tap ✓ to log a set as shown, or change a number first. Enter 0 reps and tap ✓ to skip a set.</span><button type="button" class="linklike" data-tip-close="focus">OK</button></div>';
+}
+function renderToday(info) {
+  const dp = dayPlan(state.day); if (!dp) return;
+  const wk = weekOf(state.date, G.start), tw = totalWeeks(G), dl = isDeload(state.date, G);
+  const isToday = state.date === todayIso();
+  $('#today-eyebrow').textContent = (isToday ? 'Today' : fmtDate(state.date, true)) + (wk > 0 && wk <= tw ? ' · Week ' + wk + ' of ' + tw : '') + (dl ? ' · Deload' : '');
+  const goal = weeklyGoal(), nDone = info.nDone;
+  $('#week-dots').innerHTML = '<span class="wd-l">This week</span>' + Array.from({ length: goal }, (_, i) => '<i class="' + (i < nDone ? 'on' : '') + '"></i>').join('') + '<span class="wd-n num">' + nDone + '/' + goal + '</span>';
+  const btn = $('#start-btn');
+  const total = info.total, n = info.n, any = info.any;
+  btn.hidden = !total;
+  btn.classList.toggle('done', total > 0 && n >= total);
+  btn.textContent = !total ? '' : n >= total ? 'Workout done ✓  Review' : any ? 'Resume workout' : 'Start workout';
+  const dc = $('#done-card');
+  if (total && n >= total && any) {
+    const s = state.sessions[sessKey()] || { ex: {} };
+    let sets = 0, vol = 0, volU = null;
+    Object.keys(s.ex || {}).forEach(id => { (s.ex[id].sets || []).filter(isDoneSet).forEach(x => { sets++; if (x.w > 0) { vol += toKg(x.w, x.u) * x.r; } }); });
+    const bu = bodyU();
+    dc.innerHTML = '<section class="card donecard"><div class="dc-ico">✓</div><div><h3>Workout complete</h3><p class="muted small">' + n + ' exercise' + (n === 1 ? '' : 's') + ' · ' + sets + ' sets' + (vol > 0 ? ' · ' + Math.round(fromKg(vol, bu)).toLocaleString() + ' ' + bu + ' lifted' : '') + '</p><p class="small">' + (s.rating ? 'Rated. Nice work.' : 'Rate it below so next time’s suggestions fit.') + '</p></div></section>';
+  } else dc.innerHTML = '';
+}
+function bindToday() {
+  $('#start-btn').addEventListener('click', startFocus);
+  $('#fx-prev').addEventListener('click', () => focusTo(ui.fIdx - 1));
+  $('#fx-next').addEventListener('click', () => focusTo(ui.fIdx + 1));
+  $('#fx-close').addEventListener('click', () => { ui.focus = false; renderLog(true); });
+  $('#fx-after').addEventListener('click', e => {
+    const b = e.target.closest('[data-fx]'); if (!b) return;
+    if (b.dataset.fx === 'next') focusTo(ui.fIdx + 1); else finishFocus();
+  });
+  document.addEventListener('click', e => {
+    const c = e.target.closest('[data-tip-close]'); if (c) { tipDone(c.dataset.tipClose); applyFocus(); renderIntro(); return; }
+    const h = e.target.closest('[data-go="help"]'); if (h) { ui.howOpen = true; go('profile'); setTimeout(() => { const x = $('#howto'); if (x) x.scrollIntoView({ block: 'start' }); }, 60); }
+  });
+  bindProfile();
 }
 function toInt(v, lo, hi, dflt) { const n = parseInt(v, 10); return isNaN(n) ? dflt : Math.max(lo, Math.min(hi, n)); }
 function bindPlanEditor() {

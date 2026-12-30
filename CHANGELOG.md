@@ -13,6 +13,36 @@ When a build goes to Google Play, note its build number and the date here.
 
 ---
 
+## 1.1.0 (new design)
+
+Status: building; upload to closed testing.
+
+**Navigation**
+- Bottom menu with five tabs: Today, Progress, Body, Plan, Profile (replaces the tabs at the top)
+- Screen title in the header; tapping the current tab scrolls to the top
+
+**Today**
+- Summary card: day and focus, this week's sessions as dots, goal progress, and a big Start / Resume workout button
+- Exercise list is compact: each exercise shows its first target set and suggestion ("Go up · 165 × 6 lb first"); tap to open
+- "Workout complete" card with exercises, sets and total weight lifted
+- Training day and date picker grouped together
+
+**Focused workout**
+- Start workout opens one exercise at a time with a progress strip, previous/next, and "Next: <exercise>" at the bottom
+- Moves to the next exercise automatically when the current one is finished; Finish workout leads to the rating
+- Bottom menu hides during a workout for more room
+
+**Profile (new)**
+- Name, sign-in status, totals (workouts, weigh-ins, training days)
+- Goal and dates, Appearance (Auto / Light / Dark), account, backup and rest alerts, How the suggestions work, Show the guide again
+- Status bar icons follow the chosen theme
+
+**Guidance**
+- "How Recomp Log works" guide on Today for new users; a one-time tip on the first workout screen
+
+**Look**
+- Refined bold style: softer cards, rounder buttons, a blue summary card; dark mode fixed throughout
+
 ## 1.0.1 (fix)
 
 Build 11 · ready to upload to closed testing (builds 8–10 were steps toward this; skip them)
