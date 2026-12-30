@@ -667,6 +667,18 @@ button:active:not(:disabled), .btn:active, label.btn:active { transform: scale(.
 .filebtn input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .app-ok { color: var(--good); font-weight: 600; }
 .app-warn { color: var(--warn); font-weight: 600; }
+.ex-move { display: flex; flex-direction: column; align-items: center; flex: none; width: 40px; margin-left: -6px; }
+.ex-move .ex-num { width: auto; text-align: center; font-size: 15px; font-weight: 600; line-height: 1; padding: 1px 0; color: var(--ink); }
+.mvbtn { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 30px; border: 0; border-radius: 8px; background: transparent; color: var(--accent); cursor: pointer; padding: 0; }
+.mvbtn:active:not(:disabled) { background: var(--accent-wash); }
+.mvbtn:disabled { color: var(--line); cursor: default; }
+.ex-line { gap: 12px; }
+.ex-txt small { display: block; margin-top: 2px; line-height: 1.35; }
+.ex-editbtn { flex: none; min-width: 64px; height: 40px !important; padding: 0 14px; }
+.day-settings .form2 { gap: 12px; }
+.day-settings .ed-actions { margin-top: 14px; }
+.day-settings .ed-actions .btn { flex: 1 1 auto; }
+.day-actions { margin-top: 14px; padding-top: 4px; }
 </style>
 </head>
 <body>
@@ -3418,9 +3430,9 @@ function renderPlan() {
       const ex = R.ex[e.id] || e;
       const editing = ui.editEx === ex.id;
       return '<li class="ex-item' + (editing ? ' editing' : '') + '" data-d="' + di + '" data-e="' + ei + '">'
-        + '<div class="ex-line"><span class="ex-num">' + (ei + 1) + '</span><span class="ex-txt"><b>' + esc(ex.name || 'Untitled exercise') + '</b><small>' + esc(exMeta(ex)) + '</small></span>'
-        + '<span class="ex-ctl"><span class="iconbtns"><button type="button" class="iconbtn" data-ract="ex-up" aria-label="Move ' + esc(ex.name) + ' up"' + (ei === 0 ? ' disabled' : '') + '>↑</button><button type="button" class="iconbtn" data-ract="ex-down" aria-label="Move ' + esc(ex.name) + ' down"' + (ei === d.ex.length - 1 ? ' disabled' : '') + '>↓</button>'
-        + '</span><button type="button" class="btn ghost" data-ract="ex-edit" aria-expanded="' + editing + '">' + (editing ? 'Close' : 'Edit') + '</button></span></div>'
+        + '<div class="ex-line"><span class="ex-move"><button type="button" class="mvbtn" data-ract="ex-up" aria-label="Move ' + esc(ex.name) + ' up"' + (ei === 0 ? ' disabled' : '') + '><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="ex-num">' + (ei + 1) + '</span><button type="button" class="mvbtn" data-ract="ex-down" aria-label="Move ' + esc(ex.name) + ' down"' + (ei === d.ex.length - 1 ? ' disabled' : '') + '><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span>'
+        + '<span class="ex-txt"><b>' + esc(ex.name || 'Untitled exercise') + '</b><small>' + esc(exMeta(ex)) + '</small></span>'
+        + '<button type="button" class="btn ghost ex-editbtn" data-ract="ex-edit" aria-expanded="' + editing + '">' + (editing ? 'Close' : 'Edit') + '</button></div>'
         + (editing ? exEditHtml(ex, di, ei) : '') + '</li>';
     }).join('');
     return '<details class="card acc day-acc" data-key="' + esc(d.key) + '" data-d="' + di + '"' + (open ? ' open' : '') + '><summary><span class="dnum">' + (di + 1) + '</span><span><b>' + esc(d.name || 'Day ' + (di + 1)) + '</b><small>' + esc((d.focus ? d.focus + ' · ' : '') + (d.ex || []).length + ' exercise' + ((d.ex || []).length === 1 ? '' : 's')) + '</small></span></summary>'

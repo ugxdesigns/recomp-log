@@ -15,7 +15,7 @@ When a build goes to Google Play, note its build number and the date here.
 
 ## 1.1.0 (new design)
 
-Build 14 · ready to upload to closed testing (builds 12–13 were earlier steps; skip them)
+Build 15 · ready to upload to closed testing (builds 12–14 were earlier steps; skip them)
 
 **Navigation**
 - Bottom menu with five tabs: Today, Progress, Body, Plan, Profile (replaces the tabs at the top)
@@ -53,6 +53,7 @@ Build 14 · ready to upload to closed testing (builds 12–13 were earlier steps
 - Week pill removed from the header (the Today card shows the week)
 - Profile: "Synced to your account" on its own line; "Sign in to back up" link when not signed in
 - Wording: "workout" used everywhere instead of a mix of "session" and "workout"; "Log tab" references now say Today
+- Plan: move-up/down arrows sit on the left around the exercise number; Edit is the only button on the right; more space between rows and in the day settings
 
 **Look**
 - Refined bold style: softer cards, rounder buttons, a blue summary card; dark mode fixed throughout
