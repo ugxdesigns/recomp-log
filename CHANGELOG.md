@@ -16,7 +16,7 @@ The full list of builds (date, commit, result, download link) is in [`releases/R
 
 ## 1.1.1 (clean-up and polish)
 
-Build 16 · not uploaded yet
+Build 16 · ready to upload to closed testing
 
 **Workout**
 - After the last set of an exercise, the workout waits for your rest to end (or for Skip) before moving to the next exercise; "Next" still goes straight away
