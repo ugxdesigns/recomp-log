@@ -15,11 +15,16 @@ When a build goes to Google Play, note its build number and the date here.
 
 ## 1.0.1 (fix)
 
-Build 10 · ready to upload to closed testing (builds 8 and 9 were steps toward this; skip them)
+Status: building; upload to closed testing.
 
 - Lock-screen countdown: no longer marked as a silent notification and no longer requests Android 16 "Live Update" treatment, both of which can keep it off the lock screen on Samsung phones; it is also re-posted at the moment the phone locks
 - Fixed the real cause: the rest end time (a millisecond timestamp) was read as empty on Android, so the countdown removed itself immediately. The end alert was unaffected
 - Bigger lock-screen countdown: a large clock (40sp) beside "Rest" and what's next, instead of a small time next to the title
+- Assisted machines (assisted pull-up, assisted dip): the weight is now treated as help, so getting stronger means less weight. Suggestions are worked out from body weight minus assistance; each set moves on its own; "You've outgrown the machine" when help reaches zero. Detected automatically for any machine exercise named "assisted", plus a new "Assisted machine" equipment option
+- Progress for assisted exercises counts less help as stronger; entries with help close to body weight are ignored
+- Main lifts: a back-off set that fell well short of its range last time now gets lighter instead of repeating the weight
+- Coming back after a break: when 10% lighter would be a much bigger drop because of weight steps (20 lb dumbbell to 15), keep the weight and do fewer reps
+- Timed holds: "make it harder" message no longer talks about slowing the lowering
 - "Test lock-screen timer" now reports whether the countdown was sent, blocked by Android, or failed
 
 ## 1.0.0 (first Google Play release)

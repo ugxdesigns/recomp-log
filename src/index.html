@@ -640,6 +640,7 @@ const TYPES = {
   barbell: { label: 'Barbell', weighted: true, step: 2.5 },
   db: { label: 'Dumbbell', weighted: true, step: 2.5 },
   machine: { label: 'Machine', weighted: true, step: 2.5 },
+  assist: { label: 'Assisted machine', weighted: true, step: 2.5 },
   cable: { label: 'Cable', weighted: true, step: 2.5 },
   bw: { label: 'Bodyweight', weighted: false, step: 0 },
   time: { label: 'Timed hold', weighted: false, step: 0 },
@@ -715,8 +716,8 @@ const TEMPLATES = {
 // ---- Equipment options ----
 // An exercise can list other equipment it can be done with (ex.alts). Each option is its own
 // exercise behind the scenes, id "<id>@<type>", so weights, suggestions and history never mix.
-const EQUIP = ['barbell', 'db', 'machine', 'cable'];
-const EQUIP_WORD = { barbell: 'barbell', db: 'dumbbell', machine: 'machine', cable: 'cable' };
+const EQUIP = ['barbell', 'db', 'machine', 'cable', 'assist'];
+const EQUIP_WORD = { barbell: 'barbell', db: 'dumbbell', machine: 'machine', cable: 'cable', assist: 'assisted' };
 function altLoads(e) {
   const out = [];
   (e.alts || []).forEach(a => { const l = typeof a === 'string' ? a : a && a.load; if (EQUIP.indexOf(l) !== -1 && l !== e.load && out.indexOf(l) === -1) out.push(l); });
@@ -735,6 +736,7 @@ function baseIdOf(id) { const s = String(id); const i = s.indexOf('@'); return i
 function variantName(name, load) {
   const w = EQUIP_WORD[load], re = /\b(barbell|dumbbells?|db|machine|cable)\b/i;
   const n = String(name || '').trim();
+  if (load === 'assist') return /assist/i.test(n) ? n : 'Assisted ' + (n ? n.charAt(0).toLowerCase() + n.slice(1) : 'exercise');
   if (re.test(n)) return n.replace(re, (m, g, at) => (at === 0 ? w[0].toUpperCase() + w.slice(1) : w));
   return (n || 'Exercise') + ' (' + w + ')';
 }
@@ -1031,6 +1033,9 @@ function repsAt(E, w, rir) { return w > 0 && E ? Math.floor(30 * (E / w - 1) - r
 function canJump(E, w, lo) { return w > 0 && E ? Math.round(30 * (E / w - 1)) >= lo - 1 : false; }
 function floorTo(x, st) { return st ? +(Math.floor(x / st + 1e-6) * st).toFixed(2) : +x.toFixed(2); }
 function clampN(x, a, b) { return Math.max(a, Math.min(b, x)); }
+// About 10% lighter after a break. With coarse steps (a 20 lb dumbbell can only go to 15) that would be 25%:
+// then keep the weight and ease in with fewer reps instead.
+function easeBack(w, fine) { if (!(w > 0)) return w; const c = floorTo(w * 0.9, fine); return (w - c) / w > 0.15 ? w : Math.max(fine, c); }
 function isWeighted(ex) { return !!(TYPES[ex.load] && TYPES[ex.load].weighted); }
 function bestE(h) { return Math.max.apply(null, [0].concat(h.sets.map(x => est(x.w, x.r) || 0))); }
 function doneSet(x) { return !!(x && x.r != null && x.r > 0 && x.done !== false); }
@@ -1117,8 +1122,8 @@ function planSession(ex, hist, o) {
     const E = est(T.w, T.r);
     let w0, r0, recal = false;
     if (comeback) {
-      w0 = Math.max(fine, floorTo(T.w * 0.9, fine)); r0 = rng0[0]; recal = true;
-      tag = 'back'; label = 'Welcome back'; text = backText + ': top set about 10% lighter to ease back in.';
+      w0 = easeBack(T.w, fine); r0 = rng0[0]; recal = true;
+      tag = 'back'; label = 'Welcome back'; text = backText + (w0 < T.w ? ': top set about 10% lighter to ease back in.' : ': same top-set weight, fewer reps, to ease back in.');
     } else if (reset) {
       w0 = Math.min(T.w - fine, floorTo(T.w * (1 - tune.cut), fine)); r0 = rng0[0] + 1; recal = true;
       tag = 'reset'; label = 'Reset'; text = 'No new best in ' + tune.stall + ' sessions' + (deficit ? ' and it’s slipping' : '') + ': drop to ' + fmtKg(w0) + U + ' and build back up. You’ll pass your old best within a few weeks.';
@@ -1165,7 +1170,7 @@ function planSession(ex, hist, o) {
       const capPrev = typedW(i - 1) != null ? typedW(i - 1) : out[i - 1].w;
       const lb = last.sets[i];
       let w, r;
-      if (lb && !recal && !offPlan && lb.w <= topW + 1e-9) {
+      if (lb && !recal && !offPlan && lb.w <= topW + 1e-9 && lb.r >= rng[0] - 1) {
         const Eb = Math.max(est(lb.w, lb.r), E);
         if (lb.r >= rng[1] && step && lb.w + step < topW - 1e-9 && (canJump(Eb, lb.w + step, rng[0]) || lb.r >= rng[1] + 3)) { w = +(lb.w + step).toFixed(2); r = clampN(repsAt(Eb, w, 2), rng[0], rng[1]); }
         else { w = lb.w; r = hold ? lb.r : Math.min(lb.r >= rng[1] ? rng[1] + 3 : rng[1], lb.r + 1); }
@@ -1191,7 +1196,7 @@ function planSession(ex, hist, o) {
     const b = lastSet(i);
     const lo = ex.lo, hi = ex.hi;
     let w = b.w || 0, r;
-    if (comeback) { w = W ? Math.max(0, floorTo(w * 0.9, fine)) : w; r = lo; }
+    if (comeback) { w = W ? easeBack(w, fine) : w; r = lo; }
     else if (reset && W) { w = Math.min(w - fine, floorTo(w * (1 - tune.cut), fine)); r = lo + 1; }
     else if (rate === 'toomuch') { r = b.r; }
     else if (b.r >= hi) {
@@ -1221,12 +1226,12 @@ function planSession(ex, hist, o) {
     out.push({ w: Math.max(0, w), r: r, lo: lo, hi: hi });
   }
   const N = n, setList = xs => xs.length === 1 ? 'Set ' + (xs[0] + 1) : 'Sets ' + xs.map(x => x + 1).join(', ').replace(/, (\d+)$/, ' and $1');
-  if (comeback) { tag = 'back'; label = 'Welcome back'; text = backText + ': about 10% lighter to ease back in.'; }
+  if (comeback) { tag = 'back'; label = 'Welcome back'; text = backText + (W && out.some((x, i) => x.w < (lastSet(i).w || 0) - 1e-9) ? ': a little lighter to ease back in.' : ': same weight, fewer reps, to ease back in.'); }
   else if (reset && W) { tag = 'reset'; label = 'Reset'; text = 'No new best in ' + tune.stall + ' sessions: about ' + Math.round(tune.cut * 100) + '% lighter, then build back up.'; }
   else if (rate === 'toomuch') { tag = 'hold'; label = 'Hold'; text = 'Last session felt like too much: same weights and reps, no need to beat them today.'; }
   else if (anyDown) { tag = 'down'; label = 'Back off'; text = tooHeavy ? 'Last time’s weight was too heavy for ' + ex.lo + '–' + ex.hi + ': a little lighter puts you in the range.' : 'Short of ' + ex.lo + ' twice: a little lighter puts you back in the range.'; }
   else if (ups.length === N && !step) { tag = 'up'; label = 'Make it harder'; text = ex.hardText || (ex.load === 'time' ? 'Every hold hit ' + ex.hi + ' s. Raise your target or add weight.' : 'Every set hit ' + ex.hi + '. Slow the lowering or add a pause.'); }
-  else if (!step && last.sets.every(x => x.r >= ex.hi)) { tag = 'up'; label = 'Make it harder'; text = ex.hardText || 'Every set hit ' + ex.hi + '. Slow the lowering or add a pause.'; }
+  else if (!step && last.sets.every(x => x.r >= ex.hi)) { tag = 'up'; label = 'Make it harder'; text = ex.hardText || (ex.load === 'time' ? 'Every hold hit ' + ex.hi + ' s. Raise your target by 10–15 s, or add weight.' : 'Every set hit ' + ex.hi + '. Slow the lowering or add a pause.'); }
   else if (ups.length === N) { tag = 'up'; label = 'Go up'; text = 'Every set hit ' + ex.hi + word + ' last time: +' + fmtKg(step) + U + ' today.'; }
   else if (ups.length) { tag = 'up'; label = 'Go up'; text = setList(ups) + ' hit ' + ex.hi + word + ': +' + fmtKg(step) + U + ' on ' + (ups.length > 1 ? 'those' : 'that one') + '. The rest: one more ' + repWord.replace(/s$/, '') + '.'; }
   else if (pushes.length) { tag = 'push'; label = 'More reps first'; const pb = lastSet(pushes[0]); text = '+' + fmtKg(step) + U + ' is a big jump from ' + fmtKg(pb.w) + U + '. Push to ' + Math.min(ex.hi + 3, pb.r + 1) + ' reps first, then go up.'; }
@@ -1258,6 +1263,73 @@ function planSession(ex, hist, o) {
     }
   }
 }
+
+// ---- Assisted machines (assisted pull-up, assisted dip) ----
+// The weight on these is help, not load: less weight is harder. The engine plans in "weight actually
+// lifted" (body weight minus assistance), then turns the answer back into an assistance number.
+function isAssist(ex) { return !!ex && (ex.load === 'assist' || (ex.load === 'machine' && /assist/i.test(String(ex.name || '')))); }
+// Body weight in kg, handed in by the app before each render (setBodyKg).
+let BODY_KG = null;
+function setBodyKg(v) { BODY_KG = v > 0 ? v : null; }
+function bodyKgNow() { return BODY_KG; }
+function planAssist(ex, hist, o) {
+  const unit = o.unit || 'kg', U = ' ' + unit, step = o.step || 2.5, fine = o.fine || step;
+  const bwKg = bodyKgNow();
+  const asEx = Object.assign({}, ex, { load: 'machine' });
+  const lastReal = hist.filter(h => !h.deload && !h.light).pop();
+  const lastA = lastReal ? lastReal.sets[0].w : null;
+  if (!(bwKg > 0)) {
+    // No body weight yet: simple rule, fewer kg of help once every set reaches the top of the range.
+    const p = planSession(asEx, hist, Object.assign({}, o, { step: 0 }));
+    const allTop = lastReal && lastReal.sets.length >= ex.sets && lastReal.sets.every(x => x.r >= ex.hi);
+    if (allTop && lastA > 0) { const a = Math.max(0, +(lastA - step).toFixed(2)); p.sets.forEach(x => { x.w = a; x.r = ex.lo; }); p.tag = 'up'; p.label = 'Less help'; p.text = 'Every set hit ' + ex.hi + ': ' + fmtKg(a) + U + ' of assistance today. Log a weigh-in for smarter suggestions.'; }
+    else if (!lastReal) { p.text = 'Pick the assistance that lets you do ' + ex.lo + '–' + ex.hi + ' reps. Less assistance is harder.'; }
+    else { p.text = 'Same assistance, one more rep per set. Log a weigh-in for smarter suggestions.'; }
+    return p;
+  }
+  const BW = +fromKg(bwKg, unit).toFixed(2);
+  const toEff = w => (w == null ? w : Math.max(fine, +(BW - w).toFixed(2)));
+  const toA = e => (e == null ? e : Math.max(0, roundTo(BW - e, fine)));
+  const effHist = hist.map(h => Object.assign({}, h, { sets: h.sets.map(x => Object.assign({}, x, { w: x.w > 0 || x.w === 0 ? toEff(x.w) : x.w })) }));
+  const effActual = (o.actual || []).map(x => (x && x.w != null ? Object.assign({}, x, { w: toEff(x.w) }) : x));
+  const p = planSession(asEx, effHist, Object.assign({}, o, { actual: effActual }));
+  const lastSets = lastReal ? lastReal.sets : [];
+  const effLast = effHist.filter(h => !h.deload && !h.light).pop();
+  p.sets.forEach((x, i) => {
+    if (x.w == null) return;
+    let a = toA(x.w);
+    // A set planned harder than last time (more weight lifted) must get less help, even after rounding.
+    const lb = lastSets[i] || lastSets[lastSets.length - 1], le = effLast && (effLast.sets[i] || effLast.sets[effLast.sets.length - 1]);
+    if (lb && le && x.w > le.w + 1e-9 && a > lb.w - fine + 1e-9) a = Math.max(0, +(lb.w - fine).toFixed(2));
+    x.w = a;
+  });
+  if (p.ref) p.ref = hist.find(h => h.key === p.ref.key) || p.ref;
+  const a0 = p.sets[0] && p.sets[0].w, A = a0 != null ? fmtKg(a0) + U : '', r0 = p.sets[0] && p.sets[0].r;
+  const less = lastA != null && a0 != null ? +(lastA - a0).toFixed(2) : 0;
+  switch (p.tag) {
+    case 'new': p.text = 'Pick the assistance that lets you do ' + ex.lo + '–' + ex.hi + ' reps. Less assistance is harder.'; break;
+    case 'up': {
+      p.label = 'Less help';
+      const lessIdx = p.sets.map((x, i) => { const lb = lastSets[i] || lastSets[lastSets.length - 1]; return lb && x.w != null && x.w < lb.w - 1e-9 ? i : -1; }).filter(i => i >= 0);
+      const minA = Math.min.apply(null, p.sets.map(x => (x.w == null ? Infinity : x.w)));
+      if (minA <= 0) p.text = 'You’ve outgrown the machine: try unassisted for as many good reps as you can, or use the lightest setting.';
+      else if (lessIdx.length && lessIdx.length < p.sets.length) {
+        const nm = lessIdx.length === 1 ? 'Set ' + (lessIdx[0] + 1) : 'Sets ' + lessIdx.map(i => i + 1).join(', ').replace(/, (\d+)$/, ' and $1');
+        p.text = nm + ' hit ' + ex.hi + ': less help there (' + lessIdx.map(i => fmtKg(p.sets[i].w)).join(', ') + U + '). The rest: same help, one more rep. Less help = harder.';
+      } else p.text = 'Every set hit the top of the range: ' + A + ' of assistance today' + (less > 0 ? ' (' + fmtKg(less) + U + ' less help)' : '') + '. Less help = harder.';
+      break;
+    }
+    case 'push': p.text = 'Push to ' + (r0 || ex.hi) + ' reps at ' + A + ' first, then take away some help.'; break;
+    case 'down': p.label = 'More help'; p.text = 'Last time was too hard for ' + ex.lo + '–' + ex.hi + ' reps: ' + A + ' of assistance puts you back in the range.'; break;
+    case 'reset': p.label = 'More help'; p.text = 'No new best in a while: a bit more help (' + A + '), then work back down.'; break;
+    case 'back': p.text = (o.layoff >= 10 ? 'First session in a while' : 'It’s been a while') + ': a bit more help (' + A + ') to ease back in.'; break;
+    case 'hold': p.text = 'Same assistance (' + A + '). Match last time; add a rep if it moves well.'; break;
+    case 'deload': p.text = 'Deload week: fewer sets and a bit more help (' + A + '). Stop 3–4 reps short of failure.'; break;
+    case 'light': p.text = (o.hurt ? 'You marked this as hurting last time: ' : 'Light day: ') + 'a bit more help (' + A + ').'; break;
+    default: p.text = 'Same assistance (' + A + '), aim for ' + (r0 || ex.lo) + ' reps' + (p.sets.length > 1 ? ' per set' : '') + '.';
+  }
+  return p;
+}
 // Barbell loading per side.
 function platesPerSide(total, unit, barWeight) {
   const lb = unit === 'lb', bar = barWeight != null ? barWeight : (lb ? 45 : 20), list = lb ? PLATES_LB : PLATES_KG;
@@ -1277,6 +1349,13 @@ function sessionMetric(ex, sets) {
   if ((ex.load === 'bw' || ex.load === 'time') && !v.some(s => s.w > 0)) return { value: v.reduce((a, s) => a + s.r, 0), unit: 'reps', label: 'Total reps' };
   if (ex.load === 'carry') return { value: Math.max.apply(null, v.map(s => toKg(s.w || 0, s.u))), unit: 'kg', label: 'Weight per hand' };
   if (ex.load === 'time') return { value: Math.max.apply(null, v.map(s => toKg(s.w || 0, s.u))), unit: 'kg', label: 'Added weight' };
+  if (isAssist(ex)) {
+    const bw = bodyKgNow();
+    if (!(bw > 0)) return { value: v.reduce((a, s) => a + s.r, 0), unit: 'reps', label: 'Total reps' };
+    // Help close to body weight isn't a real assisted set (often body weight typed in by mistake): skip it.
+    const bestA = Math.max.apply(null, v.filter(s => toKg(s.w || 0, s.u) < bw * 0.9).map(s => e1rm(bw - toKg(s.w || 0, s.u), s.r) || 0));
+    return bestA > 0 ? { value: bestA, unit: 'kg', label: 'Estimated 1-rep max (body weight minus help)' } : null;
+  }
   const best = Math.max.apply(null, v.map(s => e1rm(toKg(s.w, s.u), s.r) || 0));
   if (!(best > 0)) return null;
   return { value: best, unit: 'kg', label: 'Estimated 1-rep max', top: toKg(v[0].w, v[0].u) };
@@ -1689,6 +1768,11 @@ function bindAuth() {
     flashNotice(code === 'permission_denied' ? 'Your account can’t save right now. Sign out and back in.' : 'A change didn’t reach your account. It will retry when you’re online.');
   });
 }
+function refreshBodyKg() {
+  const ws = weighIns(state.body || {}), lw = ws[ws.length - 1];
+  const kg = v => (v == null ? null : toKg(v, bodyU()));
+  setBodyKg(lw ? kg(lw.weight) : (G && G.startWeight != null ? kg(G.startWeight) : null));
+}
 function nativeRest() { if (NA && NA.native && timer.end > Date.now()) NA.restStart(timer.end, timer.next || ''); }
 function nativeRestStop() { if (NA && NA.native) NA.restStop(); }
 
@@ -2019,7 +2103,7 @@ function setView(v) {
   if (v === 'log') renderLog(true); else if (v === 'progress') renderProgress(); else if (v === 'body') renderBody(); else renderPlan();
 }
 function render() {
-  applyRole();
+  applyRole(); refreshBodyKg();
   renderHeader(); renderNotice();
   $('#tab-plan').hidden = !state.role;
   $('#top').style.setProperty('--tabs', state.role ? 4 : 3);
@@ -2168,6 +2252,7 @@ function rowLabel(ex, i, n) {
 }
 // Everything a card needs: units, history in this unit, what's logged, and the plan for every set.
 function cardCtx(ex, deload) {
+  refreshBodyKg();
   const unit = unitFor(ex), step = stepFor(ex), fine = fineStep(ex);
   const plated = plateLoaded(ex), barW = baseFor(ex);
   const hist = historyFor(ex.id, state.sessions, state.date, sessKey()).map(h => Object.assign({}, h, { sets: inUnit(ex, h.sets, unit, fine) }));
@@ -2180,7 +2265,7 @@ function cardCtx(ex, deload) {
   const normalNow = !!(sessNow && (sessNow.normal || []).indexOf(bidNow) !== -1);
   const hurtLight = !deload && !!(lastH && lastH.hurt) && !normalNow && !(sessNow && sessNow.lightDay);
   const light = !deload && (lightIn(sessNow, ex.id) || hurtLight);
-  const plan = planSession(ex, hist, { unit: unit, step: step, fine: fine, deload: deload, light: light, hurt: hurtLight, actual: saved, goal: G, date: state.date, layoff: layoffDays() });
+  const plan = (isAssist(ex) ? planAssist : planSession)(ex, hist, { unit: unit, step: step, fine: fine, deload: deload, light: light, hurt: hurtLight, actual: saved, goal: G, date: state.date, layoff: layoffDays() });
   const planned = plannedSets(ex, deload);
   const doneN = saved.filter(isDoneSet).length, skipN = saved.filter(isSkipSet).length;
   return { ex: ex, unit: unit, step: step, fine: fine, plated: plated, barW: barW, hist: hist, saved: saved, plan: plan, light: light, hurtLight: hurtLight, deload: deload, n: plan.sets.length, planned: planned, doneN: doneN, skipN: skipN, complete: doneN + skipN >= planned };
@@ -2268,7 +2353,7 @@ function cardHtml(ex, deload) {
   const lightBtn = c.deload || ex.load === 'cardio' || c.complete || !(lightDay() || c.light || c.hurtLight) ? '' : '<button type="button" class="linkbtn light-btn" data-light="1">' + (c.light ? 'Normal weights for this one' : 'Make this one light too') + '</button>';
   let rows = '';
   for (let i = 0; i < c.n; i++) rows += rowHtml(c, i, active);
-  const footNote = ex.load === 'db' ? (oneDb(ex) ? 'One dumbbell: enter its weight' + (ex.each ? '. Reps are per side.' : '.') : 'Weight is per dumbbell' + (ex.each ? '; reps are per side.' : '.')) : (ex.load === 'bw' || ex.load === 'time') ? 'Weight is extra load; 0 = bodyweight.' : c.plated ? (c.barW ? 'Includes the ' + fmtKg(c.barW) + ' ' + c.unit + (ex.load === 'barbell' ? ' bar.' : ' sled.') : 'Counts plates only.') : '';
+  const footNote = ex.load === 'db' ? (oneDb(ex) ? 'One dumbbell: enter its weight' + (ex.each ? '. Reps are per side.' : '.') : 'Weight is per dumbbell' + (ex.each ? '; reps are per side.' : '.')) : (ex.load === 'bw' || ex.load === 'time') ? 'Weight is extra load; 0 = bodyweight.' : isAssist(ex) ? 'Weight is the assistance: less is harder.' : c.plated ? (c.barW ? 'Includes the ' + fmtKg(c.barW) + ' ' + c.unit + (ex.load === 'barbell' ? ' bar.' : ' sled.') : 'Counts plates only.') : '';
   html += equip + '<div class="sug"><span class="chip ' + c.plan.tag + '">' + esc(c.plan.label) + '</span><span>' + esc(c.plan.text) + '</span></div>'
     + (lastTxt || lightBtn ? '<div class="last num">' + esc(lastTxt) + (lightBtn ? (lastTxt ? ' ' : '') + lightBtn : '') + '</div>' : '')
     + (c.plated ? '<div class="pad" data-pad>' + padInner(c, active) + '</div>' : '')
