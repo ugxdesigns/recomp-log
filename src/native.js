@@ -14,6 +14,7 @@
   }
   var LN = reg('LocalNotifications'), FS = reg('Filesystem'), SH = reg('Share'), RT = reg('RestTimer'), APP = reg('App');
   var AUTH = reg('FirebaseAuthentication'), DB = reg('FirebaseFirestore');
+  var BARS = reg('SystemBars');
 
   // ---- Firestore, shaped like the small database API the app already uses (doc/collection, set/delete/onSnapshot) ----
   function normErr(e) {
@@ -172,6 +173,11 @@
       await SH.share({ title: 'Recomp Log backup', files: [r.uri], dialogTitle: 'Save your backup' });
     },
     openUrl: function (url) { window.open(url, '_blank'); },
+    // Status bar icons: light icons on the dark theme, dark icons on the light one, or follow the phone.
+    setBars: function (theme) {
+      if (!BARS) return;
+      BARS.setStyle({ style: theme === 'dark' ? 'DARK' : theme === 'light' ? 'LIGHT' : 'DEFAULT' }).catch(noop);
+    },
 
     // ---- Google account ----
     cloud: !!(AUTH && DB),
