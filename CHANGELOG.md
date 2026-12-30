@@ -15,7 +15,7 @@ When a build goes to Google Play, note its build number and the date here.
 
 ## 1.1.0 (new design)
 
-Status: building; upload to closed testing.
+Build 13 · ready to upload to closed testing (build 12 was an earlier step; skip it)
 
 **Navigation**
 - Bottom menu with five tabs: Today, Progress, Body, Plan, Profile (replaces the tabs at the top)
