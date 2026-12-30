@@ -88,16 +88,12 @@ public class RestTimerPlugin extends Plugin {
             .setChronometerCountDown(true)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .setSilent(true)
             .setCategory(NotificationCompat.CATEGORY_STOPWATCH)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setTimeoutAfter(left);
         if (text != null && !text.isEmpty()) b.setContentText(text);
         if (tap != null) b.setContentIntent(tap);
-        // Android 16+: ask for a "Live Update" (status bar chip / Now Bar). Set by name so it compiles everywhere;
-        // older systems simply ignore it.
-        b.getExtras().putBoolean("android.requestPromotedOngoing", true);
         manager().notify(NOTIFICATION_ID, b.build());
         ret.put("shown", true);
         call.resolve(ret);

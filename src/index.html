@@ -1501,7 +1501,14 @@ function bindApp() {
     else if (b.dataset.app === 'alerts') { await NA.fixAlerts(); setTimeout(updateAlertStatus, 600); }
     else if (b.dataset.app === 'testrest') {
       timer.exId = null; timer.total = 15; timer.end = Date.now() + 15000; timer.next = 'This is a test. Lock your phone now.'; timer.doneShown = false;
-      persistTimer(); armSound(); tick(); nativeRest();
+      persistTimer(); armSound(); tick(); NA.countdown = ''; nativeRest();
+      setTimeout(() => {
+        const r = NA.countdown, msg = r === 'shown' ? 'Countdown sent to the lock screen. Lock your phone now.'
+          : r === 'not-allowed' ? 'Android blocked the countdown. Check Settings → Notifications → Recomp Log → Rest countdown.'
+          : r === 'unavailable' ? 'The lock-screen timer isn’t available in this version.'
+          : 'Countdown not sent (' + (r || 'no answer') + '). Send this message to support.';
+        flashNotice(msg);
+      }, 1200);
     }
   });
   $('#plan-root').addEventListener('toggle', e => {

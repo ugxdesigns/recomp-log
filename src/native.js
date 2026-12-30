@@ -113,20 +113,32 @@
   if (APP) {
     APP.addListener('appStateChange', function (s) {
       active = !!(s && s.isActive);
-      if (active) cancelEnd(); else scheduleEnd();
+      if (active) cancelEnd();
+      else { scheduleEnd(); postCountdown(); }   // re-post as the phone locks, so it's fresh on the lock screen
     });
   }
 
+  // The lock-screen countdown. Its outcome is kept for the "Test lock-screen timer" button to report.
+  function postCountdown() {
+    if (!RT) { window.NativeApp.countdown = 'unavailable'; return Promise.resolve(); }
+    if (!rest) return Promise.resolve();
+    return RT.start({ end: rest.end, title: 'Rest', text: rest.next ? 'Next: ' + rest.next : '' })
+      .then(function (r) { window.NativeApp.countdown = r && r.shown ? 'shown' : 'not-allowed'; })
+      .catch(function (e) { window.NativeApp.countdown = 'error: ' + ((e && e.message) || e); });
+  }
+
   window.NativeApp = {
+    countdown: '',
     standalone: true,
     native: native,
     // A rest started or changed: countdown on the lock screen, screen kept on.
     restStart: function (end, next) {
       rest = { end: end, next: next || '' };
+      if (!RT) window.NativeApp.countdown = 'unavailable';
       if (RT) {
         RT.keepAwake({ on: true }).catch(noop);
         canNotify(true).then(function (ok) {
-          if (ok && rest) RT.start({ end: rest.end, title: 'Rest', text: rest.next ? 'Next: ' + rest.next : '' }).catch(noop);
+          if (ok) postCountdown(); else window.NativeApp.countdown = 'not-allowed';
         });
       }
       if (!active) scheduleEnd();
