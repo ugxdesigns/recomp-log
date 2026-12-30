@@ -15,13 +15,15 @@ When a build goes to Google Play, note its build number and the date here.
 
 ## 1.1.0 (new design)
 
-Build 12 · ready to upload to closed testing
+Status: building; upload to closed testing.
 
 **Navigation**
 - Bottom menu with five tabs: Today, Progress, Body, Plan, Profile (replaces the tabs at the top)
 - Screen title in the header; tapping the current tab scrolls to the top
 
 **Today**
+- Today is the raised main button in the middle of the bottom menu
+- Change day: tap the day name or “Change day” on the Today card to pick any workout from a sheet (shows focus, exercise count, “Up next” and what's done this week); the date to log for is in the same sheet
 - Summary card: day and focus, this week's sessions as dots, goal progress, and a big Start / Resume workout button
 - Exercise list is compact: each exercise shows its first target set and suggestion ("Go up · 165 × 6 lb first"); tap to open
 - "Workout complete" card with exercises, sets and total weight lifted

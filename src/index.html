@@ -601,6 +601,41 @@ body:not(.nonav):not(.focusing) .rest { bottom: calc(var(--bnav-h) + var(--sa-bo
   .brand h1 { font-size: 26px; }
   .focus .card.ex.cur .ex-head h3 { font-size: 25px; }
 }
+
+/* Today as the main button in the middle of the menu */
+.bnav { align-items: end; overflow: visible; }
+.bnav button.primary { position: relative; }
+.bnav button.primary .bi { width: 60px; height: 60px; border-radius: 50%; margin-top: -26px; background: linear-gradient(140deg, var(--hero1), var(--hero2)); color: #fff; box-shadow: 0 6px 16px rgba(23,63,147,.35); border: 4px solid var(--surface); }
+.bnav button.primary svg { width: 26px; height: 26px; }
+.bnav button.primary[aria-selected="true"] .bi { background: linear-gradient(140deg, var(--hero1), var(--hero2)); }
+.bnav button.primary .bl { color: var(--ink); }
+.bnav button.primary[aria-selected="true"] .bl { color: var(--accent); }
+/* Today card: change day */
+.today-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.day-change { flex: none; border: 1px solid rgba(255,255,255,.4); background: rgba(255,255,255,.12); color: #fff; border-radius: 999px; height: 32px; padding: 0 12px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; position: relative; z-index: 1; }
+.day-title-btn { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; position: relative; z-index: 1; }
+/* bottom sheet */
+.sheet { position: fixed; inset: 0; z-index: 40; }
+.sheet[hidden] { display: none; }
+.sheet-back { position: absolute; inset: 0; background: rgba(5,10,20,.45); opacity: 0; transition: opacity .18s; }
+.sheet-panel { position: absolute; left: 0; right: 0; bottom: 0; max-width: 760px; margin: 0 auto; max-height: 85vh; overflow: auto; background: var(--surface); border-radius: 20px 20px 0 0; padding: 8px 16px calc(18px + var(--sa-bottom)); transform: translateY(100%); transition: transform .18s ease-out; display: flex; flex-direction: column; gap: 10px; }
+.sheet.on .sheet-back { opacity: 1; }
+.sheet.on .sheet-panel { transform: none; }
+.sheet-grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 4px auto 2px; }
+.sheet-head { display: flex; justify-content: space-between; align-items: baseline; }
+.sheet-head h3 { font-size: 22px; text-transform: uppercase; }
+.sheet-note { margin: 0; }
+.sheet .days { display: flex !important; flex-direction: column; gap: 8px; }
+.sheet .days button { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; text-align: left; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--line); box-shadow: none; background: var(--surface); line-height: 1.2; }
+.sheet .days button b { grid-column: 1; font-size: 20px; }
+.sheet .days button .d-meta { grid-column: 1; grid-row: 2; color: var(--muted); font-size: 13px; }
+.sheet .days button span { grid-column: 2; grid-row: 1 / 3; align-self: center; font-size: 13px; font-weight: 600; color: var(--muted); }
+.sheet .days button.did span { color: var(--good); }
+.sheet .days button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-wash); color: var(--ink); }
+.sheet .days button[aria-pressed="true"] span, .sheet .days button[aria-pressed="true"] .d-meta { color: var(--accent); opacity: 1; }
+.sheet .date-pick { justify-content: space-between; font-size: 14px; color: var(--muted); padding-top: 4px; border-top: 1px solid var(--line); }
+body.sheet-open { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .sheet-panel, .sheet-back { transition: none; } }
 /* standalone app */
 .standalone #sync-pill:not(.err) { display: none; }
 .linkbtn { color: var(--accent); text-decoration: underline; cursor: pointer; font-weight: 600; }
@@ -642,8 +677,8 @@ body:not(.nonav):not(.focusing) .rest { bottom: calc(var(--bnav-h) + var(--sa-bo
   <section class="view" id="view-log" aria-labelledby="tab-log">
     <div class="stack">
       <div class="today" id="today-card">
-        <div class="today-eyebrow" id="today-eyebrow"></div>
-        <h2 id="day-title">Upper · Strength</h2>
+        <div class="today-top"><div class="today-eyebrow" id="today-eyebrow"></div><button type="button" class="day-change" id="day-change" aria-haspopup="dialog">Change day ▾</button></div>
+        <button type="button" class="day-title-btn" id="day-title-btn" aria-haspopup="dialog" aria-label="Change workout day"><h2 id="day-title">Upper · Strength</h2></button>
         <div id="day-progress" class="today-sub"></div>
         <div class="week-dots" id="week-dots" aria-hidden="true"></div>
         <button type="button" class="start-btn" id="start-btn">Start workout</button>
@@ -655,10 +690,6 @@ body:not(.nonav):not(.focusing) .rest { bottom: calc(var(--bnav-h) + var(--sa-bo
       </div>
       <div id="done-card"></div>
       <div id="intro-card"></div>
-      <div class="pick-day">
-        <div class="pick-h"><span>Training day</span><label for="log-date" class="date-pick">Date <input type="date" id="log-date"></label></div>
-        <div class="days" id="day-buttons" role="group" aria-label="Training day"></div>
-      </div>
       <div class="focusbar" id="focusbar" hidden>
         <button type="button" class="fx-btn" id="fx-prev" aria-label="Previous exercise">‹</button>
         <div class="fx-mid"><div class="fx-count" id="fx-count"></div><div class="fx-prog" id="fx-prog"></div></div>
@@ -701,7 +732,17 @@ body:not(.nonav):not(.focusing) .rest { bottom: calc(var(--bnav-h) + var(--sa-bo
     </div>
   </section>
 </div>
-<nav class="bnav" id="bnav" role="tablist" aria-label="Main"><button type="button" role="tab" id="tab-log" data-view="log" aria-selected="true"><span class="bi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></svg></span><span class="bl">Today</span></button><button type="button" role="tab" id="tab-progress" data-view="progress" aria-selected="false"><span class="bi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg></span><span class="bl">Progress</span></button><button type="button" role="tab" id="tab-body" data-view="body" aria-selected="false"><span class="bi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14l-1.5 12h-11zM9 7a3 3 0 0 1 6 0M12 12v3"/></svg></span><span class="bl">Body</span></button><button type="button" role="tab" id="tab-plan" data-view="plan" aria-selected="false"><span class="bi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></span><span class="bl">Plan</span></button><button type="button" role="tab" id="tab-profile" data-view="profile" aria-selected="false"><span class="bi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span><span class="bl">Profile</span></button></nav>
+<nav class="bnav" id="bnav" role="tablist" aria-label="Main"><button type="button" role="tab" id="tab-progress" data-view="progress" aria-selected="false"><span class="bi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg></span><span class="bl">Progress</span></button><button type="button" role="tab" id="tab-body" data-view="body" aria-selected="false"><span class="bi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14l-1.5 12h-11zM9 7a3 3 0 0 1 6 0M12 12v3"/></svg></span><span class="bl">Body</span></button><button type="button" role="tab" class="primary" id="tab-log" data-view="log" aria-selected="true"><span class="bi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></svg></span><span class="bl">Today</span></button><button type="button" role="tab" id="tab-plan" data-view="plan" aria-selected="false"><span class="bi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></span><span class="bl">Plan</span></button><button type="button" role="tab" id="tab-profile" data-view="profile" aria-selected="false"><span class="bi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span><span class="bl">Profile</span></button></nav>
+<div class="sheet" id="day-sheet" hidden>
+  <div class="sheet-back" data-sheet-close></div>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-h">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head"><h3 id="sheet-h">Choose a workout</h3><button type="button" class="linklike" data-sheet-close>Done</button></div>
+    <p class="muted small sheet-note">Days run in order, but you can do any of them today. “Up next” is the one the plan expects.</p>
+    <div class="days" id="day-buttons" role="group" aria-label="Training day"></div>
+    <label for="log-date" class="date-pick">Logging for <input type="date" id="log-date"></label>
+  </div>
+</div>
 <div class="rest" id="rest" hidden role="region" aria-label="Rest timer">
   <div class="rest-bar"><i id="rest-fill"></i></div>
   <div class="rest-in">
@@ -2177,7 +2218,7 @@ function bindShell() {
   $('#notice').addEventListener('click', e => { const b = e.target.closest('#migrate'); if (b) migrateLocal(b); });
   $('#day-buttons').addEventListener('click', e => {
     const b = e.target.closest('button[data-day]'); if (!b) return;
-    state.day = b.dataset.day; state.dayManual = true; renderLog(true);
+    state.day = b.dataset.day; state.dayManual = true; ui.focus = false; renderLog(true); closeDaySheet();
   });
   $('#log-date').addEventListener('change', e => {
     if (!e.target.value) return;
@@ -2556,7 +2597,8 @@ function renderDayChips() {
   // Times each day was trained this week (training weeks run Sunday to Saturday).
   const ws = cycleStart(state.date, G.start), we = cycleEnd(state.date, G.start), times = {};
   Object.keys(state.sessions).forEach(k => { const s = state.sessions[k]; if (s && s.day && s.date >= ws && s.date <= we && hasLogged(s)) times[s.day] = (times[s.day] || 0) + 1; });
-  days.innerHTML = R.days.map((d, i) => { const t = times[d.key] || 0; return '<button type="button" data-day="' + esc(d.key) + '" aria-pressed="' + (d.key === state.day) + '"' + (t ? ' class="did"' : '') + '><b>' + esc(d.name || 'Day ' + (i + 1)) + '</b><span>' + (t ? '✓ ' + (t === 1 ? 'Done' : t === 2 ? 'Twice' : t + '×') : 'Not yet') + '</span></button>'; }).join('');
+  const nextUp = pickDay(state.sessions, state.date, R.days, G.start);
+  days.innerHTML = R.days.map((d, i) => { const t = times[d.key] || 0; const n = (d.ex || []).length; return '<button type="button" data-day="' + esc(d.key) + '" aria-pressed="' + (d.key === state.day) + '"' + (t ? ' class="did"' : '') + '><b>' + esc(d.name || 'Day ' + (i + 1)) + '</b><small class="d-meta">' + esc((d.focus ? d.focus + ' · ' : '') + n + ' exercise' + (n === 1 ? '' : 's')) + '</small><span>' + (t ? '✓ ' + (t === 1 ? 'Done' : t === 2 ? 'Twice' : t + '×') + ' this week' : d.key === nextUp ? 'Up next' : 'Not yet') + '</span></button>'; }).join('');
   return times;
 }
 // Sessions a week to aim for: 5 for the owner's plan (5 of 7 days), otherwise one per day in the routine.
@@ -3547,6 +3589,22 @@ function bindToday() {
     const h = e.target.closest('[data-go="help"]'); if (h) { ui.howOpen = true; go('profile'); setTimeout(() => { const x = $('#howto'); if (x) x.scrollIntoView({ block: 'start' }); }, 60); }
   });
   bindProfile();
+  $('#day-change').addEventListener('click', openDaySheet);
+  $('#day-title-btn').addEventListener('click', openDaySheet);
+  $('#day-sheet').addEventListener('click', e => { if (e.target.closest('[data-sheet-close]')) closeDaySheet(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#day-sheet').hidden) closeDaySheet(); });
+}
+function openDaySheet() {
+  renderDayChips();
+  const sh = $('#day-sheet'); sh.hidden = false; document.body.classList.add('sheet-open');
+  requestAnimationFrame(() => sh.classList.add('on'));
+  const cur = sh.querySelector('button[aria-pressed="true"]') || sh.querySelector('button[data-day]'); if (cur) cur.focus();
+}
+function closeDaySheet() {
+  const sh = $('#day-sheet'); if (sh.hidden) return;
+  sh.classList.remove('on'); document.body.classList.remove('sheet-open');
+  setTimeout(() => { sh.hidden = true; }, reduceMotion() ? 0 : 180);
+  const t = $('#day-change'); if (t && state.view === 'log') t.focus();
 }
 function toInt(v, lo, hi, dflt) { const n = parseInt(v, 10); return isNaN(n) ? dflt : Math.max(lo, Math.min(hi, n)); }
 function bindPlanEditor() {
