@@ -636,6 +636,30 @@ body:not(.nonav):not(.focusing) .rest { bottom: calc(var(--bnav-h) + var(--sa-bo
 .sheet .date-pick { justify-content: space-between; font-size: 14px; color: var(--muted); padding-top: 4px; border-top: 1px solid var(--line); }
 body.sheet-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .sheet-panel, .sheet-back { transition: none; } }
+
+/* touch feedback: no grey/blue flash boxes, one consistent pressed look */
+* { -webkit-tap-highlight-color: transparent; }
+button, .btn, [role="button"], label.btn { touch-action: manipulation; }
+button:active:not(:disabled), .btn:active, label.btn:active { transform: scale(.97); }
+.bnav button:active { transform: none; }
+.bnav button:active .bi { background: var(--accent-wash); }
+.bnav button.primary:active .bi { transform: scale(.94); background: linear-gradient(140deg, var(--hero1), var(--hero2)); }
+.bnav button:focus-visible .bi { outline: 2px solid var(--accent); outline-offset: 2px; }
+.bnav button:focus { outline: none; }
+/* empty placeholders take no space */
+.stack > :empty { display: none; }
+/* workout bar: three equal, centred controls */
+.focusbar { grid-template-columns: 48px minmax(0, 1fr) 48px 56px; gap: 6px; padding: 8px 10px; }
+.fx-btn, .fx-close { width: 48px; height: 48px; padding: 0; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; }
+.fx-btn svg, .fx-close svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.fx-close { width: 56px; flex-direction: column; gap: 1px; border: 0; background: none; color: var(--muted); font-size: 11px; font-weight: 600; }
+.fx-close svg { width: 20px; height: 20px; stroke-width: 2.2; }
+.fx-btn:not(:disabled) { color: var(--accent); }
+
+.pad-mini { margin-top: 4px; }
+.pad-toggle { font-size: 14px; }
+.ok-dot { color: var(--good); font-size: 10px; vertical-align: 1px; margin-right: 2px; }
+.today .goal .label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* standalone app */
 .standalone #sync-pill:not(.err) { display: none; }
 .linkbtn { color: var(--accent); text-decoration: underline; cursor: pointer; font-weight: 600; }
@@ -691,10 +715,10 @@ body.sheet-open { overflow: hidden; }
       <div id="done-card"></div>
       <div id="intro-card"></div>
       <div class="focusbar" id="focusbar" hidden>
-        <button type="button" class="fx-btn" id="fx-prev" aria-label="Previous exercise">‹</button>
+        <button type="button" class="fx-btn" id="fx-prev" aria-label="Previous exercise"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
         <div class="fx-mid"><div class="fx-count" id="fx-count"></div><div class="fx-prog" id="fx-prog"></div></div>
-        <button type="button" class="fx-btn" id="fx-next" aria-label="Next exercise">›</button>
-        <button type="button" class="fx-close" id="fx-close">List</button>
+        <button type="button" class="fx-btn" id="fx-next" aria-label="Next exercise"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button type="button" class="fx-close" id="fx-close" aria-label="Show all exercises"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span>All</span></button>
       </div>
       <div id="log-banners" class="stack"></div>
       <div id="fx-tip"></div>
@@ -829,7 +853,7 @@ const REP_WORD = { carry: 'Metres', time: 'Seconds', cardio: 'Minutes' };
 function mk(id, name, sets, lo, hi, load, kind, extra) { return Object.assign({ id: id, name: name, sets: sets, lo: lo, hi: hi, load: load, kind: kind || 'straight', step: TYPES[load].step }, extra || {}); }
 const TEMPLATES = {
   recomp5: { label: '5-day recomp plan', blurb: 'Upper, Lower A, Pull, Push, Lower B. About an hour each.', days: PLAN },
-  full3: { label: '3-day full body', blurb: 'Three whole-body sessions a week. Good for busy weeks or getting started.', days: [
+  full3: { label: '3-day full body', blurb: 'Three whole-body workouts a week. Good for busy weeks or getting started.', days: [
     { key: 'fa', name: 'Full body A', focus: 'Squat, press', ex: [
       mk('fa-squat', 'Barbell back squat', 3, 5, 7, 'barbell', 'main'),
       mk('fa-db-press', 'Flat dumbbell press', 3, 6, 10, 'db', 'main'),
@@ -1250,13 +1274,13 @@ function planSession(ex, hist, o) {
     const L0 = i => (last && (last.sets[i] || last.sets[0])) || null;
     for (let i = 0; i < n; i++) { const l = L0(i); out.push({ w: l ? l.w : null, r: l ? l.r : ex.lo, lo: ex.lo, hi: ex.hi }); }
     tag = last ? 'stay' : 'new'; label = last ? 'Beat it' : 'First time';
-    text = last ? 'Same time as last session, go a little further.' : 'Log your distance and minutes.';
+    text = last ? 'Same time as last workout, go a little further.' : 'Log your distance and minutes.';
     return { tag: tag, label: label, text: text, sets: out };
   }
   const gap = last && o.date ? daysBetween(last.date, o.date) : 0;
   const layoff = o.layoff || 0;
   const comeback = gap >= 28 || layoff >= 10;
-  const backText = layoff >= 10 ? 'First session in ' + layoff + ' days' : gap + ' days since you last did this';
+  const backText = layoff >= 10 ? 'First workout in ' + layoff + ' days' : gap + ' days since you last did this';
   // Stalled: no new best in the last few sessions. In a deficit a flat stall is a hold, only a slide is a reset.
   let stalled = false, sliding = false;
   if (W && real.length >= tune.stall + 1) {
@@ -1303,13 +1327,13 @@ function planSession(ex, hist, o) {
       tag = 'back'; label = 'Welcome back'; text = backText + (w0 < T.w ? ': top set about 10% lighter to ease back in.' : ': same top-set weight, fewer reps, to ease back in.');
     } else if (reset) {
       w0 = Math.min(T.w - fine, floorTo(T.w * (1 - tune.cut), fine)); r0 = rng0[0] + 1; recal = true;
-      tag = 'reset'; label = 'Reset'; text = 'No new best in ' + tune.stall + ' sessions' + (deficit ? ' and it’s slipping' : '') + ': drop to ' + fmtKg(w0) + U + ' and build back up. You’ll pass your old best within a few weeks.';
+      tag = 'reset'; label = 'Reset'; text = 'No new best in ' + tune.stall + ' workouts' + (deficit ? ' and it’s slipping' : '') + ': drop to ' + fmtKg(w0) + U + ' and build back up. You’ll pass your old best within a few weeks.';
     } else if (rate === 'toomuch') {
       w0 = T.w; r0 = T.r; hold = true;
-      tag = 'hold'; label = 'Hold'; text = 'Last session felt like too much: same top set, no need to beat it today.';
+      tag = 'hold'; label = 'Hold'; text = 'Last workout felt like too much: same top set, no need to beat it today.';
     } else if (rate === 'easy' && step && T.r === rng0[1] - 1) {
       w0 = +(T.w + step).toFixed(2); r0 = clampN(repsAt(E, w0, 1), rng0[0], rng0[1]);
-      tag = 'up'; label = 'Go up'; text = 'Last session felt easy and the top set hit ' + T.r + ': +' + fmtKg(step) + U + ' today.';
+      tag = 'up'; label = 'Go up'; text = 'Last workout felt easy and the top set hit ' + T.r + ': +' + fmtKg(step) + U + ' today.';
     } else if (T.r >= rng0[1] && step) {
       const want = floorTo(loadFor(E, rng0[0], 1), fine) - T.w;
       const capW = rate === 'hard' ? step : Math.max(step, floorTo(T.w * tune.cap, fine));
@@ -1333,7 +1357,7 @@ function planSession(ex, hist, o) {
       tag = 'hold'; label = 'Hold'; text = 'Holding ' + fmtKg(T.w) + U + ' × ' + T.r + ' in a deficit is a win. Match it; add a rep if it moves well.';
     } else {
       w0 = T.w; r0 = Math.min(rng0[1], T.r + (rate === 'easy' ? 2 : 1));
-      tag = 'stay'; label = 'Same weight'; text = (rate === 'easy' ? 'Last session felt easy: ' : '') + 'Same top set, aim for ' + r0 + ' reps.';
+      tag = 'stay'; label = 'Same weight'; text = (rate === 'easy' ? 'Last workout felt easy: ' : '') + 'Same top set, aim for ' + r0 + ' reps.';
     }
     out.push({ w: w0, r: r0, lo: rng0[0], hi: rng0[1] });
     // Back-offs: last time's sets move on their own when the top set is on plan; otherwise they are
@@ -1404,8 +1428,8 @@ function planSession(ex, hist, o) {
   }
   const N = n, setList = xs => xs.length === 1 ? 'Set ' + (xs[0] + 1) : 'Sets ' + xs.map(x => x + 1).join(', ').replace(/, (\d+)$/, ' and $1');
   if (comeback) { tag = 'back'; label = 'Welcome back'; text = backText + (W && out.some((x, i) => x.w < (lastSet(i).w || 0) - 1e-9) ? ': a little lighter to ease back in.' : ': same weight, fewer reps, to ease back in.'); }
-  else if (reset && W) { tag = 'reset'; label = 'Reset'; text = 'No new best in ' + tune.stall + ' sessions: about ' + Math.round(tune.cut * 100) + '% lighter, then build back up.'; }
-  else if (rate === 'toomuch') { tag = 'hold'; label = 'Hold'; text = 'Last session felt like too much: same weights and reps, no need to beat them today.'; }
+  else if (reset && W) { tag = 'reset'; label = 'Reset'; text = 'No new best in ' + tune.stall + ' workouts: about ' + Math.round(tune.cut * 100) + '% lighter, then build back up.'; }
+  else if (rate === 'toomuch') { tag = 'hold'; label = 'Hold'; text = 'Last workout felt like too much: same weights and reps, no need to beat them today.'; }
   else if (anyDown) { tag = 'down'; label = 'Back off'; text = tooHeavy ? 'Last time’s weight was too heavy for ' + ex.lo + '–' + ex.hi + ': a little lighter puts you in the range.' : 'Short of ' + ex.lo + ' twice: a little lighter puts you back in the range.'; }
   else if (ups.length === N && !step) { tag = 'up'; label = 'Make it harder'; text = ex.hardText || (ex.load === 'time' ? 'Every hold hit ' + ex.hi + ' s. Raise your target or add weight.' : 'Every set hit ' + ex.hi + '. Slow the lowering or add a pause.'); }
   else if (!step && last.sets.every(x => x.r >= ex.hi)) { tag = 'up'; label = 'Make it harder'; text = ex.hardText || (ex.load === 'time' ? 'Every hold hit ' + ex.hi + ' s. Raise your target by 10–15 s, or add weight.' : 'Every set hit ' + ex.hi + '. Slow the lowering or add a pause.'); }
@@ -1499,7 +1523,7 @@ function planAssist(ex, hist, o) {
     case 'push': p.text = 'Push to ' + (r0 || ex.hi) + ' reps at ' + A + ' first, then take away some help.'; break;
     case 'down': p.label = 'More help'; p.text = 'Last time was too hard for ' + ex.lo + '–' + ex.hi + ' reps: ' + A + ' of assistance puts you back in the range.'; break;
     case 'reset': p.label = 'More help'; p.text = 'No new best in a while: a bit more help (' + A + '), then work back down.'; break;
-    case 'back': p.text = (o.layoff >= 10 ? 'First session in a while' : 'It’s been a while') + ': a bit more help (' + A + ') to ease back in.'; break;
+    case 'back': p.text = (o.layoff >= 10 ? 'First workout in a while' : 'It’s been a while') + ': a bit more help (' + A + ') to ease back in.'; break;
     case 'hold': p.text = 'Same assistance (' + A + '). Match last time; add a rep if it moves well.'; break;
     case 'deload': p.text = 'Deload week: fewer sets and a bit more help (' + A + '). Stop 3–4 reps short of failure.'; break;
     case 'light': p.text = (o.hurt ? 'You marked this as hurting last time: ' : 'Light day: ') + 'a bit more help (' + A + ').'; break;
@@ -1646,7 +1670,7 @@ const state = {
   profile: null, sessions: {}, body: {}, ownerSettings: { inc: {}, units: {} }, ownerRoutine: null, ownerGoal: null,
   view: 'log', day: null, dayManual: false, date: todayIso(), dateManual: false, today: todayIso(), progressEx: null, progressGroup: 'all', loaded: {},
 };
-const ui = { active: {}, expanded: {}, editEx: null, openDays: {}, goalOpen: false, swapNotes: {}, focusName: false, barOpen: {}, appOpen: false, howOpen: false, focus: false, fIdx: 0, finished: false, flash: '', authPage: 'start', authBusy: false, migrated: false };
+const ui = { active: {}, expanded: {}, editEx: null, openDays: {}, goalOpen: false, swapNotes: {}, focusName: false, barOpen: {}, padOpen: {}, appOpen: false, howOpen: false, focus: false, fIdx: 0, finished: false, flash: '', authPage: 'start', authBusy: false, migrated: false };
 let db = null;
 let R = { days: PLAN, ex: EXERCISES, retired: [] };
 let G = OWNER_GOAL;
@@ -2278,7 +2302,7 @@ function setView(v) {
   document.body.classList.toggle('nonav', nonav);
   if (state.mode === 'welcome') { state.view = 'welcome'; showSection('welcome'); renderWelcome(); return; }
   if (!allLoaded() || !state.role) { state.view = 'loading'; showSection('loading'); $('#top').classList.add('bare'); return; }
-  if (needsSetup()) { state.view = 'setup'; showSection('setup'); $('#top').classList.add('bare'); renderSetup(); return; }
+  if (needsSetup()) { state.view = 'setup'; showSection('setup'); $('#top').classList.add('bare'); $('#brand').textContent = 'Recomp Log'; $('#week-pill').hidden = true; renderSetup(); return; }
   $('#top').classList.remove('bare');
   if (v !== 'log' && ui.focus) ui.focus = false;
   state.view = v;
@@ -2291,7 +2315,7 @@ function setView(v) {
 function setTitle(v) {
   const nm = state.profile && state.profile.name;
   $('#brand').textContent = v === 'log' ? (nm ? 'Hi, ' + nm : 'Today') : TITLES[v] || 'Recomp Log';
-  $('#week-pill').hidden = v === 'log';
+  $('#week-pill').hidden = true;
 }
 function render() {
   applyRole(); refreshBodyKg();
@@ -2354,13 +2378,13 @@ function renderHeader() {
   const w = kg => String(Math.round(showW(kg) * 100) / 100);
   let label = '', right = '', pct = 0;
   if (G.direction === 'maintain' || G.goalWeight == null || G.startWeight == null) {
-    label = '<b>Maintain' + (G.startWeight ? ' around ' + w(G.startWeight) + ' ' + u : '') + '</b> · get stronger by ' + fmtDate(G.end);
+    label = '<b>Maintain' + (G.startWeight ? ' ' + w(G.startWeight) + ' ' + u : '') + '</b>, get stronger by ' + fmtDate(G.end);
     const done = Math.min(tw, Math.max(0, wk)); right = 'Week ' + done + ' of ' + tw; pct = done / tw;
   } else {
     const need = Math.abs(G.goalWeight - G.startWeight);
     const moved = cur == null ? 0 : Math.max(0, G.direction === 'gain' ? cur - G.startWeight : G.startWeight - cur);
-    label = '<b>' + w(G.startWeight) + ' → ' + w(G.goalWeight) + ' ' + u + '</b>' + (G.goalBf ? ' · ' + (G.direction === 'lose' ? 'under ' : '') + G.goalBf + '% body fat' : '') + ' by ' + fmtDate(G.end);
-    right = fmt1(showW(moved)) + ' of ' + w(need) + ' ' + u + (G.direction === 'gain' ? ' gained' : ' lost');
+    label = 'Goal <b>' + w(G.goalWeight) + ' ' + u + '</b>' + (G.goalBf ? ', ' + (G.direction === 'lose' ? '<' : '') + G.goalBf + '% fat' : '') + ' by ' + fmtDate(G.end);
+    right = fmt1(showW(moved)) + ' / ' + w(need) + ' ' + u + (G.direction === 'gain' ? ' gained' : ' lost');
     pct = need ? moved / need : 0;
   }
   $('#goal-label').innerHTML = label;
@@ -2437,7 +2461,7 @@ function isResolved(s) { return isDoneSet(s) || isSkipSet(s); }
 function needsWeight(ex) { return ex.load !== 'bw' && ex.load !== 'time' && ex.load !== 'cardio'; }
 function rowLabel(ex, i, n) {
   if (ex.kind === 'main') return i === 0 ? 'Top set' : 'Back-off';
-  if (ex.load === 'cardio' && n === 1) return 'Session';
+  if (ex.load === 'cardio' && n === 1) return 'Workout';
   return 'Set ' + (i + 1);
 }
 // Everything a card needs: units, history in this unit, what's logged, and the plan for every set.
@@ -2494,7 +2518,10 @@ function barLine(c) {
 }
 function padInner(c, active) {
   const w = effW(c, active);
-  return barLine(c) + '<div class="pad-head">Loading <b>' + (rowLabel(c.ex, active, c.n) + (c.ex.kind === 'main' && active > 0 ? ' ' + active : '')) + '</b>: <span class="num">' + (w != null ? fmtKg(w) + ' ' + c.unit : 'pick plates') + '</span>'
+  const open = !!ui.padOpen[c.ex.id];
+  const tog = '<button type="button" class="linkbtn pad-toggle" data-padopen="' + esc(c.ex.id) + '" aria-expanded="' + open + '"><u>' + (open ? 'Hide plate calculator' : 'Plate calculator') + '</u></button>';
+  if (!open) return barLine(c) + '<div class="pad-mini">' + tog + '</div>';
+  return barLine(c) + '<div class="pad-mini">' + tog + '</div>' + '<div class="pad-head">Loading <b>' + (rowLabel(c.ex, active, c.n) + (c.ex.kind === 'main' && active > 0 ? ' ' + active : '')) + '</b>: <span class="num">' + (w != null ? fmtKg(w) + ' ' + c.unit : 'pick plates') + '</span>'
     + (w != null ? '<span class="muted small"> · per side</span>' : '') + '</div>'
     + '<div class="pad-on">' + (w != null ? plateChips(w, c.unit, c.barW, true) : '<span class="muted small">Start from the ' + (c.barW ? fmtKg(c.barW) + ' ' + c.unit + ' bar' : 'empty sled') + '.</span>') + '</div>'
     + '<div class="pad-add">' + PLATE_SET[c.unit].map(pv => '<button type="button" class="plate-btn ' + (c.unit === 'lb' ? 'plb' : 'p' + String(pv).replace('.', '_')) + '" data-addplate="' + pv + '" aria-label="Add a pair of ' + pv + 's">+' + pv + '</button>').join('') + '</div>';
@@ -2524,7 +2551,7 @@ function cardHtml(ex, deload) {
   const active = activeRow(c);
   const sfx = repSuffix(ex);
   const rs = restFor(ex);
-  const target = c.planned + ' × ' + ex.lo + '–' + ex.hi + sfx + (ex.each ? ' each side' : '') + (ex.kind === 'main' ? ' · heaviest first' : '') + (rs ? ' · rest ' + fmtClock(rs) : '');
+  const target = c.planned + ' × ' + ex.lo + '–' + ex.hi + sfx + (ex.each && ex.load !== 'barbell' && ex.load !== 'machine' && !isAssist(ex) ? ' each side' : '') + (ex.kind === 'main' ? ' · heaviest first' : '') + (rs ? ' · rest ' + fmtClock(rs) : '');
   const bid = baseIdOf(ex.id);
   const skipped = skipIds().indexOf(bid) !== -1 && !c.complete;
   const later = !skipped && laterIds().indexOf(bid) !== -1 && !c.complete;
@@ -2545,7 +2572,7 @@ function cardHtml(ex, deload) {
   const lightBtn = c.deload || ex.load === 'cardio' || c.complete || !(lightDay() || c.light || c.hurtLight) ? '' : '<button type="button" class="linkbtn light-btn" data-light="1">' + (c.light ? 'Normal weights for this one' : 'Make this one light too') + '</button>';
   let rows = '';
   for (let i = 0; i < c.n; i++) rows += rowHtml(c, i, active);
-  const footNote = ex.load === 'db' ? (oneDb(ex) ? 'One dumbbell: enter its weight' + (ex.each ? '. Reps are per side.' : '.') : 'Weight is per dumbbell' + (ex.each ? '; reps are per side.' : '.')) : (ex.load === 'bw' || ex.load === 'time') ? 'Weight is extra load; 0 = bodyweight.' : isAssist(ex) ? 'Weight is the assistance: less is harder.' : c.plated ? (c.barW ? 'Includes the ' + fmtKg(c.barW) + ' ' + c.unit + (ex.load === 'barbell' ? ' bar.' : ' sled.') : 'Counts plates only.') : '';
+  const footNote = ex.load === 'db' ? (oneDb(ex) ? 'One dumbbell: enter its weight' + (ex.each ? '. Reps are per side.' : '.') : 'Weight is per dumbbell' + (ex.each ? '; reps are per side.' : '.')) : (ex.load === 'bw' || ex.load === 'time') ? 'Weight is added load; 0 means bodyweight only.' : isAssist(ex) ? 'Weight is the assistance: less is harder.' : c.plated ? (c.barW ? 'Includes the ' + fmtKg(c.barW) + ' ' + c.unit + (ex.load === 'barbell' ? ' bar.' : ' sled.') : 'Counts plates only.') : '';
   html += equip + '<div class="sug"><span class="chip ' + c.plan.tag + '">' + esc(c.plan.label) + '</span><span>' + esc(c.plan.text) + '</span></div>'
     + (lastTxt || lightBtn ? '<div class="last num">' + esc(lastTxt) + (lightBtn ? (lastTxt ? ' ' : '') + lightBtn : '') + '</div>' : '')
     + (c.plated ? '<div class="pad" data-pad>' + padInner(c, active) + '</div>' : '')
@@ -2618,7 +2645,7 @@ function renderRate() {
   const done = Object.keys(s.ex).filter(id => loggedSets(s.ex[id] && s.ex[id].sets).length && R.ex[id])
     .filter(id => { const b = baseIdOf(id); if (seen[b]) return false; seen[b] = 1; return true; });
   host.innerHTML = '<section class="card rate" aria-labelledby="rate-h"><h3 id="rate-h">How was today?</h3>'
-    + '<div class="rate-opts" role="group" aria-label="How the session felt">' + RATES.map(r => '<button type="button" data-rate="' + r[0] + '" aria-pressed="' + (s.rating === r[0]) + '"><b>' + r[1] + '</b><small>' + r[2] + '</small></button>').join('') + '</div>'
+    + '<div class="rate-opts" role="group" aria-label="How the workout felt">' + RATES.map(r => '<button type="button" data-rate="' + r[0] + '" aria-pressed="' + (s.rating === r[0]) + '"><b>' + r[1] + '</b><small>' + r[2] + '</small></button>').join('') + '</div>'
     + '<p class="muted small rate-next">' + (s.rating ? RATE_NEXT[s.rating] : 'One tap when you finish. It tunes your next suggestions.') + '</p>'
     + (done.length ? '<div class="hurt"><span class="small">Anything hurt?</span><div class="hurt-chips">' + done.map(id => { const b = baseIdOf(id); return '<button type="button" data-hurt="' + esc(b) + '" aria-pressed="' + (hurt.indexOf(b) !== -1) + '">' + esc(R.ex[id].name) + '</button>'; }).join('') + '</div>'
       + (hurt.length ? '<p class="muted small rate-next">Next time ' + (hurt.length > 1 ? 'those start' : 'it starts') + ' about 15% lighter. If it feels fine on the day, tap “Normal weights for this one”.</p>' : '') + '</div>' : '')
@@ -2679,7 +2706,7 @@ function renderLog(force) {
     banners.push(ld
       ? '<div class="banner light-on" role="status"><div><b>Light day.</b> About 15% lighter, bottom of the range, nothing near failure.' + (nNormal ? ' ' + nNormal + ' exercise' + (nNormal > 1 ? 's' : '') + ' at normal weights.' : ' Any exercise that feels fine can stay at normal weights.') + '</div><button type="button" class="btn ghost" data-lightday="0">Turn off</button></div>'
       : fatigueFlag(state.sessions, state.date) && !hasLogged(sess)
-        ? '<div class="lightbar tired"><span>Your last few sessions felt like a lot. A light day today would help you recover.</span><button type="button" class="btn" data-lightday="1">Make it a light day</button></div>'
+        ? '<div class="lightbar tired"><span>Your last few workouts felt like a lot. A light day today would help you recover.</span><button type="button" class="btn" data-lightday="1">Make it a light day</button></div>'
         : '<div class="lightbar"><span>Tired, sore, or a joint acting up?</span><button type="button" class="btn ghost" data-lightday="1">Make it a light day</button></div>');
   }
   $('#log-banners').innerHTML = banners.join('');
@@ -2873,6 +2900,8 @@ function bindLog() {
     }
     const bp = e.target.closest('[data-barpick]');
     if (bp) { ui.barOpen[ex.id] = !ui.barOpen[ex.id]; refreshCard(ex.id); return; }
+    const po = e.target.closest('[data-padopen]');
+    if (po) { ui.padOpen[ex.id] = !ui.padOpen[ex.id]; refreshCard(ex.id); return; }
     const bs = e.target.closest('[data-barset]');
     if (bs) { setBar(ex, Number(bs.dataset.barset)); return; }
     const step = e.target.closest('button[data-act]');
@@ -2923,7 +2952,7 @@ function nextUp(exId) {
     if (needsWeight(ex) && w == null) return 'pick a weight' + (reps ? ' for ' + reps : '');
     return (w > 0 ? fmtKg(w) + ' ' + c.unit + ' × ' : (ex.load === 'bw' || ex.load === 'time' ? '' : '')) + reps;
   };
-  const describe = (ex, c, i) => rowLabel(ex, i, c.n) + ': ' + what(ex, c, i);
+  const describe = (ex, c, i) => rowLabel(ex, i, c.n) + ' · ' + what(ex, c, i);
   const ex = R.ex[exId]; const c = cardCtx(ex, deload);
   const dp = dayPlan(state.day); const ids = orderedIds(dp, { noSkipped: true });
   if (ids.indexOf(exId) !== -1) for (let i = 0; i < c.n; i++) if (!isResolved(c.saved[i])) return describe(ex, c, i);
@@ -2951,7 +2980,7 @@ function startRest(ex) {
 function showFinished() {
   clearTimeout(timer.t); stopBeep(); timer.end = 0; persistTimer(); nativeRestStop();
   const bar = $('#rest'); bar.hidden = false; bar.classList.add('over'); document.body.classList.add('resting');
-  $('#rest-label').textContent = 'Session done'; $('#rest-clock').textContent = '✓';
+  $('#rest-label').textContent = 'Workout done'; $('#rest-clock').textContent = '✓';
   $('#rest-next').textContent = 'Every set is logged. Rate it below.'; $('#rest-fill').style.width = '100%';
   bar.querySelectorAll('[data-rest="minus"],[data-rest="plus"]').forEach(b => { b.hidden = true; });
   timer.t = setTimeout(hideTimer, 8000);
@@ -3101,7 +3130,7 @@ function spark(vals, w, h) {
   return '<svg class="spark" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true">' + (pts.length > 1 ? '<path d="' + d + '"/>' : '') + '<circle cx="' + X(li).toFixed(1) + '" cy="' + Y(pts[li]).toFixed(1) + '" r="3.5"/></svg>';
 }
 function changeText(l) {
-  if (l.s.length < 2) return 'First session';
+  if (l.s.length < 2) return 'First workout';
   const a = l.s[0].m, b = l.s[l.s.length - 1].m, du = unitFor(l.ex), dv = b.value - a.value;
   if (b.unit !== a.unit) return '';
   return (b.unit === 'kg' ? signed(fromKg(dv, du), 0) + ' ' + du : b.unit === 'km' ? signed(dv, 2) + ' km' : signed(dv, 0) + ' ' + b.unit) + ' since first';
@@ -3120,7 +3149,7 @@ function renderProgress() {
   const lifts = allLifts();
   if (!lifts.length) {
     root.innerHTML = '<div class="card empty"><h2 style="font-size:22px;text-transform:uppercase;margin-bottom:6px;color:var(--ink)">Nothing logged yet</h2>'
-      + 'Log a session on the Log tab and your week, your strength by muscle group and every exercise will chart here.'
+      + 'Log a workout on Today and your week, your strength by muscle group and every exercise will chart here.'
       + '<div style="margin-top:12px"><button type="button" class="btn" data-go="log">Open the log</button></div></div>';
     return;
   }
@@ -3136,7 +3165,7 @@ function renderProgress() {
   recent.sort((x, y) => (x.b.date < y.b.date ? 1 : x.b.date > y.b.date ? -1 : 0));
   const goalN = weeklyGoal();
   const tiles = '<div class="wtiles">'
-    + '<div class="wtile"><span class="t-label">Sessions</span><b>' + thisW.sessions + '<small> / ' + goalN + '</small></b><span class="t-sub">' + (lastW ? 'Last week ' + lastW.sessions : 'Week 1') + '</span></div>'
+    + '<div class="wtile"><span class="t-label">Workouts</span><b>' + thisW.sessions + '<small> / ' + goalN + '</small></b><span class="t-sub">' + (lastW ? 'Last week ' + lastW.sessions : 'Week 1') + '</span></div>'
     + '<div class="wtile"><span class="t-label">Sets</span><b>' + thisW.total + '</b><span class="t-sub">' + (lastW ? 'Last week ' + lastW.total : '&nbsp;') + '</span></div>'
     + '<div class="wtile"><span class="t-label">New bests</span><b>' + wkBests.length + '</b><span class="t-sub">' + (recent.length ? recent.length + ' in 4 weeks' : '&nbsp;') + '</span></div></div>';
   const bestList = recent.length ? '<h3 class="sub-h">Recent bests</h3><ul class="bests">' + recent.slice(0, 5).map(x => {
@@ -3157,7 +3186,7 @@ function renderProgress() {
   const trends = {}; groups.forEach(g => { trends[g] = groupTrend(lifts.filter(l => l.g === g)); });
   const mains = lifts.filter(l => l.ex.kind === 'main' && l.status !== 'new');
   const gt = groups.filter(g => trends[g].status !== 'new');
-  const lead = (mains.length ? 'Main lifts: ' + mains.filter(l => l.status !== 'down').length + ' of ' + mains.length + ' up or holding. ' : '') + (gt.length ? 'Muscle groups: ' + gt.filter(g => trends[g].status !== 'down').length + ' of ' + gt.length + ' up or holding.' : 'Trends appear once an exercise has two sessions.') + (G.direction === 'lose' && (mains.length || gt.length) ? ' In a calorie deficit, holding is a win.' : '');
+  const lead = (mains.length ? 'Main lifts: ' + mains.filter(l => l.status !== 'down').length + ' of ' + mains.length + ' up or holding. ' : '') + (gt.length ? 'Muscle groups: ' + gt.filter(g => trends[g].status !== 'down').length + ' of ' + gt.length + ' up or holding.' : 'Trends appear once an exercise has two workouts.') + (G.direction === 'lose' && (mains.length || gt.length) ? ' In a calorie deficit, holding is a win.' : '');
   const mtiles = '<div class="mtiles">' + groups.map(g => {
     const t = trends[g], st = STATUS[t.status] || STATUS.new, n = lifts.filter(l => l.g === g).length;
     return '<button type="button" class="mtile" data-pgrp="' + g + '" aria-pressed="' + (pg === g) + '"><span class="mt-name">' + esc(groupShort(g)) + '</span>'
@@ -3165,7 +3194,7 @@ function renderProgress() {
       + spark(t.points.map(p => p.y), 120, 30) + '<span class="mt-sub">' + n + ' exercise' + (n > 1 ? 's' : '') + '</span></button>';
   }).join('') + '</div>';
   const card2 = '<div class="card"><div class="section-h"><h2>Strength by muscle</h2></div><p class="small" style="margin:0 0 10px">' + esc(lead) + '</p>' + mtiles
-    + '<p class="muted small" style="margin:10px 0 0">Typical (median) change in strength across each group’s exercises that you’ve done at least twice, each measured from its own first session. Tap a group to see just its exercises. Deload weeks are left out.</p></div>';
+    + '<p class="muted small" style="margin:10px 0 0">Typical (median) change in strength across each group’s exercises that you’ve done at least twice, each measured from its own first workout. Tap a group to see just its exercises. Deload weeks are left out.</p></div>';
   // ---- Exercises ----
   const pool = pg === 'all' ? lifts : lifts.filter(l => l.g === pg);
   if (state.progressEx && !pool.some(l => l.ex.id === state.progressEx)) state.progressEx = null;
@@ -3174,7 +3203,7 @@ function renderProgress() {
     if (pg === 'all' && l.g !== lastG) { list += '<div class="ex-grp">' + esc(MUSCLE_LABEL[l.g]) + '</div>'; lastG = l.g; }
     const st = STATUS[l.status] || STATUS.new, open = state.progressEx === l.ex.id;
     const isW = l.s[0].m.unit === 'kg', du = unitFor(l.ex);
-    list += '<button type="button" class="exrow" data-pex="' + esc(l.ex.id) + '" aria-expanded="' + open + '"><span class="er-name">' + esc(l.ex.name) + '<small>' + esc(l.day.name || '') + (l.ex.kind === 'main' ? ' · main lift' : '') + ' · ' + l.s.length + ' session' + (l.s.length > 1 ? 's' : '') + '</small></span>'
+    list += '<button type="button" class="exrow" data-pex="' + esc(l.ex.id) + '" aria-expanded="' + open + '"><span class="er-name">' + esc(l.ex.name) + '<small>' + esc(l.day.name || '') + (l.ex.kind === 'main' ? ' · main lift' : '') + ' · ' + l.s.length + ' workout' + (l.s.length > 1 ? 's' : '') + '</small></span>'
       + spark(l.s.map(p => isW ? fromKg(p.m.value, du) : p.m.value), 64, 28)
       + '<span class="er-val num">' + esc(topSetText(l)) + '<small class="' + st[0] + '">' + (l.status === 'new' ? 'New' : st[1].slice(0, 1) + ' ' + esc(changeText(l))) + '</small></span></button>';
     if (open) {
@@ -3183,7 +3212,7 @@ function renderProgress() {
     }
   });
   const card3 = '<div class="card" id="p-exercises"><div class="section-h"><h2>Exercises</h2>' + (pg !== 'all' ? '<span class="small">' + esc(MUSCLE_LABEL[pg]) + ' · <button type="button" class="linkbtn" data-pgrp="all">Show all</button></span>' : '') + '</div>'
-    + '<p class="muted small" style="margin:0 0 6px">Latest top set, and the change in strength since your first session. Tap one for its chart and every session.</p><div class="exlist">' + list + '</div></div>';
+    + '<p class="muted small" style="margin:0 0 6px">Latest top set, and the change in strength since your first workout. Tap one for its chart and every workout.</p><div class="exlist">' + list + '</div></div>';
   // ---- Sessions per week ----
   const weeks = [];
   for (let w = 1; w <= tw; w++) {
@@ -3192,12 +3221,12 @@ function renderProgress() {
   }
   const done = weeks.filter(w => w.value != null && !w.cur);
   const avgS = done.length ? avg(done.map(w => w.value)) : null;
-  const card4 = '<div class="card"><div class="section-h"><h2>Sessions per week</h2></div><div class="chart" id="wk-chart"></div>'
-    + '<p class="muted small" style="margin:6px 0 0">' + (avgS != null ? fmt1(avgS) + ' sessions a week on average across finished weeks.' : 'Your first week is in progress.') + (weeks.some(w => w.deload) ? ' D marks a deload week.' : '') + '</p></div>';
+  const card4 = '<div class="card"><div class="section-h"><h2>Workouts per week</h2></div><div class="chart" id="wk-chart"></div>'
+    + '<p class="muted small" style="margin:6px 0 0">' + (avgS != null ? fmt1(avgS) + ' workouts a week on average across finished weeks.' : 'Your first week is in progress.') + (weeks.some(w => w.deload) ? ' D marks a deload week.' : '') + '</p></div>';
   root.innerHTML = card1 + card2 + card3 + card4;
   const sel = pool.find(l => l.ex.id === state.progressEx);
   if (sel) drawLiftChart(sel);
-  barChart($('#wk-chart'), { bars: weeks, goal: goalN, height: 170, aria: 'Sessions logged in each week of the plan', fmt: v => v + ' session' + (v === 1 ? '' : 's') });
+  barChart($('#wk-chart'), { bars: weeks, goal: goalN, height: 170, aria: 'Workouts logged in each week of the plan', fmt: v => v + ' workout' + (v === 1 ? '' : 's') });
 }
 function drawLiftChart(sel) {
   const pts = sel.s;
@@ -3214,7 +3243,7 @@ function drawLiftChart(sel) {
   $('#p-legend').innerHTML = series.length > 1 ? '<div class="legend">' + series.map(s => '<span><i class="key-line bg-' + s.cls + '"></i>' + esc(s.name) + '</span>').join('') + '</div>' : '<div class="legend"><span>' + esc(series[0].name) + '</span></div>';
   let x0 = pts[0].date, x1 = pts[pts.length - 1].date;
   if (x0 === x1) { x0 = addDays(x0, -3); x1 = addDays(x1, 3); }
-  lineChart($('#p-chart'), { series: series, xMin: x0, xMax: x1, height: 220, aria: sel.ex.name + ': ' + series[0].name + ' by session' });
+  lineChart($('#p-chart'), { series: series, xMin: x0, xMax: x1, height: 220, aria: sel.ex.name + ': ' + series[0].name + ' by workout' });
 }
 
 
@@ -3413,11 +3442,11 @@ function renderPlan() {
 function howToHtml() {
   return '<details class="card acc" id="howto" data-acc="howto"' + (ui.howOpen ? ' open' : '') + '><summary><span><b>How the suggestions work</b><small>Weights and reps for every set, worked out from what you logged</small></span></summary><div class="howto small">'
     + '<p><b>Every set is a strength reading.</b> Weight × reps gives an estimated 1-rep max. Suggestions come from it, leaving about 1 rep in the tank on top sets and straight sets and 2 on back-offs.</p>'
-    + '<p><b>In the range:</b> same weight, one more rep. <b>Top of the range:</b> go up. If you blew past it (say 10 reps when the range is 5–7), the jump is bigger, capped at ' + (G.direction === 'lose' ? '7.5% per session while you’re in a calorie deficit' : '10% per session') + '.</p>'
+    + '<p><b>In the range:</b> same weight, one more rep. <b>Top of the range:</b> go up. If you blew past it (say 10 reps when the range is 5–7), the jump is bigger, capped at ' + (G.direction === 'lose' ? '7.5% per workout while you’re in a calorie deficit' : '10% per workout') + '.</p>'
     + '<p><b>Big jumps on light weights</b> (15 → 20 lb dumbbells is +33%): push a few extra reps first, then go up. After a jump, you build reps at the new weight; it won’t bounce you back down.</p>'
     + '<p><b>Short of the range:</b> one rep short, chase it. Well short, or stuck twice, it suggests a lighter weight that lands in the range. A later set that drops off from fatigue gets a little lighter on its own.</p>'
-    + '<p><b>During the session:</b> back-offs are worked out from the top set you actually did. If a set comes in well under the range, the next one gets lighter. Change the weight on a set and the rest follow it.</p>'
-    + '<p><b>Stalls:</b> ' + (G.direction === 'lose' ? 'in a deficit, no new best for 4 sessions is a <i>hold</i>, which is the goal while losing fat. Only if it slides two sessions running does it suggest a reset about 7.5% lighter.' : 'no new best for 3 sessions suggests a reset about 10% lighter, then build back up.') + '</p>'
+    + '<p><b>During the workout:</b> back-offs are worked out from the top set you actually did. If a set comes in well under the range, the next one gets lighter. Change the weight on a set and the rest follow it.</p>'
+    + '<p><b>Stalls:</b> ' + (G.direction === 'lose' ? 'in a deficit, no new best for 4 workouts is a <i>hold</i>, which is the goal while losing fat. Only if it slides two workouts running does it suggest a reset about 7.5% lighter.' : 'no new best for 3 workouts suggests a reset about 10% lighter, then build back up.') + '</p>'
     + '<p><b>After the workout:</b> rate it. <i>Easy</i> pushes next time a little harder (an extra rep, an earlier jump). <i>Hard</i> keeps the jumps small. <i>Too much</i> holds the same weights and reps. Two “too much” sessions close together, or three hard ones in a row, and the log suggests a light day. Anything you mark as hurting starts about 15% lighter next time.</p>'
     + '<p><b>Light days and breaks:</b> “Make it a light day” at the top of the log takes about 15% off everything (you can keep any exercise at normal weights) and doesn’t count against your progress. After 10+ days off, or a month since an exercise, it eases you back in about 10% lighter. Deload weeks and sets logged with no weight are left out too.</p>'
     + '</div></details>';
@@ -3456,7 +3485,7 @@ function renderProfile() {
   const ws = weighIns(state.body);
   const th = themePref();
   root.innerHTML = '<div class="card prof-head"><span class="av big">' + esc(initial) + '</span><div><h2>' + esc(nm || 'Your profile') + '</h2><div class="muted small">'
-    + (signedIn() ? esc(u.email) + ' · syncs to your account' : 'On this phone only') + '</div></div></div>'
+    + (signedIn() ? esc(u.email) + '<br><span class="ok-dot">●</span> Synced to your account' : 'Saved on this phone only · <button type="button" class="linklike" data-acc-open>Sign in to back up</button>') + '</div></div></div>'
     + '<div class="stat-row"><div class="stat"><b class="num">' + logged + '</b><span>workouts</span></div><div class="stat"><b class="num">' + ws.length + '</b><span>weigh-ins</span></div><div class="stat"><b class="num">' + R.days.length + '</b><span>training days</span></div></div>'
     + goalCardHtml()
     + '<div class="card"><div class="set-line"><div><b>Appearance</b><small>Dark mode can follow your phone</small></div><div class="seg" role="group" aria-label="Theme">'
@@ -3467,6 +3496,7 @@ function renderProfile() {
   if (ui.appOpen) updateAlertStatus();
 }
 function bindProfile() {
+  $('#profile-root').addEventListener('click', e => { if (e.target.closest('[data-acc-open]')) { ui.appOpen = true; renderProfile(); const d = $('#profile-root details[data-acc="app"]'); if (d) d.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' }); } });
   const root = $('#profile-root');
   root.addEventListener('toggle', e => {
     const d = e.target;
@@ -3536,7 +3566,7 @@ function applyFocus() {
   const cards = Array.from(document.querySelectorAll('#log-cards [data-card]'));
   cards.forEach(c => c.classList.remove('cur'));
   renderIntro();
-  if (!on) { $('#fx-after').innerHTML = ''; $('#fx-tip').innerHTML = ''; return; }
+  if (!on) { $('#fx-after').innerHTML = ''; $('#fx-tip').innerHTML = ''; if (state.view && TITLES[state.view]) setTitle(state.view); return; }
   const ids = focusIds(); const n = ids.length;
   if (!n) { ui.focus = false; applyFocus(); return; }
   if (ui.fIdx >= n) ui.fIdx = n - 1;

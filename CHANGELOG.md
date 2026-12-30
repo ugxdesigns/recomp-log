@@ -15,7 +15,7 @@ When a build goes to Google Play, note its build number and the date here.
 
 ## 1.1.0 (new design)
 
-Build 13 · ready to upload to closed testing (build 12 was an earlier step; skip it)
+Status: building; upload to closed testing.
 
 **Navigation**
 - Bottom menu with five tabs: Today, Progress, Body, Plan, Profile (replaces the tabs at the top)
@@ -41,6 +41,18 @@ Build 13 · ready to upload to closed testing (build 12 was an earlier step; ski
 
 **Guidance**
 - "How Recomp Log works" guide on Today for new users; a one-time tip on the first workout screen
+
+**Polish from the UI review**
+- Bottom menu: no more grey/blue flash box when tapping; one consistent pressed look
+- Workout bar: previous/next are drawn chevrons, centred and the same size; "All" returns to the list
+- Plate calculator folds into one line ("Plate calculator") so the sets stay on screen; per-side plates still show under each weight
+- Title goes back to "Today" after leaving a workout; setup screen says "Recomp Log"
+- Rest bar reads "Next: Back-off · 150 lb × 8 reps"
+- Today card goal line shortened so it fits ("Goal 75 kg, <15% fat by 29 Jan")
+- "each side" no longer shown for barbell and machine exercises
+- Week pill removed from the header (the Today card shows the week)
+- Profile: "Synced to your account" on its own line; "Sign in to back up" link when not signed in
+- Wording: "workout" used everywhere instead of a mix of "session" and "workout"; "Log tab" references now say Today
 
 **Look**
 - Refined bold style: softer cards, rounder buttons, a blue summary card; dark mode fixed throughout
