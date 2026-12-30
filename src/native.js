@@ -167,6 +167,31 @@
       }
       if (!st.exact) { try { await LN.changeExactNotificationSetting(); } catch (e) {} }
     },
+    // Weekly reminders. list: [{ id, title, body, weekday (1 = Sunday … 7 = Saturday), hour, minute }].
+    // Replaces every reminder set before. Returns 'ok', 'denied' or 'unavailable'.
+    setReminders: async function (list, ask) {
+      if (!LN) return 'unavailable';
+      try {
+        var pend = await LN.getPending();
+        var old = ((pend && pend.notifications) || []).filter(function (n) { return n.id >= 3000 && n.id < 3100; }).map(function (n) { return { id: n.id }; });
+        if (old.length) await LN.cancel({ notifications: old });
+      } catch (e) {}
+      if (!list || !list.length) return 'ok';
+      var granted = false;
+      try {
+        var p = await LN.checkPermissions(); granted = p.display === 'granted';
+        if (!granted && ask) { p = await LN.requestPermissions(); granted = p.display === 'granted'; }
+      } catch (e) {}
+      if (!granted) return 'denied';
+      try { await LN.createChannel({ id: 'reminders', name: 'Reminders', description: 'Training-day and weigh-in reminders you turned on', importance: 3, visibility: 1 }); } catch (e) {}
+      try {
+        await LN.schedule({ notifications: list.map(function (r) { return {
+          id: r.id, title: r.title, body: r.body, channelId: 'reminders', smallIcon: 'ic_stat_timer', autoCancel: true,
+          schedule: { on: { weekday: r.weekday, hour: r.hour, minute: r.minute }, allowWhileIdle: true },
+        }; }) });
+      } catch (e) { return 'error'; }
+      return 'ok';
+    },
     // Hand a text file to Android's share sheet (Drive, Gmail, Files…).
     shareFile: async function (name, text) {
       var r = await FS.writeFile({ path: name, data: text, directory: 'CACHE', encoding: 'utf8' });

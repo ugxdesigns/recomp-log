@@ -14,6 +14,20 @@ The full list of builds (date, commit, result, download link) is in [`releases/R
 
 ---
 
+## 1.2.0 (easier for new users)
+
+Build 19 · ready to upload to closed testing
+
+**New**
+- **Exercise library:** "+ Add exercise" opens a searchable list of 86 common gym exercises, filterable by muscle group. Each fills in its type, muscle group, sets, rep range and flags (main lift, each side, one dumbbell, plate-loaded). "Add … as your own" still makes a custom one.
+- **Swap** uses the same list; the old exercise's history stays under Progress.
+- **Exercise history:** a "History" link on the "Last time" line opens the last 6 workouts of that exercise, the number of workouts and the best result (est. 1-rep max, or reps/seconds/distance for those types).
+- **New best:** when an exercise beats every earlier workout of it, its card shows ★ New best and the workout shows a banner with the old and new numbers; the wrap-up and the "Workout complete" card count today's new bests.
+- **Reminders (Profile, off by default):** training days (named after the workout that's up next) and weigh-in mornings, with your own days and time. Kept on this phone; uses the notification permission the app already asks for.
+
+**Improved**
+- Goal line works for any goal: after the target date it says so and points to Profile; a reached goal weight shows "Goal weight reached ✓"
+
 ## 1.1.1 (clean-up and polish)
 
 Build 18 · ready to upload to closed testing (builds 16–17 were earlier steps; skip them)

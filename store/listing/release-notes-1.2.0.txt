@@ -1,0 +1,5 @@
+- Exercise library: pick from 86 common gym exercises with sets and reps filled in, or add your own
+- History on every exercise: your last workouts and best result
+- ★ New best when you beat your record
+- Optional reminders for training days and weigh-ins
+- Clearer goal line after your target date

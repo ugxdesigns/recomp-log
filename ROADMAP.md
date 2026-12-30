@@ -39,13 +39,13 @@ Google's rule for new personal developer accounts: at least 12 testers must stay
 ## Week 2 · 7 – 13 Jan · version 1.2.0
 
 ### New
-- [ ] **Exercise library.** "+ Add exercise" opens a searchable list of about 80 common gym exercises. Each one fills in its equipment, muscle group, sets and rep range, and assisted machines are set up correctly. Typing your own exercise still works. This is the biggest gap for a new user, who currently has to type and configure every exercise.
-- [ ] **Exercise history.** Tap an exercise's name in a workout to see the last five times you did it, plus your best set and estimated 1-rep max.
-- [ ] **Reminders (optional, off by default).** A morning nudge on training days and on weigh-in days. Uses the notification permission the app already has.
+- [x] **Exercise library.** "+ Add exercise" opens a searchable list of about 80 common gym exercises. Each one fills in its equipment, muscle group, sets and rep range, and assisted machines are set up correctly. Typing your own exercise still works. This is the biggest gap for a new user, who currently has to type and configure every exercise.
+- [x] **Exercise history.** Tap an exercise's name in a workout to see the last five times you did it, plus your best set and estimated 1-rep max.
+- [x] **Reminders (optional, off by default).** A morning nudge on training days and on weigh-in days. Uses the notification permission the app already has.
 
 ### Improve
-- [ ] **New best!** A small celebration when a set beats your previous best, and the count in the "Workout complete" card.
-- [ ] **Goal for everyone.** Check that setup works for any goal, height and date, not only a 12-week recomp. A shorter or open-ended plan shouldn't show odd "Week 8 of 12" text.
+- [x] **New best!** A small celebration when a set beats your previous best, and the count in the "Workout complete" card.
+- [x] **Goal for everyone.** Check that setup works for any goal, height and date, not only a 12-week recomp. A shorter or open-ended plan shouldn't show odd "Week 8 of 12" text.
 
 ### Get ready for production
 - [ ] Recheck the store listing, Data safety, content rating and privacy policy against 1.2.0.

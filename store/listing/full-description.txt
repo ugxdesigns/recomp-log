@@ -15,17 +15,23 @@ BUILT FOR THE GYM FLOOR
 • Plate calculator for barbells and plate-loaded machines, in kg or lb
 • Barbell, dumbbell, machine or cable: switch on the day, each keeps its own weights
 • Rest timer with a countdown on your lock screen and an alert when it's time to go
-• Skip a set or an exercise, or save one for later
+• Dark mode that follows your phone
+• One exercise at a time: skip one or save it for later, and the workout moves on
+• Wrap-up at the end: rate the workout and flag anything that hurt
 
 SEE YOUR PROGRESS
-• Weekly sessions, sets and new bests
+• A ★ New best the moment you beat your record
+• Tap History on any exercise for your last workouts and best set
+• Weekly workouts, sets and new bests
 • Strength trend for every lift and every muscle group
 • Weigh-ins with a 7-day average, plotted against your plan
 • A two-week check that tells you if your weight is on pace
 
 YOUR ROUTINE, YOUR WAY
 • Start from a 3-day full body, 4-day upper/lower or 5-day plan, or build your own
-• Add, swap, reorder and edit exercises, including cardio and timed holds
+• Pick from 85+ common gym exercises with sets and reps filled in, or add your own
+• Swap, reorder and edit exercises, including cardio and timed holds
+• Optional reminders on training days and weigh-in mornings
 
 YOUR DATA, YOUR CHOICE
 • Use it with no account: everything stays on your phone and works offline
