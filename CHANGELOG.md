@@ -16,7 +16,7 @@ The full list of builds (date, commit, result, download link) is in [`releases/R
 
 ## 1.2.0 (easier for new users)
 
-Build 20 · waiting in GitHub's build queue (build 19 was cancelled while stuck there)
+Build 20 · ready to upload to closed testing (build 19 was cancelled while stuck in GitHub's queue)
 
 **New**
 - **Exercise library:** "+ Add exercise" opens a searchable list of 86 common gym exercises, filterable by muscle group. Each fills in its type, muscle group, sets, rep range and flags (main lift, each side, one dumbbell, plate-loaded). "Add … as your own" still makes a custom one.
