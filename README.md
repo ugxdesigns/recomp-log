@@ -17,6 +17,9 @@ GitHub Actions builds the signed files for Google Play, so nothing needs to be i
 | `.github/workflows/build-android.yml` | Cloud build: makes the `.aab` for Play and an `.apk` to install directly. |
 | `scripts/build.mjs` | Copies the app into `www/` and the privacy page into `docs/`. |
 | `src/claude-artifact-v18.html` | The original claude.ai version, kept for reference. |
+| `CHANGELOG.md` | What changed in each version. |
+| `releases/README.md` | Every build: date, version, commit, result, download link, and what went to Play. |
+| `store/` | Play Store listing text, release notes per version, icon, feature graphic, screenshots. |
 
 ## Build in the cloud
 
@@ -24,10 +27,10 @@ GitHub Actions builds the signed files for Google Play, so nothing needs to be i
 2. Add the four signing secrets under **Settings → Secrets and variables → Actions**: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
 3. Under **Settings → Pages**, set **Source** to **GitHub Actions** (this publishes the privacy policy).
 4. Push to `main`, or open **Actions → Build Android app → Run workflow**.
-5. When the run finishes, download **recomp-log-build-N** from the run's page. It holds `recomp-log-N.aab` (upload to Play) and `recomp-log-N.apk` (install on a phone to try it).
+5. When the run finishes, download **recomp-log-<version>-build<N>** from the run's Artifacts (in a browser). It holds the `.aab` (upload to Play), the `.apk` (install on a phone to try it) and `BUILD-INFO.txt`.
 
 Each run uses the run number as the version code, so every upload to Play counts up on its own.
-For a release users will notice, bump `versionName` in `app.config.json` too.
+For a release users will notice, bump `versionName` in `app.config.json` too, and follow the checklist in `releases/README.md`.
 
 ## Releasing an update
 

@@ -56,9 +56,10 @@ Tablet screenshots are optional; leave them empty.
 **Test and release → Testing → Closed testing**
 
 1. Testers: create an email list with your testers' Gmail addresses; add your country under Countries.
-2. Create new release → accept **Play App Signing** → upload the newest `recomp-log-N.aab` from GitHub Actions.
-3. Release name `1.0.0`; release notes: `listing/release-notes-1.0.0.txt`.
+2. Create new release → accept **Play App Signing** → upload the `.aab` for the version you're releasing (see `releases/README.md` for which build to use).
+3. Release name = the version (for example `1.1.0`); release notes: `listing/release-notes-<version>.txt`.
 4. Save → Review release → Start rollout.
+5. Record it in `releases/README.md` (Play Store column, build marked on Play).
 
 **Right after the upload:** Test and release → App integrity → App signing → copy the SHA-1 and SHA-256 of the *App signing key certificate* → Firebase → Project settings → Your apps → Recomp Log → Add fingerprint (both). Google sign-in from the Play Store needs these.
 

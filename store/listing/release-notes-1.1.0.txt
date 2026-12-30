@@ -1,0 +1,7 @@
+New design
+- Bottom menu with Today as the main button, plus Progress, Body, Plan and a new Profile tab
+- Start workout shows one exercise at a time and moves on by itself
+- Change the workout day right from the Today card
+- Dark mode that follows your phone, or set it yourself
+- Easier reordering in Plan, a folding plate calculator, clearer wording
+Includes the 1.0.1 fixes: lock-screen countdown and assisted machines

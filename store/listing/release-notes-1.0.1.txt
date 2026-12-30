@@ -1,0 +1,4 @@
+- Rest countdown now shows on the lock screen, with a big clock
+- Assisted machines (assisted pull-up, dip): less help counts as stronger, and suggestions follow that
+- Smarter back-off sets and a gentler comeback after a break
+- "Test lock-screen timer" tells you if Android blocked the countdown

@@ -69,12 +69,15 @@ jobs:
           mkdir -p out
           cp android/app/build/outputs/bundle/release/*.aab "out/recomp-log-$V-build${{ github.run_number }}.aab"
           cp android/app/build/outputs/apk/release/*.apk "out/recomp-log-$V-build${{ github.run_number }}.apk"
+          printf 'Recomp Log %s\nBuild (version code): %s\nCommit: %s\nBranch: %s\nBuilt: %s\nRun: %s/%s/actions/runs/%s\n' \
+            "$V" "${{ github.run_number }}" "${{ github.sha }}" "${{ github.ref_name }}" "$(date -u +'%Y-%m-%d %H:%M UTC')" \
+            "${{ github.server_url }}" "${{ github.repository }}" "${{ github.run_id }}" > out/BUILD-INFO.txt
 
       - uses: actions/upload-artifact@v4
         with:
           name: recomp-log-${{ env.APP_VERSION }}-build${{ github.run_number }}
           path: out/
-          retention-days: 30
+          retention-days: 90
 
   # Publishes docs/ (the privacy policy) at https://<your-username>.github.io/<repo>/privacy.html
   privacy-page:

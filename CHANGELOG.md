@@ -10,12 +10,13 @@ How versions move:
 
 To start a new version, change `versionName` in `app.config.json` and add a section at the top of this file.
 When a build goes to Google Play, note its build number and the date here.
+The full list of builds (date, commit, result, download link) is in [`releases/README.md`](releases/README.md). The Play Store "What's new" text for each version is in `store/listing/release-notes-<version>.txt`.
 
 ---
 
 ## 1.1.0 (new design)
 
-Build 15 · ready to upload to closed testing (builds 12–14 were earlier steps; skip them)
+Build 15 · ready to upload to closed testing (builds 12–14 were earlier steps; skip them) · Code saved as branch `release/1.1.0` · Release notes: `store/listing/release-notes-1.1.0.txt`
 
 **Navigation**
 - Bottom menu with five tabs: Today, Progress, Body, Plan, Profile (replaces the tabs at the top)
@@ -60,7 +61,7 @@ Build 15 · ready to upload to closed testing (builds 12–14 were earlier steps
 
 ## 1.0.1 (fix)
 
-Build 11 · ready to upload to closed testing (builds 8–10 were steps toward this; skip them)
+Build 11 · not uploaded; 1.1.0 includes all of it (builds 8–10 were steps toward this) · Code saved as branch `release/1.0.1` · Release notes: `store/listing/release-notes-1.0.1.txt`
 
 - Lock-screen countdown: no longer marked as a silent notification and no longer requests Android 16 "Live Update" treatment, both of which can keep it off the lock screen on Samsung phones; it is also re-posted at the moment the phone locks
 - Fixed the real cause: the rest end time (a millisecond timestamp) was read as empty on Android, so the countdown removed itself immediately. The end alert was unaffected
@@ -74,7 +75,7 @@ Build 11 · ready to upload to closed testing (builds 8–10 were steps toward t
 
 ## 1.0.0 (first Google Play release)
 
-Build 7 · submitted to Google Play closed testing on 29 Dec 2026 · Code saved as branch `release/1.0.0`
+Build 7 · submitted to Google Play closed testing on 29 Dec 2026 · Code saved as branch `release/1.0.0` · Release notes: `store/listing/release-notes-1.0.0.txt`
 
 - Build 7 also blocks the advertising ID permission (no ads or analytics).
 

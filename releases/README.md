@@ -1,0 +1,57 @@
+# Releases and builds
+
+This folder records every version and every build of Recomp Log. Each entry gives the exact code that built it and whether it went to Google Play.
+
+- **What changed in each version:** [`CHANGELOG.md`](../CHANGELOG.md)
+- **Play Store "What's new" text for each version:** [`store/listing/release-notes-<version>.txt`](../store/listing)
+- **The code for each released version:** branches `release/<version>`
+
+## Versions
+
+| Version | Build to use | Branch | Play Store | Release notes |
+|---|---|---|---|---|
+| **1.1.0** (new design) | **15** | `release/1.1.0` | Not uploaded yet | [release-notes-1.1.0.txt](../store/listing/release-notes-1.1.0.txt) |
+| **1.0.1** (fixes) | 11 | `release/1.0.1` | Not uploaded (1.1.0 includes all of it) | [release-notes-1.0.1.txt](../store/listing/release-notes-1.0.1.txt) |
+| **1.0.0** (first release) | 7 | `release/1.0.0` | Closed testing, submitted 29 Dec 2026 | [release-notes-1.0.0.txt](../store/listing/release-notes-1.0.0.txt) |
+
+## Every build
+
+The build number is the GitHub Actions run number. Play uses it as the version code, so it always goes up. Only the build marked **use** for each version should go to Play. The others were steps along the way.
+
+| Build | Date | Version | Commit | Result | What it was | Status |
+|---|---|---|---|---|---|---|
+| 15 | 30 Dec 2026 | 1.1.0 | `d9a629d` | ✅ | Plan: reorder arrows on the left, more space between rows and in day settings | **use for 1.1.0** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52762265304) (re-run once because the first upload went missing) |
+| 14 | 30 Dec 2026 | 1.1.0 | `223b986` | ✅ | UI review: one tap look, workout bar alignment, plate calculator folded, wording | step · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52757605482) |
+| 13 | 30 Dec 2026 | 1.1.0 | `e3ea5ec` | ✅ | Today as the centre button; change workout day from the Today card | step · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52744669593) |
+| 12 | 30 Dec 2026 | 1.1.0 | `7f91324` | ✅ | New design: bottom menu, Profile tab, one exercise at a time, dark mode | step · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52742507462) |
+| 11 | 30 Dec 2026 | 1.0.1 | `0a6c2e3` | ✅ | Assisted machines treated as help, smarter back-off sets and comebacks | **use for 1.0.1** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52647890293) |
+| 10 | 30 Dec 2026 | 1.0.1 | `49bd252` | ✅ | Big lock-screen countdown (custom layout, 40sp clock) | step · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52646085990) |
+| 9 | 30 Dec 2026 | 1.0.1 | `5b462e7` | ✅ | Fix: rest end time read correctly on Android, so the countdown stays | step · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52645198052) |
+| 8 | 30 Dec 2026 | 1.0.1 | `fc70baa` | ✅ | Lock-screen countdown changes for Samsung | step · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52643922422) |
+| 7 | 29 Dec 2026 | 1.0.0 | `aa959e1` | ✅ | Advertising ID permission blocked (no ads or analytics) | **on Play: closed testing** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52596564911) |
+| 6 | 29 Dec 2026 | 1.0.0 | `4e8bce2` | ✅ | Rest countdown on the lock screen | step · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52590727283) |
+| 5 | 29 Dec 2026 | 1.0.0 | `38cbc4e` | ✅ | Google sign-in with cloud sync added | step · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52588674038) |
+| 4 | 29 Dec 2026 | 1.0.0 | `7f4d061` | ⚠️ | Sign-in branch test build. The app built; only the privacy page step failed, because pages publish from main only | step, file named `recomp-log-build-4` · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52587039775) |
+| 3 | 29 Dec 2026 | 1.0.0 | `b8aa0ec` | ✅ | Phone layout: room for the status bar, folding header | step · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52576443085) |
+| 2 | 29 Dec 2026 | 1.0.0 | `f054983` | ✅ | First successful Android build | step · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52572740092) |
+| 1 | 29 Dec 2026 | 1.0.0 | `f054983` | ❌ | First attempt: stopped at "Unpack the signing key" because the signing secrets weren't set yet | failed, no file · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52571923969) |
+
+## Where the build files are
+
+- Each run's **Artifacts** section has `recomp-log-<version>-build<N>.zip`, which holds the `.aab` for Play and the `.apk` for installing on a phone. Open the run link in a browser, because the GitHub mobile app doesn't show artifacts.
+- GitHub deletes build files after their retention time: 30 days for builds 1–15, and 90 days from build 16 on. Once a build is on Play, Play keeps the `.aab` (Play Console → Test and release → App bundle explorer).
+- Every zip from build 16 on also includes `BUILD-INFO.txt`, which gives the version, build number, commit and date.
+- To rebuild an old version, run the workflow on its `release/<version>` branch. It gets a new build number, which Play requires anyway.
+
+## When you release a build
+
+1. Upload `recomp-log-<version>-build<N>.aab` to Play. Use the version name as the release name and paste `store/listing/release-notes-<version>.txt` as the release notes.
+2. In this file, set the version's **Play Store** column (track and date) and mark the build **on Play**.
+3. In `CHANGELOG.md`, update the status line under that version.
+4. Create a `release/<version>` branch at the build's commit.
+
+## When you start a new version
+
+1. Change `versionName` in `app.config.json` (1.1.1 for fixes, 1.2.0 for features).
+2. Add a section at the top of `CHANGELOG.md`, a row under **Versions** here, and `store/listing/release-notes-<version>.txt` (500 characters max).
+3. Add a row under **Every build** for each build.
