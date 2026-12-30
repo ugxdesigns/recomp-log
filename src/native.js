@@ -123,7 +123,7 @@
     if (!RT) { window.NativeApp.countdown = 'unavailable'; return Promise.resolve(); }
     if (!rest) return Promise.resolve();
     return RT.start({ end: rest.end, title: 'Rest', text: rest.next ? 'Next: ' + rest.next : '' })
-      .then(function (r) { window.NativeApp.countdown = r && r.shown ? 'shown' : 'not-allowed'; })
+      .then(function (r) { window.NativeApp.countdown = r && r.shown ? 'shown' : (r && r.reason === 'ended' ? 'error: end time not read' : 'not-allowed'); })
       .catch(function (e) { window.NativeApp.countdown = 'error: ' + ((e && e.message) || e); });
   }
 

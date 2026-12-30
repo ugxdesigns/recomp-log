@@ -59,8 +59,10 @@ public class RestTimerPlugin extends Plugin {
 
     @PluginMethod
     public void start(PluginCall call) {
-        Double endD = call.getDouble("end");
-        long end = endD == null ? 0L : endD.longValue();
+        // The end time is a millisecond timestamp. JSON turns a number that large into a Long, which
+        // PluginCall.getDouble() doesn't accept (it returned null and the countdown never showed), so read it raw.
+        Object endRaw = call.getData().opt("end");
+        long end = endRaw instanceof Number ? ((Number) endRaw).longValue() : 0L;
         String title = call.getString("title", "Rest");
         String text = call.getString("text", "");
         long left = end - System.currentTimeMillis();
@@ -68,6 +70,7 @@ public class RestTimerPlugin extends Plugin {
         if (left <= 0 || !allowed()) {
             manager().cancel(NOTIFICATION_ID);
             ret.put("shown", false);
+            ret.put("reason", left <= 0 ? "ended" : "blocked");
             call.resolve(ret);
             return;
         }
