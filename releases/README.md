@@ -10,7 +10,7 @@ This folder records every version and every build of Recomp Log. Each entry give
 
 | Version | Build to use | Branch | Play Store | Release notes |
 |---|---|---|---|---|
-| **1.2.0** (easier for new users) | 19 | `release/1.2.0` (after release) | Not uploaded yet | [release-notes-1.2.0.txt](../store/listing/release-notes-1.2.0.txt) |
+| **1.2.0** (easier for new users) | 20 (queued) | `release/1.2.0` (after release) | Not uploaded yet | [release-notes-1.2.0.txt](../store/listing/release-notes-1.2.0.txt) |
 | **1.1.1** (clean-up + workout flow) | 17 | — | Not uploaded; 1.2.0 includes all of it | [release-notes-1.1.1.txt](../store/listing/release-notes-1.1.1.txt) |
 | **1.1.0** (new design) | **15** | `release/1.1.0` | Closed testing, submitted 30 Dec 2026 (in review) | [release-notes-1.1.0.txt](../store/listing/release-notes-1.1.0.txt) |
 | **1.0.1** (fixes) | 11 | `release/1.0.1` | Not uploaded (1.1.0 includes all of it) | [release-notes-1.0.1.txt](../store/listing/release-notes-1.0.1.txt) |
@@ -22,7 +22,8 @@ The build number is the GitHub Actions run number. Play uses it as the version c
 
 | Build | Date | Version | Commit | Result | What it was | Status |
 |---|---|---|---|---|---|---|
-| 19 | 30 Dec 2026 | 1.2.0 | see run | ⏳ | Exercise library, exercise history, new bests, reminders, goal line for any goal (also the Send feedback card) | **use for 1.2.0** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52808654568) |
+| 20 | 30 Dec 2026 | 1.2.0 | `4137728` | ⏳ | Same code as 19, started by hand. Waiting in GitHub's queue since 18:58 UTC | **use for 1.2.0** once it finishes · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52817679119) |
+| 19 | 30 Dec 2026 | 1.2.0 | — | ⛔ | Exercise library, exercise history, new bests, reminders, goal line for any goal (also the Send feedback card). Stuck in GitHub's queue for an hour, then cancelled | cancelled, no file · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52808654568) |
 | 18 | 30 Dec 2026 | 1.1.1 | — | ⛔ | Send feedback card. Stuck in GitHub's queue after an Actions incident, then cancelled; the change ships in 1.2.0 | cancelled, no file · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52807286472) |
 | 17 | 30 Dec 2026 | 1.1.1 | `23ec038` | ✅ | Workout flow: auto-advance on later/skip, resume where you were, progress colours, wrap-up screen, rest bar clear of the menu | step · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52784057439) |
 | 16 | 30 Dec 2026 | 1.1.1 | `ef3fa0c` | ✅ | Wait for rest, one guide, Troubleshooting, clean-up, tests in CI, debug symbols | step · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52770733824) |
