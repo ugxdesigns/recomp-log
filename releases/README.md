@@ -10,6 +10,7 @@ This folder records every version and every build of Recomp Log. Each entry give
 
 | Version | Build to use | Branch | Play Store | Release notes |
 |---|---|---|---|---|
+| **1.3.0** (smoother start, smarter workouts) | 27 | `release/1.3.0` (after release) | Not uploaded yet | [release-notes-1.3.0.txt](../store/listing/release-notes-1.3.0.txt) |
 | **1.2.0** (easier for new users) | 20 | `release/1.2.0` (after release) | Not uploaded yet | [release-notes-1.2.0.txt](../store/listing/release-notes-1.2.0.txt) |
 | **1.1.1** (clean-up + workout flow) | 17 | — | Not uploaded; 1.2.0 includes all of it | [release-notes-1.1.1.txt](../store/listing/release-notes-1.1.1.txt) |
 | **1.1.0** (new design) | **15** | `release/1.1.0` | Closed testing, submitted 30 Dec 2026 (in review) | [release-notes-1.1.0.txt](../store/listing/release-notes-1.1.0.txt) |
@@ -22,6 +23,12 @@ The build number is the GitHub Actions run number. Play uses it as the version c
 
 | Build | Date | Version | Commit | Result | What it was | Status |
 |---|---|---|---|---|---|---|
+| 27 | 31 Dec 2026 | 1.3.0 | `9e1b4e0` | ✅ | Version 1.3.0: everything below, with only the weight and body-fat Health Connect permissions | **use for 1.3.0** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52964146320) |
+| 26 | 31 Dec 2026 | 1.3.0 | `e0856b0` | ❌ | Stopped by the new permission check: two VO2 max Health Connect permissions were still in the app (fixed in 27) | failed as intended, no file · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52963572438) |
+| 25 | 31 Dec 2026 | 1.2.0 | `9ee6efd` | ✅ | Crash reports, Health Connect, home-screen widget (work in progress) | step · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52962676636) |
+| 24 | 31 Dec 2026 | 1.2.0 | `6106ae2` | ✅ | Weekly streak, last-week recap, accessibility fixes (work in progress) | step · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52962061842) |
+| 23 | 31 Dec 2026 | 1.2.0 | `867be0d` | ✅ | Starting guesses, warm-ups, rest defaults, supersets (work in progress) | step · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52961460317) |
+| 22 | 31 Dec 2026 | 1.2.0 | `bee1a0b` | ✅ | App split into files; workflow tests in Chrome added to every build. App unchanged | not needed · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52960456562) |
 | 21 | 31 Dec 2026 | 1.2.0 | `5961edb` | ✅ | Build setup only: actions moved to Node 24, privacy pages split into their own workflow. App unchanged from 20 | not needed; keep using 20 · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52881863095) |
 | 20 | 30 Dec 2026 | 1.2.0 | `4137728` | ✅ | Same code as 19, started by hand; built on its second attempt after hours in GitHub's queue. The privacy-page step failed on a GitHub hiccup; the live privacy page didn't change and is fine | **use for 1.2.0** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52817679119) |
 | 19 | 30 Dec 2026 | 1.2.0 | — | ⛔ | Exercise library, exercise history, new bests, reminders, goal line for any goal (also the Send feedback card). Stuck in GitHub's queue for an hour, then cancelled | cancelled, no file · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52808654568) |
