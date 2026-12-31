@@ -86,7 +86,7 @@ function rowHtml(c, i, active) {
     + (c.plated ? '' : '<button type="button" class="step" data-act="inc" aria-label="' + label + ' heavier">+</button>') + '<span class="unit">' + ut + '</span></div>'
     + '<input class="field r" id="r-' + id + '-' + i + '" data-f="r" data-i="' + i + '" type="text" inputmode="numeric" autocomplete="off" value="' + (a.r != null ? a.r : '') + '" placeholder="' + rPh + '" aria-label="' + label + ' ' + repWord(ex).toLowerCase() + '">'
     + '<button type="button" class="done-btn" data-done="' + i + '" aria-pressed="' + (done || sk) + '" aria-label="' + (done ? 'Undo ' : sk ? 'Undo skipped ' : 'Log ') + label.toLowerCase() + '">' + (sk ? '–' : '✓') + '</button>'
-    + (c.plated ? '<div class="plates" data-plates>' + (effW(c, i) != null ? '<span class="muted small">Per side</span>' + plateChips(effW(c, i), c.unit, c.barW, false) : '') + '</div>' : '')
+    + (c.plated ? '<div class="plates" data-plates>' + (i === active && effW(c, i) != null ? '<span class="muted small">Per side</span>' + plateChips(effW(c, i), c.unit, c.barW, false) : '') + '</div>' : '')
     + '</div>';
 }
 // Warm-up sets for main lifts, shown until the first working set is logged. Tap one to tick it off (not saved).
@@ -99,7 +99,23 @@ function warmupHtml(c) {
   const key = sessKey() + ':' + ex.id; ui.warm = ui.warm || {}; const done = ui.warm[key] || {};
   return '<div class="warmup" role="group" aria-label="Warm-up sets"><span class="wu-h">Warm-up</span>'
     + wu.map((x, i) => '<button type="button" class="wu' + (done[i] ? ' on' : '') + '" data-wu="' + i + '" data-wukey="' + esc(key) + '" aria-pressed="' + !!done[i] + '" aria-label="Warm-up ' + (i + 1) + ': ' + esc(fmtKg(x.w)) + ' ' + esc(c.unit) + ' for ' + x.r + ' reps">' + esc(fmtKg(x.w)) + ' × ' + x.r + '</button>').join('')
-    + '<span class="wu-u">' + esc(c.unit) + '</span></div>';
+    + '</div>';
+}
+// Everything that isn't needed set to set: later/skip, superset, equipment, units, bar and plates, history.
+function moreHtml(ex, c, o) {
+  const lightBtn = c.deload || ex.load === 'cardio' || c.complete || !(lightDay() || c.light || c.hurtLight) ? '' : '<button type="button" class="opt" data-light="1">' + (c.light ? 'Normal weights for this one' : 'Make this one light') + '</button>';
+  const others = focusIds().filter(x => baseIdOf(x) !== o.bid && exState(x) === 'todo' && !pairedBase(baseIdOf(x)) && R.ex[x].load !== 'cardio');
+  const pairInPlan = !!ssPartnerIn(dayPlan(state.day), (dayPlan(state.day) || { ex: [] }).ex.find(x => x.id === o.bid));
+  const row = (label, body) => '<div class="opt-row"><span class="opt-l">' + label + '</span><div class="opt-b">' + body + '</div></div>';
+  let h = '<div class="ex-more">';
+  if (!c.complete) h += row('Today', (o.skipped ? '' : o.later ? '' : '<button type="button" class="opt" data-later="1">Do later</button>') + (o.skipped ? '' : '<button type="button" class="opt" data-skip="1">Skip</button>') + lightBtn);
+  if (o.spD) h += row('Superset', '<span class="muted small">With ' + esc(o.spD.name) + '</span>' + (pairInPlan ? '<span class="muted small"> (in your plan; change it in Plan)</span>' : '<button type="button" class="opt" data-unpair="1">Unpair</button>' + (todayPairs().some(p => p.indexOf(o.bid) !== -1) && (dayPlan(state.day).ex || []).some(x => x.id === baseIdOf(o.spD.id)) && (dayPlan(state.day).ex || []).some(x => x.id === o.bid) ? '<button type="button" class="opt" data-pairsave="1">Keep in plan</button>' : '')));
+  else if (!c.complete && ex.load !== 'cardio' && others.length) h += row('Superset with', others.map(x => '<button type="button" class="opt" data-pair="' + esc(baseIdOf(x)) + '">' + esc(R.ex[x].name) + '</button>').join(''));
+  if (ex.equip && ex.equip.length > 1) h += row('Using', '<span class="seg">' + ex.equip.map(l => '<button type="button" data-equip="' + l + '" aria-pressed="' + (l === ex.load) + '"' + (c.doneN && l !== ex.load ? ' disabled title="Sets are already logged with this equipment today"' : '') + '>' + esc(EQUIP_LABEL[l] || l) + '</button>').join('') + '</span>');
+  if (ex.load !== 'cardio') h += row('Units', '<span class="seg" role="group" aria-label="Unit for ' + esc(ex.name) + '">' + ['kg', 'lb'].map(u => '<button type="button" data-unit="' + u + '" aria-pressed="' + (u === c.unit) + '">' + u + '</button>').join('') + '</span>');
+  if (c.plated) h += '<div class="pad" data-pad>' + padInner(c, activeRow(c)) + '</div>';
+  if (c.hist.length) h += row('History', '<button type="button" class="opt" data-hist="' + esc(ex.id) + '">Past workouts and best</button>');
+  return h + '</div>';
 }
 function cardHtml(ex, deload) {
   const c = cardCtx(ex, deload);
@@ -108,14 +124,15 @@ function cardHtml(ex, deload) {
   const active = activeRow(c);
   const sfx = repSuffix(ex);
   const rs = restFor(ex);
-  const target = c.planned + ' × ' + ex.lo + '–' + ex.hi + sfx + (ex.each && ex.load !== 'barbell' && ex.load !== 'machine' && !isAssist(ex) ? ' each side' : '') + (ex.kind === 'main' ? ' · heaviest first' : '') + (rs ? ' · rest ' + fmtClock(rs) : '');
+  const target = c.planned + ' × ' + ex.lo + '–' + ex.hi + sfx + (ex.each && ex.load !== 'barbell' && ex.load !== 'machine' && !isAssist(ex) ? ' each side' : '') + (ex.equip && ex.equip.length > 1 ? ' · ' + (EQUIP_LABEL[ex.load] || ex.load) : '') + (rs ? ' · rest ' + fmtClock(rs) : '');
   const bid = baseIdOf(ex.id);
   const skipped = skipIds().indexOf(bid) !== -1 && !c.complete;
   const later = !skipped && laterIds().indexOf(bid) !== -1 && !c.complete;
   const status = c.complete ? (c.doneN ? (newBestFor(ex) ? '<span class="ex-status ok pr">★ New best</span>' : '<span class="ex-status ok">✓ Done</span>') : '<span class="ex-status skip">Skipped</span>') : skipped ? '<span class="ex-status skip">Skipped</span>' : c.doneN ? '<span class="ex-status">' + c.doneN + '/' + c.planned + '</span>' : later ? '<span class="ex-status later">Later</span>' : '';
-  const spD = ssPartnerIn(dayPlan(state.day), (dayPlan(state.day) || { ex: [] }).ex.find(x => x.id === baseIdOf(ex.id)));
+  const spB = pairedBase(bid), spD = spB ? R.ex[pickedId(spB)] || R.ex[spB] : null;
+  const added = addedIds().indexOf(bid) !== -1;
   let html = '<article class="card ex' + (ex.kind === 'main' ? ' main' : '') + (spD ? ' ss' : '') + (c.complete ? ' complete' : '') + (skipped ? ' skipped' : '') + (expanded ? '' : ' folded') + '" data-card="' + id + '">'
-    + '<div class="ex-head" data-toggle="' + id + '" role="button" tabindex="0" aria-expanded="' + expanded + '"><div>' + (spD ? '<span class="ss-tag">Superset with ' + esc(spD.name || 'partner') + '</span>' : '') + '<h3>' + esc(ex.name || 'Untitled exercise') + '</h3><span class="target">' + target + '</span></div>' + status + '</div>';
+    + '<div class="ex-head" data-toggle="' + id + '" role="button" tabindex="0" aria-expanded="' + expanded + '"><div>' + (spD ? '<span class="ss-tag">Superset with ' + esc(spD.name || 'partner') + '</span>' : '') + (added ? '<span class="ss-tag add-tag">Added today</span>' : '') + '<h3>' + esc(ex.name || 'Untitled exercise') + '</h3><span class="target">' + target + '</span></div>' + status + '</div>';
   if (!expanded) {
     const sum = c.saved.filter(isDoneSet).map(s => fmtSet(ex, s)).join(' · ');
     const p0 = !sum && !c.complete && c.plan && c.plan.sets && c.plan.sets[0];
@@ -123,26 +140,24 @@ function cardHtml(ex, deload) {
     const sumTxt = (sum ? esc(sum) + (needsWeight(ex) && ex.load !== 'cardio' ? ' ' + c.unit : '') : planTxt) + (c.skipN ? (sum ? ' · ' : '') + c.skipN + ' set' + (c.skipN > 1 ? 's' : '') + ' skipped' : '');
     return html + '<div class="ex-sum num">' + (skipped ? (sumTxt ? sumTxt + ' · ' : '') + 'Skipped today. Tap to bring it back.' : sumTxt) + '</div></article>';
   }
-  const equip = ex.equip && ex.equip.length > 1 ? '<div class="equip" role="group" aria-label="Equipment for ' + esc(ex.name) + '"><span class="muted small">Using</span>'
-    + ex.equip.map(l => '<button type="button" data-equip="' + l + '" aria-pressed="' + (l === ex.load) + '"' + (c.doneN && l !== ex.load ? ' disabled title="Sets are already logged with this equipment today"' : '') + '>' + esc(EQUIP_LABEL[l] || l) + '</button>').join('') + '</div>' : '';
+  const more = !!ui.more[ex.id];
   const last = c.hist[c.hist.length - 1], ref = c.plan.ref || last;
-  const lastTxt = ref ? (last && ref.key === last.key ? 'Last time, ' : 'Based on ') + fmtDate(ref.date, true) + ': ' + ref.sets.map(s => fmtSet(ex, s)).join(' · ') + (needsWeight(ex) && ex.load !== 'cardio' ? ' ' + c.unit : '') : '';
-  const lightBtn = c.deload || ex.load === 'cardio' || c.complete || !(lightDay() || c.light || c.hurtLight) ? '' : '<button type="button" class="linkbtn light-btn" data-light="1">' + (c.light ? 'Normal weights for this one' : 'Make this one light too') + '</button>';
+  const lastTxt = ref ? (last && ref.key === last.key ? 'Last' : 'Based on') + ' ' + fmtDate(ref.date) + ': ' + ref.sets.map(s => fmtSet(ex, s)).join(' · ') + (needsWeight(ex) && ex.load !== 'cardio' ? ' ' + c.unit : '') : '';
   let rows = '';
   for (let i = 0; i < c.n; i++) rows += rowHtml(c, i, active);
-  const footNote = ex.load === 'db' ? (oneDb(ex) ? 'One dumbbell: enter its weight' + (ex.each ? '. Reps are per side.' : '.') : 'Weight is per dumbbell' + (ex.each ? '; reps are per side.' : '.')) : (ex.load === 'bw' || ex.load === 'time') ? 'Weight is added load; 0 means bodyweight only.' : isAssist(ex) ? 'Weight is the assistance: less is harder.' : c.plated ? (c.barW ? 'Includes the ' + fmtKg(c.barW) + ' ' + c.unit + (ex.load === 'barbell' ? ' bar.' : ' sled.') : 'Counts plates only.') : '';
-  html += equip + '<div class="sug"><span class="chip ' + c.plan.tag + '">' + esc(c.plan.label) + '</span><span>' + esc(c.plan.text) + '</span></div>'
-    + (lastTxt || lightBtn ? '<div class="last num">' + esc(lastTxt) + (c.hist.length ? ' <button type="button" class="linkbtn hist-btn" data-hist="' + esc(ex.id) + '">History</button>' : '') + (lightBtn ? (lastTxt ? ' ' : '') + lightBtn : '') + '</div>' : '')
-    + (c.plated ? '<div class="pad" data-pad>' + padInner(c, active) + '</div>' : '')
+  // Only notes that change what you type stay on the card; the rest lives under Options.
+  const footNote = ex.load === 'db' ? (oneDb(ex) ? 'One dumbbell' + (ex.each ? ', reps per side' : '') : 'Weight per dumbbell' + (ex.each ? ', reps per side' : '')) : (ex.load === 'bw' || ex.load === 'time') ? 'Weight = added load (0 = bodyweight)' : isAssist(ex) ? 'Weight = assistance (less is harder)' : '';
+  html += '<div class="sug"><span class="chip ' + c.plan.tag + '">' + esc(c.plan.label) + '</span><span>' + esc(c.plan.text) + '</span></div>'
+    + (lastTxt ? '<div class="last num">' + esc(lastTxt) + '</div>' : '')
     + warmupHtml(c)
-    + '<div class="sets"><div class="set-head"><span>' + (ex.load === 'cardio' ? '' : 'Set') + '</span><span>' + (ex.load === 'cardio' ? 'Distance' : 'Weight') + '</span><span>' + repWord(ex) + '</span><span></span></div>' + rows + '</div>'
+    + '<div class="sets"><div class="set-head"><span>' + (ex.load === 'cardio' ? '' : 'Set') + '</span><span>' + (ex.load === 'cardio' ? 'Distance' : 'Weight' + (needsWeight(ex) ? ' (' + c.unit + ')' : '')) + '</span><span>' + repWord(ex) + '</span><span></span></div>' + rows + '</div>'
     + (footNote ? '<div class="foot-note">' + footNote + '</div>' : '')
-    + '<div class="ex-foot">'
-    + '<span class="foot-btns">' + (c.complete ? '' : skipped ? '<button type="button" class="btn ghost later-btn now" data-unskip="1">Bring back</button>'
-      : (later ? '<button type="button" class="btn ghost later-btn now" data-now="1">Do now</button>' : '<button type="button" class="btn ghost later-btn" data-later="1">Do later</button>')
-      + '<button type="button" class="btn ghost later-btn" data-skip="1">Skip</button>') + '</span>'
-    + (ex.load === 'cardio' ? '' : '<span class="seg" role="group" aria-label="Unit for ' + esc(ex.name) + '">' + ['kg', 'lb'].map(u => '<button type="button" data-unit="' + u + '" aria-pressed="' + (u === c.unit) + '">' + u + '</button>').join('') + '</span>')
-    + '</div></article>';
+    + '<div class="ex-foot ex-foot2">'
+    + (c.complete ? '<span></span>' : skipped ? '<button type="button" class="btn ghost later-btn now" data-unskip="1">Bring back</button>' : later ? '<button type="button" class="btn ghost later-btn now" data-now="1">Do now</button>' : '<span></span>')
+    + '<button type="button" class="btn ghost more-btn" data-more="' + id + '" aria-expanded="' + more + '"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>' + (more ? 'Close' : 'Options') + '</button>'
+    + '</div>'
+    + (more ? moreHtml(ex, c, { skipped: skipped, later: later, bid: bid, spD: spD }) : '')
+    + '</article>';
   return html;
 }
 // Update suggestions, ticks, plates and the plate pad in place, so typing never loses focus.
@@ -163,7 +178,7 @@ function refreshCard(exId) {
     row.classList.toggle('active', c.plated && i === active);
     const db2 = row.querySelector('[data-done]'); db2.setAttribute('aria-pressed', String(done || sk)); db2.textContent = sk ? '–' : '✓'; db2.setAttribute('aria-label', (done ? 'Undo ' : sk ? 'Undo skipped ' : 'Log ') + rowLabel(ex, i, c.n).toLowerCase());
     const pl = row.querySelector('[data-plates]');
-    if (pl) pl.innerHTML = effW(c, i) != null ? '<span class="muted small">Per side</span>' + plateChips(effW(c, i), c.unit, c.barW, false) : '';
+    if (pl) pl.innerHTML = i === active && effW(c, i) != null ? '<span class="muted small">Per side</span>' + plateChips(effW(c, i), c.unit, c.barW, false) : '';
   });
   const pad = card.querySelector('[data-pad]'); if (pad) pad.innerHTML = padInner(c, active);
   card.querySelectorAll('[data-equip]').forEach(b => { const lock = !!c.doneN && b.dataset.equip !== ex.load; b.disabled = lock; if (lock) b.title = 'Sets are already logged with this equipment today'; else b.removeAttribute('title'); });
@@ -329,8 +344,16 @@ function pickedId(baseId) {
   return vid && R.ex[vid] ? vid : baseId;
 }
 // Today's order: the plan's order, then anything put off for later, then anything skipped.
+function addedIds() { const s = state.sessions[sessKey()]; return ((s && s.add) || []).filter(id => R.ex[id]); }
+// Supersets made on the day: [[a, b], …] (base ids), on top of the ones saved in the plan.
+function todayPairs() { const s = state.sessions[sessKey()]; return (s && s.pairs) || []; }
+function pairedBase(bid) {
+  const p = todayPairs().find(x => x.indexOf(bid) !== -1); if (p) return p[0] === bid ? p[1] : p[0];
+  const d = dayPlan(state.day), me = d && (d.ex || []).find(x => x.id === bid), q = ssPartnerIn(d, me);
+  return q ? q.id : null;
+}
 function orderedIds(dp, opts) {
-  const ids = (dp.ex || []).map(e => e.id).filter(id => R.ex[id]);
+  const ids = (dp.ex || []).map(e => e.id).filter(id => R.ex[id]).concat(addedIds().filter(id => !(dp.ex || []).some(e => e.id === id)));
   const skip = skipIds().filter(id => ids.indexOf(id) !== -1);
   const later = laterIds().filter(id => ids.indexOf(id) !== -1 && skip.indexOf(id) === -1);
   const order = ids.filter(id => later.indexOf(id) === -1 && skip.indexOf(id) === -1).concat(later).concat(opts && opts.noSkipped ? [] : skip);
@@ -441,6 +464,24 @@ function bindLog() {
       return;
     }
     const bid = baseIdOf(ex.id);
+    const mo = e.target.closest('[data-more]');
+    if (mo) { ui.more[ex.id] = !ui.more[ex.id]; renderLog(true); return; }
+    const pr = e.target.closest('[data-pair]');
+    if (pr) {
+      const other = pr.dataset.pair;
+      updateSession(sess => { sess.pairs = (sess.pairs || []).filter(p => p.indexOf(bid) === -1 && p.indexOf(other) === -1).concat([[bid, other]]); });
+      ui.more[ex.id] = true; renderLog(true); retarget(); return;
+    }
+    if (e.target.closest('[data-unpair]')) {
+      updateSession(sess => { sess.pairs = (sess.pairs || []).filter(p => p.indexOf(bid) === -1); });
+      ui.more[ex.id] = true; renderLog(true); retarget(); return;
+    }
+    if (e.target.closest('[data-pairsave]')) {
+      const other = pairedBase(bid); const di = R.days.findIndex(d => d.key === state.day);
+      if (other && di !== -1) mutateRoutine(r => { const xs = r.days[di].ex; const a = xs.find(x => x.id === bid), b = xs.find(x => x.id === other); if (!a || !b) return; [a, b].forEach(x => { if (x.ss) { const g = x.ss; xs.forEach(y => { if (y.ss === g) delete y.ss; }); } }); const g = newId('s'); a.ss = g; b.ss = g; }, false);
+      updateSession(sess => { sess.pairs = (sess.pairs || []).filter(p => p.indexOf(bid) === -1); });
+      ui.more[ex.id] = true; setTimeout(() => { renderLog(true); }, 650); return;
+    }
     const lt = e.target.closest('[data-later]'), sk = e.target.closest('[data-skip]');
     if (lt || sk) {
       const key = lt ? 'later' : 'skip';

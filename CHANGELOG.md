@@ -16,14 +16,17 @@ The full list of builds (date, commit, result, download link) is in [`releases/R
 
 ## 1.3.0 (smoother start, smarter workouts)
 
-Build 28 · ready to upload to closed testing (builds 22–27 were steps; 27's widget showed "Couldn't add widget"). Before uploading: complete **Health Connect permissions** and update **Data safety** in Play Console (see store/README.md).
+Build pending · not uploaded yet (builds 22–28 were steps; 27's widget showed "Couldn't add widget"). Before uploading: complete **Health Connect permissions** and update **Data safety** in Play Console (see store/README.md).
 
 **Workouts**
 - **Starting guess:** an exercise you've never logged gets a light first weight from your body weight and the exercise (for example about 0.5× body weight on squats, 0.15× per dumbbell on presses), labelled "Starting guess". Typing your own weight replaces it.
 - **Warm-up sets** for main lifts: the empty bar or about 50%, then 70% and 85% of the top set, shown as tappable chips until the first working set. Not logged, not counted. Skipped for light non-barbell lifts.
 - **Rest time by type:** barbell main lifts 2:30, other main lifts 2:00, bodyweight/assisted/carries 1:30, timed holds 1:00, the rest 1:15. After −15s/+15s the rest bar offers "Always rest … on this exercise".
-- **Supersets:** "Superset with the next exercise" in the exercise editor. In a workout you go straight to the partner after each set, rest after both, then back. Labelled in Plan and on the cards.
+- **Supersets:** "Superset with the next exercise" in the exercise editor, or on the day from a card's **Options → Superset with** (today only, or "Keep in plan"). In a workout you go straight to the partner after each set, rest after both, then back. Labelled in Plan and on the cards.
 - Back-off sets on light weights no longer drop by a big step each set.
+
+- **Add an exercise for today:** "+ Add an exercise for today" under the list, or "+ Add an exercise" on the wrap-up screen, picks from the library. It's for today only unless you tick "Also add it to this day in my plan". Its history is kept.
+- **Simpler exercise card:** name, target and rest; the coach line; last time in one short line; warm-ups; sets. Plates per side show only for the set you're loading. Everything else (Do later, Skip, superset, equipment, kg/lb, bar and plate calculator, history, light day) is under **Options**. Shorter notes ("Weight per dumbbell"), and the weight column shows the unit.
 
 **Progress and motivation**
 - **Weekly streak:** weeks in a row with your workout goal met, on the Today card (from 2 weeks) and in Progress.

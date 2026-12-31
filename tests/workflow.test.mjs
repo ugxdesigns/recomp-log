@@ -32,6 +32,7 @@ async function fresh(opts = {}) {
 const wait = (pg, ms = 250) => pg.waitForTimeout(ms);
 const tickAll = async pg => { const n = await pg.locator('#log-cards .cur [data-done]').count(); for (let i = 0; i < n; i++) { await pg.locator('#log-cards .cur [data-done]').nth(i).click(); await wait(pg, 150); } };
 const curName = pg => pg.evaluate(() => (document.querySelector('#log-cards .cur h3') || {}).textContent || '');
+const opts = async pg => { if (!(await pg.locator('#log-cards .cur .ex-more').count())) { await pg.click('#log-cards .cur [data-more]'); await pg.waitForTimeout(250); } };
 const prog = pg => pg.evaluate(() => [...document.querySelectorAll('#fx-prog i')].map(i => i.className));
 
 try {
@@ -46,11 +47,11 @@ try {
     await pg.click('#rest button:has-text("Skip")'); await wait(pg, 350);
     const second = await curName(pg);
     ok(second && second !== first, 'skipping rest moves to the next exercise', second);
-    await pg.click('#log-cards .cur [data-later]'); await wait(pg, 350);
+    await opts(pg); await pg.click('#log-cards .cur [data-later]'); await wait(pg, 350);
     const third = await curName(pg);
     ok(third !== second && (await prog(pg)).at(-1).includes('later'), 'Do later moves on and puts it last (amber)');
     await pg.locator('#log-cards .cur [data-done]').first().click(); await wait(pg, 200);
-    await pg.click('#log-cards .cur [data-skip]'); await wait(pg, 350);
+    await opts(pg); await pg.click('#log-cards .cur [data-skip]'); await wait(pg, 350);
     const fourth = await curName(pg);
     ok(fourth !== third && (await prog(pg)).some(c => c.includes('skip')), 'Skip moves on and marks it skipped');
     await pg.click('#fx-close'); await wait(pg); await pg.click('#tab-body'); await wait(pg); await pg.click('#tab-log'); await wait(pg, 300);
@@ -99,6 +100,27 @@ try {
     ok(!pg.errors.length, 'no page errors with starting guesses', pg.errors.join(' | '));
     await pg.context().close();
   }
+  // ---- Simpler card: options drawer, superset on the day, add an exercise for today ----
+  {
+    const pg = await fresh();
+    await pg.click('#start-btn'); await wait(pg);
+    ok((await pg.locator('#log-cards .cur [data-later]').count()) === 0 && (await pg.locator('#log-cards .cur [data-more]').count()) === 1, 'card shows Options instead of a row of buttons');
+    await opts(pg);
+    ok((await pg.locator('#log-cards .cur .ex-more [data-pair]').count()) > 0, 'Options offers a superset with another exercise today');
+    const A = await curName(pg);
+    await pg.locator('#log-cards .cur [data-pair]').first().click(); await wait(pg, 300);
+    ok(/Superset with/i.test((await pg.locator('#log-cards .cur .ss-tag').allInnerTexts()).join(' ')), 'paired exercise is labelled');
+    await pg.locator('#log-cards .cur [data-done]').first().click(); await wait(pg, 300);
+    ok((await curName(pg)) !== A && (await pg.locator('#rest:not([hidden])').count()) === 0, 'a pairing made today works like a planned superset');
+    await pg.click('#fx-close'); await wait(pg, 300);
+    await pg.click('#log-add [data-addtoday]'); await wait(pg, 300);
+    await pg.fill('#lib-q', 'shrug'); await pg.click('#lib-list .lib-row[data-lib]:has-text("Dumbbell shrug")'); await wait(pg, 500);
+    ok((await pg.locator('#log-cards [data-card] h3:has-text("Dumbbell shrug")').count()) === 1, 'Add an exercise for today puts it in today’s list');
+    const inPlan = await pg.evaluate(() => JSON.parse(localStorage.getItem('recomp-profile-v1')).profile.routine.days.some(d => d.ex.some(e => e.name === 'Dumbbell shrug')));
+    ok(!inPlan, '…without changing the plan');
+    ok(!pg.errors.length, 'no page errors in the new card', pg.errors.join(' | '));
+    await pg.context().close();
+  }
   // ---- New best ----
   {
     const pg = await fresh();
@@ -114,7 +136,7 @@ try {
   {
     const pg = await fresh();
     await pg.click('#start-btn'); await wait(pg);
-    await pg.click('#log-cards .cur [data-hist]'); await wait(pg, 350);
+    await opts(pg); await pg.click('#log-cards .cur [data-hist]'); await wait(pg, 350);
     ok(await pg.locator('#hist-sheet').isVisible() && (await pg.locator('#hist-body li').count()) > 0, 'History opens with past workouts');
     await pg.context().close();
   }

@@ -12,9 +12,9 @@ function exState(id) {
 // The next exercise to do: the next one still to do after `fromId`, then any earlier one, then ones put off for later. Null = nothing left.
 // The other exercise in this one's superset, as it appears in today's workout (null if none or it's finished).
 function ssPartnerId(exId) {
-  const d = dayPlan(state.day); if (!d || !exId) return null;
-  const me = (d.ex || []).find(x => x.id === baseIdOf(exId)); const p = ssPartnerIn(d, me); if (!p) return null;
-  const id = focusIds().find(x => baseIdOf(x) === p.id);
+  if (!exId) return null;
+  const pb = pairedBase(baseIdOf(exId)); if (!pb) return null;
+  const id = focusIds().find(x => baseIdOf(x) === pb);
   return id && exState(id) === 'todo' ? id : null;
 }
 function setsDone(id) { const ex = R.ex[id]; if (!ex) return 0; return cardCtx(ex, isDeload(state.date, G)).doneN; }
@@ -107,7 +107,8 @@ function applyFocus() {
   if (ui.wrap) {
     const laterL = ids.filter(x => exState(x) === 'later'), todoL = ids.filter(x => exState(x) === 'todo');
     html = (todoL.length + laterL.length ? '<div class="card wrap-left"><b>Not done yet</b>' + todoL.concat(laterL).map(x => '<div class="wl-row"><span>' + esc(R.ex[x].name) + (exState(x) === 'later' ? ' <small class="muted">· later</small>' : '') + '</span><button type="button" class="btn ghost later-btn now" data-fx="go" data-id="' + esc(baseIdOf(x)) + '">Do now</button></div>').join('') + '<p class="muted small" style="margin:8px 0 0">Finish anyway and these stay unlogged for today.</p></div>' : '')
-      + '<button type="button" class="btn big" data-fx="finish">Finish workout</button>';
+      + '<button type="button" class="btn big" data-fx="finish">Finish workout</button>'
+      + '<p class="fx-end"><button type="button" class="linklike" data-addtoday="1">+ Add an exercise</button></p>';
   } else if (nx) {
     const go = curSt !== 'todo';
     html = '<button type="button" class="btn big' + (go ? '' : ' alt') + '" data-fx="go" data-id="' + esc(baseIdOf(nx)) + '">Next: ' + esc(R.ex[nx].name || 'Next exercise') + ' ›</button>'

@@ -13,7 +13,9 @@ function goalFrom(g, bodyUnit, deloadEvery, fallback) {
 function applyRole() {
   const rt = (state.profile && state.profile.routine) || {};
   const days = rt.days || [];
-  R = { days: days, ex: indexRoutine(days), retired: rt.retired || [] };
+  // `extras`: exercises added for a single day's workout. They aren't in any day, but need a definition for logging and Progress.
+  const extras = rt.extras || [];
+  R = { days: days, ex: indexRoutine(extras.length ? days.concat([{ key: '_extras', ex: extras }]) : days), retired: rt.retired || [], extras: extras };
   const p = state.profile || {};
   G = goalFrom(p.goal, p.bodyUnit, p.deloadEvery);
 }

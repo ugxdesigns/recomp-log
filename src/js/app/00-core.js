@@ -20,7 +20,7 @@ const state = {
   profile: null, sessions: {}, body: {},
   view: 'log', day: null, dayManual: false, date: todayIso(), dateManual: false, today: todayIso(), progressEx: null, progressGroup: 'all', loaded: {},
 };
-const ui = { active: {}, expanded: {}, editEx: null, openDays: {}, goalOpen: false, swapNotes: {}, focusName: false, barOpen: {}, padOpen: {}, appOpen: false, howOpen: false, helpOpen: false, pendingFocus: null, fId: null, wrap: false, remOpen: false, focus: false, fIdx: 0, finished: false, flash: '', authPage: 'start', authBusy: false, migrated: false };
+const ui = { active: {}, expanded: {}, editEx: null, openDays: {}, goalOpen: false, swapNotes: {}, focusName: false, barOpen: {}, padOpen: {}, appOpen: false, howOpen: false, helpOpen: false, pendingFocus: null, more: {}, fId: null, wrap: false, remOpen: false, focus: false, fIdx: 0, finished: false, flash: '', authPage: 'start', authBusy: false, migrated: false };
 let db = null;
 let R = { days: PLAN, ex: EXERCISES, retired: [] };
 let G = OWNER_GOAL;

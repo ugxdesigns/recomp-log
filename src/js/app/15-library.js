@@ -68,8 +68,9 @@ function renderLibList() {
 function openLibrary(mode, di, ei) {
   lib.mode = mode; lib.di = di; lib.ei = ei; lib.q = ''; lib.g = '';
   const sh = $('#lib-sheet');
-  $('#lib-h').textContent = mode === 'swap' ? 'Swap for…' : 'Add an exercise';
-  $('#lib-note').textContent = mode === 'swap' ? 'The old exercise’s history stays under Progress.' : 'Sets, reps and type are filled in. You can change them after.';
+  $('#lib-h').textContent = mode === 'swap' ? 'Swap for…' : mode === 'today' ? 'Add to today' : 'Add an exercise';
+  $('#lib-note').textContent = mode === 'swap' ? 'The old exercise’s history stays under Progress.' : mode === 'today' ? 'Just for today’s workout. Sets and reps are filled in.' : 'Sets, reps and type are filled in. You can change them after.';
+  $('#lib-keep-l').hidden = mode !== 'today'; $('#lib-keep').checked = false;
   $('#lib-q').value = '';
   $('#lib-groups').innerHTML = '<button type="button" data-lib-g="" aria-pressed="true">All</button>' + MUSCLES.filter(m => m[0] !== 'other').map(m => '<button type="button" data-lib-g="' + m[0] + '" aria-pressed="false">' + esc(m[1]) + '</button>').join('');
   renderLibList();
@@ -82,8 +83,9 @@ function closeLibrary() {
   setTimeout(() => { sh.hidden = true; }, reduceMotion() ? 0 : 180);
 }
 function pickLibrary(e, customName) {
-  const di = lib.di, ei = lib.ei, mode = lib.mode; closeLibrary();
+  const di = lib.di, ei = lib.ei, mode = lib.mode, keep = $('#lib-keep').checked; closeLibrary();
   const id = newId('x');
+  if (mode === 'today') { addToToday(e ? fromLibrary(e, id) : { id: id, name: customName || 'Extra exercise', sets: 3, lo: 8, hi: 12, load: 'machine', kind: 'straight', step: TYPES.machine.step }, keep); return; }
   if (mode === 'swap') {
     mutateRoutine(r => {
       const old = r.days[di].ex[ei]; retire(r, old);
@@ -100,7 +102,19 @@ function pickLibrary(e, customName) {
   renderPlan();
   const row = document.querySelector('#plan-root [data-exid="' + CSS.escape(id) + '"]'); if (row) row.scrollIntoView({ block: 'center' });
 }
+// An exercise added during a workout: today only (kept in routine.extras so its history has a name), or into the day's plan.
+function addToToday(ex, keep) {
+  const di = R.days.findIndex(d => d.key === state.day);
+  mutateRoutine(r => { if (keep && di !== -1) r.days[di].ex.push(ex); else r.extras = (r.extras || []).filter(x => x.id !== ex.id).concat([ex]); }, false);
+  applyRole();
+  if (!keep) updateSession(sess => { sess.add = (sess.add || []).filter(x => x !== ex.id).concat([ex.id]); });
+  ui.expanded[ex.id] = true; logSig = '';
+  if (ui.focus) { focusOn(ex.id); return; }
+  renderLog(true);
+  const el = document.querySelector('#log-cards [data-card="' + CSS.escape(ex.id) + '"]'); if (el) el.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' });
+}
 function bindLibrary() {
+  document.addEventListener('click', ev => { if (ev.target.closest('[data-addtoday]')) openLibrary('today', R.days.findIndex(d => d.key === state.day), -1); });
   const sh = $('#lib-sheet');
   sh.addEventListener('click', ev => {
     if (ev.target.closest('[data-sheet-close]')) { closeLibrary(); return; }

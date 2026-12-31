@@ -18,7 +18,8 @@ BUILT FOR THE GYM FLOOR
 • Dark mode that follows your phone
 • One exercise at a time: skip one or save it for later, and the workout moves on
 • Warm-up sets for your main lifts, and a sensible starting weight for anything new
-• Supersets: two exercises back to back, with the rest in the right place
+• Supersets: two exercises back to back, planned or made on the day
+• Feel like one more? Add an exercise to today's workout
 • Wrap-up at the end: rate the workout and flag anything that hurt
 
 SEE YOUR PROGRESS
