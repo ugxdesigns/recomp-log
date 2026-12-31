@@ -79,6 +79,12 @@ jobs:
             "$V" "${{ github.run_number }}" "${{ github.sha }}" "${{ github.ref_name }}" "$(date -u +'%Y-%m-%d %H:%M UTC')" \
             "${{ github.server_url }}" "${{ github.repository }}" "${{ github.run_id }}" > out/BUILD-INFO.txt
 
+      - name: Check the widget layout
+        run: |
+          # Home-screen widgets can only use these view types; anything else shows "Couldn't add widget".
+          bad=$(grep -ohE '<[A-Za-z.]+' android/app/src/main/res/layout/widget_*.xml | tr -d '<' | sort -u | grep -v -x -E 'FrameLayout|LinearLayout|RelativeLayout|GridLayout|TextView|ImageView|ImageButton|Button|ProgressBar|Chronometer|TextClock|AnalogClock|ListView|GridView|StackView|ViewFlipper|AdapterViewFlipper|CheckBox|RadioButton|RadioGroup|Switch|ViewStub|merge|include' || true)
+          if [ -n "$bad" ]; then echo "::error::Widget layout uses view types widgets can't show: $bad"; exit 1; fi
+
       - name: Check Android permissions
         run: |
           # Health Connect: only weight and body fat may be requested (Play reviews every health permission).

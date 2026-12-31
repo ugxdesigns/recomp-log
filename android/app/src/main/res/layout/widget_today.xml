@@ -39,7 +39,8 @@
         android:textColor="#D9E4FF"
         android:textSize="13sp" />
 
-    <View
+    <!-- Spacer. Widgets may only use certain view types (no plain View), so this is an empty FrameLayout. -->
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1" />

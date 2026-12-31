@@ -16,7 +16,7 @@ The full list of builds (date, commit, result, download link) is in [`releases/R
 
 ## 1.3.0 (smoother start, smarter workouts)
 
-Build 27 · ready to upload to closed testing (builds 22–26 were steps). Before uploading: complete **Health Connect permissions** and update **Data safety** in Play Console (see store/README.md).
+Build 28 · ready to upload to closed testing (builds 22–27 were steps; 27's widget showed "Couldn't add widget"). Before uploading: complete **Health Connect permissions** and update **Data safety** in Play Console (see store/README.md).
 
 **Workouts**
 - **Starting guess:** an exercise you've never logged gets a light first weight from your body weight and the exercise (for example about 0.5× body weight on squats, 0.15× per dumbbell on presses), labelled "Starting guess". Typing your own weight replaces it.
@@ -30,7 +30,7 @@ Build 27 · ready to upload to closed testing (builds 22–26 were steps). Befor
 - **Last week recap** on Today for the first days of a new week: workouts against goal, sets, new bests, streak and weight change. Dismiss with "Got it".
 
 **Android**
-- **Home-screen widget** "Today's workout": your next workout, this week's count and your streak; tap to open the app.
+- **Home-screen widget** "Today's workout": your next workout, this week's count and your streak; tap to open the app. (Build 28 fixes "Couldn't add widget" from build 27: the layout used a view type widgets can't show; every build now checks for this.)
 - **Health Connect (optional):** Body → Health Connect brings in weight and body fat from a smart scale or other apps (last 30 days on first connect, then whenever you open the app). Read-only; never overwrites weigh-ins you typed. Only the weight and body-fat permissions are requested.
 - **Crash reports** (Firebase Crashlytics), on by default, can be turned off in Profile → Troubleshooting. Technical details only, never your log. Privacy policy updated.
 
