@@ -22,6 +22,7 @@ The build number is the GitHub Actions run number. Play uses it as the version c
 
 | Build | Date | Version | Commit | Result | What it was | Status |
 |---|---|---|---|---|---|---|
+| 21 | 31 Dec 2026 | 1.2.0 | `5961edb` | ✅ | Build setup only: actions moved to Node 24, privacy pages split into their own workflow. App unchanged from 20 | not needed; keep using 20 · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52881863095) |
 | 20 | 30 Dec 2026 | 1.2.0 | `4137728` | ✅ | Same code as 19, started by hand; built on its second attempt after hours in GitHub's queue. The privacy-page step failed on a GitHub hiccup; the live privacy page didn't change and is fine | **use for 1.2.0** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52817679119) |
 | 19 | 30 Dec 2026 | 1.2.0 | — | ⛔ | Exercise library, exercise history, new bests, reminders, goal line for any goal (also the Send feedback card). Stuck in GitHub's queue for an hour, then cancelled | cancelled, no file · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52808654568) |
 | 18 | 30 Dec 2026 | 1.1.1 | — | ⛔ | Send feedback card. Stuck in GitHub's queue after an Actions incident, then cancelled; the change ships in 1.2.0 | cancelled, no file · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52807286472) |
