@@ -30,6 +30,9 @@ jobs:
       - name: Test the suggestion engine
         run: npm test
 
+      - name: Test the main screens in Chrome
+        run: npm run test:workflow
+
       - name: Check the Firebase config
         run: |
           if [ ! -f android/app/google-services.json ]; then

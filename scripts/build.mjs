@@ -19,7 +19,16 @@ fs.rmSync(www, { recursive: true, force: true });
 fs.mkdirSync(path.join(www, 'fonts'), { recursive: true });
 
 const copy = (from, to) => fs.copyFileSync(path.join(root, from), path.join(www, to));
-let html = fs.readFileSync(path.join(root, 'src/index.html'), 'utf8');
+// The app is written as separate files (src/css, src/js/engine.js, src/js/app/*.js, in file-name order)
+// and put together here into one page. The app files share one private scope, as they always did.
+const read = f => fs.readFileSync(path.join(root, f), 'utf8');
+const appFiles = fs.readdirSync(path.join(root, 'src/js/app')).filter(f => f.endsWith('.js')).sort();
+const appJs = "(function () {\n'use strict';\n" + appFiles.map(f => '// ==== ' + f + ' ====\n' + read('src/js/app/' + f)).join('\n') + '\ninit();\n})();';
+let html = read('src/index.html');
+for (const [mark, body] of [['/*@STYLES*/', read('src/css/app.css')], ['/*@ENGINE*/', read('src/js/engine.js')], ['/*@APP*/', appJs]]) {
+  if (!html.includes(mark)) throw new Error('Missing ' + mark + ' in src/index.html');
+  html = html.replace(mark, () => body);
+}
 html = html.replace("const APP_VERSION = '1.0.0';", "const APP_VERSION = '" + cfg.versionName + "';");
 html = html.replace("const APP_BUILD = '';", "const APP_BUILD = '" + (process.env.GITHUB_RUN_NUMBER || '') + "';");
 html = html.replace("const CONTACT_EMAIL = '';", "const CONTACT_EMAIL = " + JSON.stringify(email) + ";");

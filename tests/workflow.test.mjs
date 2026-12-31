@@ -1,0 +1,129 @@
+// Workflow tests: open the built app (www/) in Chrome and walk through real screens.
+// Run after `node scripts/build.mjs --preview`:  node tests/workflow.test.mjs
+// Uses the Chrome already on the machine (CHROME_PATH, or /usr/bin/google-chrome).
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { chromium } from 'playwright-core';
+
+const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const www = path.join(root, 'www');
+const SEED = fs.readFileSync(path.join(root, 'tests/fixtures/seed.js'), 'utf8');
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.woff2': 'font/woff2', '.css': 'text/css' };
+const server = http.createServer((req, res) => {
+  const f = path.join(www, decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, '') || 'index.html');
+  if (!f.startsWith(www) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
+  res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
+});
+await new Promise(r => server.listen(0, '127.0.0.1', r));
+const APP_URL = 'http://127.0.0.1:' + server.address().port + '/index.html';
+
+let fails = 0, passes = 0;
+const ok = (cond, name, extra) => { if (cond) { passes++; console.log('ok   ' + name); } else { fails++; console.log('FAIL ' + name + (extra ? ' :: ' + extra : '')); } };
+
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+async function fresh(opts = {}) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: opts.dark ? 'dark' : 'light' });
+  const pg = await ctx.newPage();
+  pg.errors = []; pg.on('pageerror', e => pg.errors.push(String(e)));
+  await pg.goto(APP_URL); await pg.evaluate(SEED); await pg.reload(); await pg.waitForTimeout(700);
+  return pg;
+}
+const wait = (pg, ms = 250) => pg.waitForTimeout(ms);
+const tickAll = async pg => { const n = await pg.locator('#log-cards .cur [data-done]').count(); for (let i = 0; i < n; i++) { await pg.locator('#log-cards .cur [data-done]').nth(i).click(); await wait(pg, 150); } };
+const curName = pg => pg.evaluate(() => (document.querySelector('#log-cards .cur h3') || {}).textContent || '');
+const prog = pg => pg.evaluate(() => [...document.querySelectorAll('#fx-prog i')].map(i => i.className));
+
+try {
+  // ---- Workout flow: one exercise at a time, rest wait, later/skip, resume, wrap-up ----
+  {
+    const pg = await fresh();
+    await pg.click('#start-btn'); await wait(pg);
+    const first = await curName(pg);
+    ok(first && (await pg.locator('#view-log.focus').count()) === 1, 'Start workout opens the first exercise', first);
+    await tickAll(pg); await wait(pg, 300);
+    ok((await curName(pg)) === first && (await pg.locator('.fx-wait').count()) === 1, 'finished exercise waits for the rest timer');
+    await pg.click('#rest button:has-text("Skip")'); await wait(pg, 350);
+    const second = await curName(pg);
+    ok(second && second !== first, 'skipping rest moves to the next exercise', second);
+    await pg.click('#log-cards .cur [data-later]'); await wait(pg, 350);
+    const third = await curName(pg);
+    ok(third !== second && (await prog(pg)).at(-1).includes('later'), 'Do later moves on and puts it last (amber)');
+    await pg.locator('#log-cards .cur [data-done]').first().click(); await wait(pg, 200);
+    await pg.click('#log-cards .cur [data-skip]'); await wait(pg, 350);
+    const fourth = await curName(pg);
+    ok(fourth !== third && (await prog(pg)).some(c => c.includes('skip')), 'Skip moves on and marks it skipped');
+    await pg.click('#fx-close'); await wait(pg); await pg.click('#tab-body'); await wait(pg); await pg.click('#tab-log'); await wait(pg, 300);
+    await pg.click('#start-btn'); await wait(pg);
+    ok((await curName(pg)) === fourth, 'Resume returns to the same exercise', await curName(pg));
+    await pg.click('#fx-after [data-fx="wrap"]'); await wait(pg, 350);
+    ok(await pg.locator('#log-rate .rate').isVisible(), 'End workout now shows the wrap-up with the rating');
+    ok((await pg.locator('#fx-after .wl-row').count()) >= 1, 'wrap-up lists what is not done yet');
+    await pg.click('#fx-after [data-fx="finish"]'); await wait(pg, 300);
+    ok((await pg.locator('#view-log.focus').count()) === 0, 'Finish workout leaves the workout');
+    ok(!pg.errors.length, 'no page errors in the workout flow', pg.errors.join(' | '));
+    await pg.context().close();
+  }
+  // ---- New best ----
+  {
+    const pg = await fresh();
+    await pg.click('#start-btn'); await wait(pg);
+    const w = pg.locator('#log-cards .cur [data-f="w"]').first(); await w.fill('60'); await w.dispatchEvent('input'); await wait(pg, 150);
+    await tickAll(pg); await wait(pg, 300);
+    ok((await pg.locator('#fx-after .pr-banner').count()) === 1, 'a heavier top set shows the New best banner');
+    ok(/New best/.test(await pg.innerText('#log-cards .cur .ex-status')), 'card status says New best');
+    ok(!pg.errors.length, 'no page errors with new bests', pg.errors.join(' | '));
+    await pg.context().close();
+  }
+  // ---- History sheet ----
+  {
+    const pg = await fresh();
+    await pg.click('#start-btn'); await wait(pg);
+    await pg.click('#log-cards .cur [data-hist]'); await wait(pg, 350);
+    ok(await pg.locator('#hist-sheet').isVisible() && (await pg.locator('#hist-body li').count()) > 0, 'History opens with past workouts');
+    await pg.context().close();
+  }
+  // ---- Exercise library: add, custom, swap ----
+  {
+    const pg = await fresh();
+    const lastEx = () => pg.evaluate(() => { const d = JSON.parse(localStorage.getItem('recomp-profile-v1')).profile.routine.days[1].ex; return d[d.length - 1]; });
+    await pg.click('#tab-plan'); await wait(pg); await pg.click('#plan-root details.day-acc:nth-of-type(2) > summary'); await wait(pg);
+    await pg.click('#plan-root details[open] [data-ract="ex-add"]'); await wait(pg, 350);
+    ok((await pg.locator('#lib-list .lib-row').count()) > 80, 'library lists 80+ exercises');
+    await pg.fill('#lib-q', 'barbell row'); await wait(pg);
+    await pg.click('#lib-list .lib-row[data-lib]:has-text("Barbell row")'); await wait(pg, 400);
+    const a = await lastEx();
+    ok(a.name === 'Barbell row' && a.load === 'barbell' && a.kind === 'main', 'picking from the library adds it with its settings', JSON.stringify(a));
+    await pg.click('#plan-root details[open] [data-ract="ex-add"]'); await wait(pg, 300);
+    await pg.fill('#lib-q', 'zercher squat'); await pg.click('#lib-list [data-lib-custom]'); await wait(pg, 400);
+    ok((await lastEx()).name === 'zercher squat', 'Add … as your own makes a custom exercise');
+    ok(!pg.errors.length, 'no page errors in the library', pg.errors.join(' | '));
+    await pg.context().close();
+  }
+  // ---- Profile: feedback, troubleshooting, reminders ----
+  {
+    const pg = await fresh();
+    await pg.evaluate(() => { window.NativeApp.native = true; window.NativeApp.setReminders = async l => { window.__rem = l; return 'ok'; }; window.NativeApp.alertStatus = async () => ({ notify: true, exact: true }); });
+    await pg.click('#tab-profile'); await wait(pg);
+    await pg.click('details[data-acc="rem"] > summary'); await wait(pg);
+    await pg.click('[data-rem="train"] [data-rem-on]'); await wait(pg, 350);
+    const rem = await pg.evaluate(() => window.__rem || []);
+    ok(rem.length === 5 && rem.every(r => r.title === 'Training day'), 'turning on training reminders schedules 5 days', JSON.stringify(rem.map(r => r.weekday)));
+    ok((await pg.locator('details[data-acc="help"]').count()) === 1, 'Troubleshooting is in Profile');
+    ok(!pg.errors.length, 'no page errors in Profile', pg.errors.join(' | '));
+    await pg.context().close();
+  }
+  // ---- Dark mode renders ----
+  {
+    const pg = await fresh({ dark: true });
+    await pg.click('#start-btn'); await wait(pg);
+    ok((await pg.locator('#log-cards .cur').count()) === 1 && !pg.errors.length, 'dark mode workout renders', pg.errors.join(' | '));
+    await pg.context().close();
+  }
+} catch (e) {
+  fails++; console.log('FAIL test crashed :: ' + (e && e.stack || e));
+} finally {
+  await browser.close(); server.close();
+}
+console.log(fails ? fails + ' FAILED, ' + passes + ' passed' : 'ALL PASS (' + passes + ')');
+process.exit(fails ? 1 : 0);

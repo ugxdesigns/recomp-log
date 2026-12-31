@@ -2,14 +2,18 @@
 
 A workout log that suggests the weight and reps for every set. Everything stays on the phone.
 
-The app is a single web page (`src/index.html`) packaged as an Android app with [Capacitor](https://capacitorjs.com).
+The app is a web page put together from the files in `src/` and packaged as an Android app with [Capacitor](https://capacitorjs.com).
 GitHub Actions builds the signed files for Google Play, so nothing needs to be installed on your computer.
 
 ## What's where
 
 | Path | What it is |
 |---|---|
-| `src/index.html` | The whole app (screens, suggestions engine, charts). |
+| `src/index.html` | The page's HTML; `scripts/build.mjs` fills in the styles and scripts below. |
+| `src/css/app.css` | All styles. |
+| `src/js/engine.js` | The suggestion engine (weights, reps, progress). Tested by `tests/engine.test.cjs`. |
+| `src/js/app/*.js` | The app, one file per area (workout, rest timer, progress, body, plan, profile, library…), joined in file-name order. |
+| `tests/` | `npm test` (engine) and `npm run test:workflow` (real screens in Chrome). Both run in every build. |
 | `src/native.js` | Bridge to Android: lock-screen rest timer, keep-screen-on, backup sharing. |
 | `src/privacy.html` | Privacy policy (shown in the app and published to GitHub Pages by `.github/workflows/pages.yml`, only when it changes). |
 | `android/app/src/main/java/com/recomplog/app/RestTimerPlugin.java` | The lock-screen countdown notification. |
@@ -34,7 +38,7 @@ For a release users will notice, bump `versionName` in `app.config.json` too, an
 
 ## Releasing an update
 
-Edit `src/index.html`, commit to `main`, wait for the build, then upload the new `.aab` in Play Console under the same track.
+Edit the files in `src/`, run `npm test` and `npm run test:workflow`, commit to `main`, wait for the build, then upload the new `.aab` in Play Console under the same track.
 
 ## Try it in a browser
 

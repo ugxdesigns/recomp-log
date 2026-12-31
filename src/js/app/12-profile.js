@@ -1,0 +1,145 @@
+// ---------- Profile tab ----------
+function goalCardHtml() {
+  const m = myGoal(), g = m.goal, u = m.bodyUnit;
+  const wv = kg => kg == null ? '' : String(Math.round(fromKg(kg, u) * 100) / 100);
+  const goalCard = '<details class="card acc" data-acc="goal"' + (ui.goalOpen ? ' open' : '') + '><summary><span><b>Goal and dates</b><small>' + esc(goalSummary()) + '</small></span></summary>'
+    + '<form id="goal-form" class="stack" novalidate style="margin-top:12px"><div class="form2">'
+    + '<label for="g-name">Name<input id="g-name" type="text" maxlength="30" value="' + esc(m.name || '') + '"></label>'
+    + '<label for="g-dir">Goal<select id="g-dir">' + [['lose', 'Lose fat'], ['gain', 'Build muscle'], ['maintain', 'Maintain and get stronger']].map(o => '<option value="' + o[0] + '"' + ((g.direction || 'lose') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label>'
+    + '<label for="g-bu">Body weight unit<select id="g-bu"><option value="kg"' + (u === 'kg' ? ' selected' : '') + '>kg</option><option value="lb"' + (u === 'lb' ? ' selected' : '') + '>lb</option></select></label>'
+    + '<label for="g-sd">Start date<input id="g-sd" type="date" value="' + esc(g.startDate || '') + '"></label>'
+    + '<label for="g-td">Target date<input id="g-td" type="date" value="' + esc(g.targetDate || '') + '"></label>'
+    + '<label for="g-sw">Starting weight<input id="g-sw" type="text" inputmode="decimal" value="' + wv(g.startWeight) + '"></label>'
+    + '<label for="g-tw">Target weight<input id="g-tw" type="text" inputmode="decimal" value="' + wv(g.targetWeight) + '" placeholder="optional"></label>'
+    + '<label for="g-bf">Target body fat %<input id="g-bf" type="text" inputmode="decimal" value="' + (g.targetBf || '') + '" placeholder="optional"></label>'
+    + '</div><label class="ed-flags"><input type="checkbox" id="g-deload"' + (m.deloadEvery === 0 ? '' : ' checked') + '> Deload every 6th week (fewer sets, about 10% lighter)</label>'
+    + '<div class="selrow"><button class="btn" type="submit">Save</button><span class="status-line" id="g-status" aria-live="polite" style="margin:0"></span></div></form></details>';
+  return goalCard;
+}
+function themePref() { try { const t = localStorage.getItem('recomp-theme'); return t === 'light' || t === 'dark' ? t : 'auto'; } catch (e) { return 'auto'; } }
+function setTheme(t) {
+  try { if (t === 'auto') localStorage.removeItem('recomp-theme'); else localStorage.setItem('recomp-theme', t); } catch (e) {}
+  if (t === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t);
+  if (NA && NA.setBars) NA.setBars(t);
+}
+function renderProfile() {
+  const root = $('#profile-root');
+  if (!state.role || !state.profile) { root.innerHTML = ''; return; }
+  const u = state.user, nm = (state.profile.name || (u && u.name) || '').trim();
+  const initial = (nm || (u && u.email) || 'R').charAt(0).toUpperCase();
+  const logged = Object.keys(state.sessions).filter(k => hasLogged(state.sessions[k])).length;
+  const ws = weighIns(state.body);
+  const th = themePref();
+  root.innerHTML = '<div class="card prof-head"><span class="av big">' + esc(initial) + '</span><div><h2>' + esc(nm || 'Your profile') + '</h2><div class="muted small">'
+    + (signedIn() ? esc(u.email) + '<br><span class="ok-dot">●</span> Synced to your account' : 'Saved on this phone only · <button type="button" class="linklike" data-acc-open>Sign in to back up</button>') + '</div></div></div>'
+    + '<div class="stat-row"><div class="stat"><b class="num">' + logged + '</b><span>workouts</span></div><div class="stat"><b class="num">' + ws.length + '</b><span>weigh-ins</span></div><div class="stat"><b class="num">' + R.days.length + '</b><span>training days</span></div></div>'
+    + goalCardHtml()
+    + '<div class="card"><div class="set-line"><div><b>Appearance</b><small>Dark mode can follow your phone</small></div><div class="seg" role="group" aria-label="Theme">'
+    + [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']].map(o => '<button type="button" data-theme-set="' + o[0] + '" aria-pressed="' + (th === o[0]) + '">' + o[1] + '</button>').join('') + '</div></div></div>'
+    + appCard()
+    + remCardHtml()
+    + howToHtml()
+    + helpCard();
+  if (ui.helpOpen) updateAlertStatus();
+}
+function bindProfile() {
+  $('#profile-root').addEventListener('click', e => { if (e.target.closest('[data-acc-open]')) { ui.appOpen = true; renderProfile(); const d = $('#profile-root details[data-acc="app"]'); if (d) d.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' }); } });
+  const root = $('#profile-root');
+  root.addEventListener('toggle', e => {
+    const d = e.target;
+    if (d.matches && d.matches('details[data-acc="goal"]')) ui.goalOpen = d.open;
+    if (d.matches && d.matches('details[data-acc="howto"]')) ui.howOpen = d.open;
+  }, true);
+  root.addEventListener('click', e => {
+    const t = e.target.closest('[data-theme-set]');
+    if (t) { setTheme(t.dataset.themeSet); renderProfile(); return; }
+    if (e.target.closest('[data-tips="reset"]')) { tipsReset(); flashNotice('The guide and tips will show again on Today.'); }
+  });
+  root.addEventListener('submit', e => {
+    if (e.target.id !== 'goal-form') return;
+    e.preventDefault();
+    const st = $('#g-status');
+    const nu = $('#g-bu').value;
+    const sw = parseNum($('#g-sw').value), tw = parseNum($('#g-tw').value), bf = parseNum($('#g-bf').value);
+    const dir = $('#g-dir').value, sd = $('#g-sd').value, td = $('#g-td').value;
+    if (sw == null || toKg(sw, nu) < 30 || toKg(sw, nu) > 250) { st.textContent = 'Enter a starting weight in ' + nu + '.'; return; }
+    if (!sd || !td || td <= sd) { st.textContent = 'The target date must come after the start date.'; return; }
+    const goal = { direction: dir, startWeight: +toKg(sw, nu).toFixed(4), targetWeight: dir === 'maintain' || tw == null ? null : +toKg(tw, nu).toFixed(4), startDate: sd, targetDate: td, targetBf: bf || null };
+    saveGoal(goal, nu, $('#g-deload').checked ? 6 : 0, ($('#g-name').value || '').trim().slice(0, 30));
+    state.dayManual = false;
+    st.textContent = 'Saved.';
+    renderHeader(); setTitle(state.view);
+  });
+}
+
+// ---------- Reminders (this phone only) ----------
+const REM_KEY = 'recomp-reminders';
+const WEEK = [[2, 'M', 'Monday'], [3, 'T', 'Tuesday'], [4, 'W', 'Wednesday'], [5, 'T', 'Thursday'], [6, 'F', 'Friday'], [7, 'S', 'Saturday'], [1, 'S', 'Sunday']];
+function remGet() {
+  let r = null; try { r = JSON.parse(localStorage.getItem(REM_KEY) || 'null'); } catch (e) {}
+  r = r || {};
+  return { train: Object.assign({ on: false, days: [2, 3, 5, 6, 7], time: '17:30' }, r.train), weigh: Object.assign({ on: false, days: [2, 4, 6], time: '07:30' }, r.weigh) };
+}
+function remSet(r) { try { localStorage.setItem(REM_KEY, JSON.stringify(r)); } catch (e) {} }
+// Re-schedules from the saved settings; the training reminder names the workout that's up next.
+async function applyReminders(ask) {
+  if (!NA || !NA.native || !NA.setReminders) return 'unavailable';
+  const r = remGet(), list = [];
+  const hm = t => { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); return m ? [+m[1], +m[2]] : [8, 0]; };
+  const next = R.days.length && state.profile ? dayPlan(pickDay(state.sessions, todayIso(), R.days, G.start)) : null;
+  if (r.train.on) { const t = hm(r.train.time); r.train.days.forEach(d => list.push({ id: 3000 + d, title: 'Training day', body: next ? 'Up next: ' + (next.name || 'your workout') + '. Open Recomp Log to start.' : 'Open Recomp Log to start your workout.', weekday: d, hour: t[0], minute: t[1] })); }
+  if (r.weigh.on) { const t = hm(r.weigh.time); r.weigh.days.forEach(d => list.push({ id: 3010 + d, title: 'Weigh-in', body: 'Step on the scale before breakfast and log it under Body.', weekday: d, hour: t[0], minute: t[1] })); }
+  try { return await NA.setReminders(list, !!ask); } catch (e) { return 'error'; }
+}
+function remRowHtml(k, title, sub) {
+  const r = remGet()[k];
+  return '<div class="rem" data-rem="' + k + '"><label class="rem-top"><span><b>' + title + '</b><small>' + sub + '</small></span><input type="checkbox" class="switch" data-rem-on' + (r.on ? ' checked' : '') + ' aria-label="' + title + '"></label>'
+    + (r.on ? '<div class="rem-days" role="group" aria-label="Days">' + WEEK.map(w => '<button type="button" data-rem-day="' + w[0] + '" aria-pressed="' + (r.days.indexOf(w[0]) !== -1) + '" aria-label="' + w[2] + '">' + w[1] + '</button>').join('') + '</div>'
+      + '<label class="rem-time">At <input type="time" class="in" data-rem-time value="' + esc(r.time) + '"></label>' : '')
+    + '</div>';
+}
+function remCardHtml() {
+  return '<details class="card acc" data-acc="rem"' + (ui.remOpen ? ' open' : '') + '><summary><span><b>Reminders</b><small>' + esc(remSummary()) + '</small></span></summary><div class="stack" style="margin-top:12px">'
+    + remRowHtml('train', 'Training days', 'A nudge with the workout that’s up next')
+    + remRowHtml('weigh', 'Weigh-ins', 'Mornings, before breakfast')
+    + (NA && NA.native ? '' : '<p class="muted small" style="margin:0">Reminders work in the Android app.</p>')
+    + '<p class="muted small" id="rem-status" style="margin:0"></p></div></details>';
+}
+function remSummary() { const r = remGet(); const on = [r.train.on && 'training days', r.weigh.on && 'weigh-ins'].filter(Boolean); return on.length ? 'On for ' + on.join(' and ') : 'Off'; }
+async function remChanged(ask) {
+  const res = await applyReminders(ask);
+  const st = $('#rem-status');
+  if (st) st.textContent = res === 'denied' ? 'Notifications are off for Recomp Log. Turn them on in Troubleshooting below, then try again.' : res === 'error' ? 'Couldn’t set the reminders. Try again.' : '';
+  const sm = document.querySelector('details[data-acc="rem"] summary small'); if (sm) sm.textContent = remSummary();
+}
+function bindReminders() {
+  // Keep the training reminder's "Up next" current: refresh it whenever the app goes to the background.
+  document.addEventListener('visibilitychange', () => { if (document.hidden && state.profile) { const r = remGet(); if (r.train.on || r.weigh.on) applyReminders(false); } });
+  const root = $('#profile-root');
+  root.addEventListener('change', e => {
+    const box = e.target.closest('[data-rem]'); if (!box) return;
+    const k = box.dataset.rem, r = remGet();
+    if (e.target.matches('[data-rem-on]')) { r[k].on = e.target.checked; remSet(r); renderProfile(); remChanged(true); }
+    else if (e.target.matches('[data-rem-time]')) { r[k].time = e.target.value || r[k].time; remSet(r); remChanged(false); }
+  });
+  root.addEventListener('click', e => {
+    const b = e.target.closest('[data-rem-day]'); if (!b) return;
+    const k = b.closest('[data-rem]').dataset.rem, r = remGet(), d = +b.dataset.remDay;
+    const has = r[k].days.indexOf(d) !== -1;
+    if (has && r[k].days.length === 1) return;
+    r[k].days = has ? r[k].days.filter(x => x !== d) : r[k].days.concat([d]).sort();
+    remSet(r); b.setAttribute('aria-pressed', String(!has)); remChanged(false);
+  });
+  root.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('details[data-acc="rem"]')) ui.remOpen = e.target.open; }, true);
+}
+
+// ---------- Guide and tips ----------
+function tipSeen(k) { try { return localStorage.getItem('recomp-tip-' + k) === '1'; } catch (e) { return true; } }
+function tipDone(k) { try { localStorage.setItem('recomp-tip-' + k, '1'); } catch (e) {} }
+function tipsReset() { ['intro', 'focus'].forEach(k => { try { localStorage.removeItem('recomp-tip-' + k); } catch (e) {} }); }
+function renderIntro() {
+  const host = $('#intro-card'); if (!host) return;
+  if (tipSeen('intro') || ui.focus) { host.innerHTML = ''; return; }
+  host.innerHTML = '<section class="card intro"><div class="intro-h"><h3>How Recomp Log works</h3><button type="button" class="linklike" data-tip-close="intro">Got it</button></div>' + introSteps()
+    + '<p class="muted small" style="margin:8px 0 0">More detail any time in Profile → How Recomp Log works.</p></section>';
+}

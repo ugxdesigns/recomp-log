@@ -6,7 +6,8 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "sync": "npm run build && npx cap sync android",
-    "test": "node tests/engine.test.cjs"
+    "test": "node tests/engine.test.cjs",
+    "test:workflow": "node scripts/build.mjs --preview && node tests/workflow.test.mjs"
   },
   "dependencies": {
     "@capacitor-firebase/authentication": "^9.0.0",
@@ -22,6 +23,7 @@
     "@capacitor/assets": "^4.0.0",
     "@capacitor/cli": "^9.2.1",
     "@fontsource/barlow": "^6.0.1",
-    "@fontsource/barlow-condensed": "^6.0.1"
+    "@fontsource/barlow-condensed": "^6.0.1",
+    "playwright-core": "^1.66.1"
   }
 }
