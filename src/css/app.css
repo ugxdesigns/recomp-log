@@ -627,6 +627,15 @@ body.resting:not(.nonav):not(.focusing) .wrap { padding-bottom: calc(var(--bnav-
 .sheet-head h3 { font-size: 22px; text-transform: uppercase; }
 .sheet-note { margin: 0; }
 .hist-btn { margin-left: 6px; }
+.wd-streak { margin-left: 8px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.streak-line { margin: 10px 0 0; font-size: 15px; }
+.recap-h { display: flex; justify-content: space-between; align-items: baseline; }
+.recap-h h3 { margin: 0; font-family: var(--display); text-transform: uppercase; font-size: 20px; }
+.recap-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 8px; margin-top: 10px; }
+.recap-row > div { display: grid; text-align: center; border: 1px solid var(--line); border-radius: 12px; padding: 8px 4px; }
+.recap-row b { font-family: var(--display); font-size: 26px; line-height: 1.1; }
+.recap-row b small { font-size: 15px; color: var(--muted); }
+.recap-row span { font-size: 12px; color: var(--muted); }
 .ss-tag { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); background: var(--accent-wash); padding: 2px 8px; border-radius: 8px; margin: 4px 0 2px; }
 .ex-item.ss { position: relative; }
 .ex-item.ss::before { content: ''; position: absolute; left: -10px; width: 3px; background: var(--accent); border-radius: 2px; }
@@ -739,3 +748,16 @@ a.btn[data-feedback] { text-decoration: none; display: inline-flex; align-items:
 .day-settings .ed-actions { margin-top: 14px; }
 .day-settings .ed-actions .btn { flex: 1 1 auto; }
 .day-actions { margin-top: 14px; padding-top: 4px; }
+
+/* ---- Large system text (Android font size 130%+) ---- */
+.set-row .lab { white-space: normal; }
+.set-head, .set-row { grid-template-columns: minmax(48px, 64px) minmax(0, 1fr) minmax(56px, 68px) 44px; }
+.wctl .in { min-width: 0; flex: 1 1 auto; padding-left: 2px; padding-right: 2px; }
+.set-line { flex-wrap: wrap; }
+.set-line > div { flex: 1 1 180px; min-width: 0; }
+.mtiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mtile { min-width: 0; }
+.mt-top { flex-wrap: wrap; }
+.wtiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.seg { flex-wrap: wrap; }
+.rem-top > span { min-width: 0; flex: 1 1 auto; }

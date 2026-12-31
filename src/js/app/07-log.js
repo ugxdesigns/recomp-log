@@ -98,7 +98,7 @@ function warmupHtml(c) {
   if (!wu.length) return '';
   const key = sessKey() + ':' + ex.id; ui.warm = ui.warm || {}; const done = ui.warm[key] || {};
   return '<div class="warmup" role="group" aria-label="Warm-up sets"><span class="wu-h">Warm-up</span>'
-    + wu.map((x, i) => '<button type="button" class="wu' + (done[i] ? ' on' : '') + '" data-wu="' + i + '" data-wukey="' + esc(key) + '" aria-pressed="' + !!done[i] + '">' + esc(fmtKg(x.w)) + ' × ' + x.r + '</button>').join('')
+    + wu.map((x, i) => '<button type="button" class="wu' + (done[i] ? ' on' : '') + '" data-wu="' + i + '" data-wukey="' + esc(key) + '" aria-pressed="' + !!done[i] + '" aria-label="Warm-up ' + (i + 1) + ': ' + esc(fmtKg(x.w)) + ' ' + esc(c.unit) + ' for ' + x.r + ' reps">' + esc(fmtKg(x.w)) + ' × ' + x.r + '</button>').join('')
     + '<span class="wu-u">' + esc(c.unit) + '</span></div>';
 }
 function cardHtml(ex, deload) {

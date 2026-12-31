@@ -47,6 +47,24 @@ function weekStats(w, look) {
   });
   return { sessions: sessions, total: total, sets: sets, win: win };
 }
+// Streak: weeks in a row (ending last week, plus this week once it's reached) with the weekly workout goal met.
+function weekStreak() {
+  const look = exLookup(), goal = weeklyGoal(), cw = weekOf(todayIso(), G.start) || 0;
+  if (cw < 1) return { weeks: 0, thisMet: false };
+  const met = w => weekStats(w, look).sessions >= goal;
+  let n = 0;
+  for (let w = cw - 1; w >= 1 && met(w); w--) n++;
+  const thisMet = met(cw);
+  return { weeks: n + (thisMet ? 1 : 0), thisMet: thisMet, goal: goal };
+}
+// Last week in numbers, for the recap card on Today.
+function weekRecap(w) {
+  const look = exLookup(), st = weekStats(w, look);
+  let bests = 0; allLifts().forEach(l => l.bests.forEach(b => { if (b.date >= st.win[0] && b.date <= st.win[1]) bests++; }));
+  const ws = Object.keys(state.body).sort().filter(d => d >= st.win[0] && d <= st.win[1]).map(d => state.body[d]).filter(b => b && b.weight > 0);
+  const dw = ws.length >= 2 ? ws[ws.length - 1].weight - ws[0].weight : null;
+  return { st: st, bests: bests, dw: dw, n: ws.length };
+}
 function spark(vals, w, h) {
   const pts = vals.filter(v => v != null && isFinite(v));
   w = w || 84; h = h || 28;
@@ -96,7 +114,8 @@ function renderProgress() {
   const tiles = '<div class="wtiles">'
     + '<div class="wtile"><span class="t-label">Workouts</span><b>' + thisW.sessions + '<small> / ' + goalN + '</small></b><span class="t-sub">' + (lastW ? 'Last week ' + lastW.sessions : 'Week 1') + '</span></div>'
     + '<div class="wtile"><span class="t-label">Sets</span><b>' + thisW.total + '</b><span class="t-sub">' + (lastW ? 'Last week ' + lastW.total : '&nbsp;') + '</span></div>'
-    + '<div class="wtile"><span class="t-label">New bests</span><b>' + wkBests.length + '</b><span class="t-sub">' + (recent.length ? recent.length + ' in 4 weeks' : '&nbsp;') + '</span></div></div>';
+    + '<div class="wtile"><span class="t-label">New bests</span><b>' + wkBests.length + '</b><span class="t-sub">' + (recent.length ? recent.length + ' in 4 weeks' : '&nbsp;') + '</span></div></div>'
+    + (function () { const sk = weekStreak(); return sk.weeks ? '<p class="streak-line"><span aria-hidden="true">🔥</span> <b>' + sk.weeks + '-week streak</b> of ' + sk.goal + '+ workouts' + (sk.thisMet ? '' : ' · ' + Math.max(0, sk.goal - thisW.sessions) + ' more this week keeps it going') + '</p>' : ''; })();
   const bestList = recent.length ? '<h3 class="sub-h">Recent bests</h3><ul class="bests">' + recent.slice(0, 5).map(x => {
     const p = x.l.s[x.b.i]; const du = unitFor(x.l.ex); const sh = inUnit(x.l.ex, [p.sets[0]], du)[0];
     return '<li><span><b>' + esc(x.l.ex.name) + '</b><small>' + fmtDate(p.date) + ' · ' + esc(fmtSet(x.l.ex, sh)) + (x.l.ex.load === 'cardio' || !sh.w ? '' : ' ' + du) + '</small></span><span class="chip up">▲ ' + esc(gainText(x.l, x.b)) + '</span></li>';

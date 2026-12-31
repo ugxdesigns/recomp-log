@@ -93,6 +93,9 @@ function applyFocus() {
   const st = ids.map(exState);
   const nDone = st.filter(x => x === 'done').length;
   $('#fx-count').textContent = ui.wrap ? 'Wrap up · ' + nDone + ' of ' + n + ' done' : 'Exercise ' + (ui.fIdx + 1) + ' of ' + n;
+  const cnt = { done: 0, later: 0, skip: 0, todo: 0 }; st.forEach(x => { cnt[x]++; });
+  $('#fx-prog').setAttribute('role', 'img');
+  $('#fx-prog').setAttribute('aria-label', cnt.done + ' done, ' + cnt.todo + ' to do' + (cnt.later ? ', ' + cnt.later + ' for later' : '') + (cnt.skip ? ', ' + cnt.skip + ' skipped' : ''));
   $('#fx-prog').innerHTML = ids.map((x, i) => '<i class="' + st[i] + (!ui.wrap && i === ui.fIdx ? ' cur' : '') + '" title="' + esc(R.ex[x].name || '') + '"></i>').join('');
   $('#fx-prev').disabled = !ui.wrap && ui.fIdx === 0;
   $('#fx-next').disabled = !!ui.wrap;
@@ -119,18 +122,43 @@ function applyFocus() {
   $('#fx-after').innerHTML = '<div class="fx-after">' + html + '</div>';
   $('#fx-tip').innerHTML = tipSeen('focus') ? '' : '<div class="coach"><span><b>Tip:</b> the blue numbers are your target. Tap ✓ to log a set as shown, or change a number first. Enter 0 reps and tap ✓ to skip a set.</span><button type="button" class="linklike" data-tip-close="focus">OK</button></div>';
 }
+// "Last week" recap: shown on Today for the first days of a new week until dismissed.
+function renderRecap() {
+  const el = $('#recap-card'); if (!el) return;
+  const cw = weekOf(todayIso(), G.start) || 0, key = 'recomp-recap-' + (G.start || '') + '-' + (cw - 1);
+  let seen = false; try { seen = localStorage.getItem(key) === '1'; } catch (e) {}
+  if (cw < 2 || seen || ui.focus || state.date !== todayIso()) { el.innerHTML = ''; return; }
+  const wdays = daysBetween(weekRange(cw, G.start)[0], todayIso());
+  if (wdays > 2) { el.innerHTML = ''; return; }
+  const r = weekRecap(cw - 1), goal = weeklyGoal(), sk = weekStreak();
+  if (!r.st.sessions && !r.n) { el.innerHTML = ''; return; }
+  const u = state.profile && state.profile.bodyUnit === 'lb' ? 'lb' : 'kg';
+  const dwTxt = r.dw == null ? '' : (Math.abs(r.dw) < 0.05 ? 'Weight steady' : 'Weight ' + signed(u === 'lb' ? r.dw * 2.20462 : r.dw, 1) + ' ' + u);
+  const msg = r.st.sessions >= goal ? 'You hit your goal of ' + goal + '.' : r.st.sessions ? (goal - r.st.sessions) + ' short of your goal of ' + goal + '. A fresh week starts now.' : 'No workouts logged. A fresh week starts now.';
+  el.innerHTML = '<section class="card recap" aria-label="Last week"><div class="recap-h"><h3>Last week</h3><button type="button" class="linklike" data-recap-close="' + esc(key) + '">Got it</button></div>'
+    + '<div class="recap-row"><div><b class="num">' + r.st.sessions + '<small>/' + goal + '</small></b><span>workouts</span></div><div><b class="num">' + r.st.total + '</b><span>sets</span></div><div><b class="num">' + r.bests + '</b><span>new bests</span></div>'
+    + (sk.weeks ? '<div><b class="num">' + sk.weeks + '</b><span>week streak</span></div>' : '') + '</div>'
+    + '<p class="small muted" style="margin:8px 0 0">' + esc(msg) + (dwTxt ? ' ' + esc(dwTxt) + '.' : '') + '</p></section>';
+}
 function renderToday(info) {
   const dp = dayPlan(state.day); if (!dp) return;
   const wk = weekOf(state.date, G.start), tw = totalWeeks(G), dl = isDeload(state.date, G);
   const isToday = state.date === todayIso();
   $('#today-eyebrow').textContent = (isToday ? 'Today' : fmtDate(state.date, true)) + (wk > 0 && wk <= tw ? ' · Week ' + wk + ' of ' + tw : '') + (dl ? ' · Deload' : '');
   const goal = weeklyGoal(), nDone = info.nDone;
-  $('#week-dots').innerHTML = '<span class="wd-l">This week</span>' + Array.from({ length: goal }, (_, i) => '<i class="' + (i < nDone ? 'on' : '') + '"></i>').join('') + '<span class="wd-n num">' + nDone + '/' + goal + '</span>';
+  // The how-to line under the exercise list is only needed for the first few workouts.
+  const lh = document.querySelector('.log-help'); if (lh) lh.hidden = Object.keys(state.sessions).filter(k => { const x = state.sessions[k]; return x && x.ex && Object.keys(x.ex).length; }).length >= 3;
+  const sk = weekStreak();
+  $('#week-dots').innerHTML = '<span class="wd-l">This week</span>' + Array.from({ length: goal }, (_, i) => '<i class="' + (i < nDone ? 'on' : '') + '"></i>').join('') + '<span class="wd-n num">' + nDone + '/' + goal + '</span>'
+    + (sk.weeks >= 2 ? '<span class="wd-streak" title="Weeks in a row with your workout goal met">🔥 ' + sk.weeks + ' wk</span>' : '');
+  $('#week-dots').setAttribute('aria-hidden', 'false'); $('#week-dots').setAttribute('role', 'img');
+  $('#week-dots').setAttribute('aria-label', 'This week: ' + nDone + ' of ' + goal + ' workouts' + (sk.weeks >= 2 ? ', ' + sk.weeks + '-week streak' : ''));
+  renderRecap();
   const btn = $('#start-btn');
   const total = info.total, n = info.n, any = info.any;
   btn.hidden = !total;
   btn.classList.toggle('done', total > 0 && n >= total);
-  btn.textContent = !total ? '' : n >= total ? 'Workout done ✓  Review' : any ? 'Resume workout' : 'Start workout';
+  btn.textContent = !total ? '' : n >= total ? 'Done ✓ · Review' : any ? 'Resume workout' : 'Start workout';
   const dc = $('#done-card');
   if (total && n >= total && any) {
     const s = state.sessions[sessKey()] || { ex: {} };
@@ -156,6 +184,7 @@ function bindToday() {
     else finishFocus();
   });
   document.addEventListener('click', e => {
+    const rc = e.target.closest('[data-recap-close]'); if (rc) { try { localStorage.setItem(rc.dataset.recapClose, '1'); } catch (x) {} renderRecap(); return; }
     const c = e.target.closest('[data-tip-close]'); if (c) { tipDone(c.dataset.tipClose); applyFocus(); renderIntro(); return; }
     const h = e.target.closest('[data-go="help"]'); if (h) { ui.howOpen = true; go('profile'); setTimeout(() => { const x = $('#howto'); if (x) x.scrollIntoView({ block: 'start' }); }, 60); }
   });
