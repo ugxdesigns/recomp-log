@@ -136,6 +136,7 @@ function bindApp() {
   });
   $('#profile-root').addEventListener('toggle', e => {
     if (e.target.dataset && e.target.dataset.acc === 'app') ui.appOpen = e.target.open;
+    if (e.target.dataset && e.target.dataset.acc === 'badges') ui.badgesOpen = e.target.open;
     if (e.target.dataset && e.target.dataset.acc === 'help') { ui.helpOpen = e.target.open; if (e.target.open) updateAlertStatus(); }
   }, true);
   // Back from the system settings screen: refresh what the card says.

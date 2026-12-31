@@ -37,6 +37,7 @@ function renderProfile() {
     + '<div class="card"><div class="set-line"><div><b>Appearance</b><small>Dark mode can follow your phone</small></div><div class="seg" role="group" aria-label="Theme">'
     + [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']].map(o => '<button type="button" data-theme-set="' + o[0] + '" aria-pressed="' + (th === o[0]) + '">' + o[1] + '</button>').join('') + '</div></div></div>'
     + appCard()
+    + badgesCardHtml()
     + remCardHtml()
     + howToHtml()
     + helpCard();

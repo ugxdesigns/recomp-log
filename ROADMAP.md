@@ -78,9 +78,9 @@ Google's rule for new personal developer accounts: at least 12 testers must stay
 
 ## 1.4.0 · Make it feel good and bring people back (started 31 Dec)
 
-- [ ] **Animations:** smoother screen changes, set ticks, progress bar fills, rest timer, new-best moments
-- [ ] **Rewards:** badges (first workout, 10/50/100 workouts, streaks, new-best counts, consistency weeks, goal reached), a badge shelf in Profile, and a moment when one is earned
-- [ ] **Coming-back nudges:** streak protection and a gentle "pick up where you left off" after a break
+- [x] **Animations:** smoother screen changes, set ticks, progress bar fills, rest timer, new-best moments
+- [x] **Rewards:** badges (first workout, 10/50/100 workouts, streaks, new-best counts, consistency weeks, goal reached), a badge shelf in Profile, and a moment when one is earned
+- [x] **Coming-back nudges:** streak protection and a gentle "pick up where you left off" after a break
 
 ## After 1.4.0: bug fixes only
 

@@ -4,6 +4,7 @@ async function init() {
   bindShell();
   initCrash();
   bindBack();
+  setTimeout(() => { const b = document.querySelector('.bnav .primary'); if (b) { b.classList.add('hello'); setTimeout(() => b.classList.remove('hello'), 1300); } }, 500);
   bindHealth();
   render();
   restoreTimer();

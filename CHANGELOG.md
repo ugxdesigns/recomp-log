@@ -14,6 +14,29 @@ The full list of builds (date, commit, result, download link) is in [`releases/R
 
 ---
 
+## 1.4.0 (feels good, brings you back)
+
+Build pending · not uploaded yet. Last version with new features: from here on, bug fixes only.
+
+**Motion** (all of it is skipped when the phone's "Remove animations" setting is on)
+- Tabs rise in, and their cards fade up one after another
+- In a workout, the next exercise slides in from the side you moved toward
+- Logging a set: the tick pops and the row glows once; a new week dot pops on Today
+- The rest bar slides up; progress bars fill smoothly; the "Workout complete" check springs in
+- Buttons press in slightly; the centre Today button greets you once when the app opens
+
+**Rewards**
+- **Badges** in Profile: 19 to earn, for example first workout, 10/25/50/100 workouts, a full week, 4/8/12-week streaks, 1/25/100 new bests, 10 and 100 tonnes lifted, weigh-in habits, a superset, a comeback, and reaching your goal weight. Locked ones show your progress, for example 32/50.
+- A badge **pops up with a burst of colour** the first time you earn it, never in the middle of a workout. Existing users aren't flooded with old badges: what you've already earned is recorded quietly the first time.
+- A **new best** also gets the burst.
+
+**Coming back**
+- **Keep your streak:** near the end of a week, if you're close to your goal and it's still possible, Today tells you how many workouts are left.
+- **Welcome back:** after a week or more off, Today welcomes you back and reminds you the weights are eased back.
+
+**Testing**
+- 50 screen tests now, including badges, the badge pop-up, back closing it, and the welcome-back card.
+
 ## 1.3.0 (smoother start, smarter workouts)
 
 Build 30 · ready to upload to closed testing (builds 22–29 were steps; 27's widget showed "Couldn't add widget"). Before uploading: complete **Health Connect permissions** and update **Data safety** in Play Console (see store/README.md).

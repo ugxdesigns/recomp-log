@@ -10,6 +10,7 @@ This folder records every version and every build of Recomp Log. Each entry give
 
 | Version | Build to use | Branch | Play Store | Release notes |
 |---|---|---|---|---|
+| **1.4.0** (feels good, brings you back) | pending | `release/1.4.0` (after release) | Not uploaded yet | [release-notes-1.4.0.txt](../store/listing/release-notes-1.4.0.txt) |
 | **1.3.0** (smoother start, smarter workouts) | 30 | `release/1.3.0` (after release) | Not uploaded yet | [release-notes-1.3.0.txt](../store/listing/release-notes-1.3.0.txt) |
 | **1.2.0** (easier for new users) | 20 | `release/1.2.0` (after release) | Not uploaded yet | [release-notes-1.2.0.txt](../store/listing/release-notes-1.2.0.txt) |
 | **1.1.1** (clean-up + workout flow) | 17 | — | Not uploaded; 1.2.0 includes all of it | [release-notes-1.1.1.txt](../store/listing/release-notes-1.1.1.txt) |

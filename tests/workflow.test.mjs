@@ -26,7 +26,8 @@ async function fresh(opts = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: opts.dark ? 'dark' : 'light' });
   const pg = await ctx.newPage();
   pg.errors = []; pg.on('pageerror', e => pg.errors.push(String(e)));
-  await pg.goto(APP_URL); await pg.evaluate(SEED); await pg.reload(); await pg.waitForTimeout(700);
+  // Mark every badge as already seen so a pop-up never covers what a test taps (the badge test resets this).
+  await pg.goto(APP_URL); await pg.evaluate(SEED); await pg.evaluate(() => localStorage.setItem('recomp-badges-seen', JSON.stringify(['first','w10','w25','w50','w100','week','s4','s8','s12','b1','b25','b100','t10','t100','weigh10','weigh50','ss','back','goal']))); await pg.reload(); await pg.waitForTimeout(700);
   return pg;
 }
 const wait = (pg, ms = 250) => pg.waitForTimeout(ms);
@@ -138,6 +139,30 @@ try {
     ok(await pg.locator('#lib-sheet').isHidden() && await pg.locator('#view-plan.on').count() === 1, 'back closes a sheet first');
     ok(!pg.errors.length, 'no page errors with back', pg.errors.join(' | '));
     await pg.context().close();
+  }
+  // ---- 1.4.0: badges, badge pop-up, coming-back nudges ----
+  {
+    const pg = await fresh();
+    await pg.evaluate(() => localStorage.removeItem('recomp-badges-seen')); await pg.reload(); await wait(pg, 1500);
+    ok((await pg.locator('.badge-pop').count()) === 0, 'first run records earned badges without a flood of pop-ups');
+    await pg.evaluate(() => localStorage.setItem('recomp-badges-seen', '["first"]'));
+    await pg.reload(); await wait(pg, 1500);
+    ok((await pg.locator('.badge-pop').count()) === 1, 'a newly earned badge pops up');
+    await pg.keyboard.press('Escape'); await wait(pg, 400);
+    ok((await pg.locator('.badge-pop').count()) === 0, 'back closes the badge pop-up');
+    await pg.click('#tab-profile'); await wait(pg); await pg.click('details[data-acc="badges"] > summary'); await wait(pg);
+    ok((await pg.locator('.badge.on').count()) >= 5 && (await pg.locator('.badge:not(.on)').count()) >= 1, 'Profile shows earned and locked badges');
+    ok(!pg.errors.length, 'no page errors with badges', pg.errors.join(' | '));
+    await pg.context().close();
+  }
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(String(e)));
+    await pg.clock.setFixedTime(new Date('2027-01-12T10:00:00'));
+    await pg.goto(APP_URL); await pg.evaluate(SEED); await pg.reload(); await wait(pg, 1200);
+    ok(/Welcome back/.test(await pg.innerText('#nudge-card')), 'after a week off, Today says welcome back');
+    ok(!errs.length, 'no page errors with nudges', errs.join(' | '));
+    await ctx.close();
   }
   // ---- New best ----
   {

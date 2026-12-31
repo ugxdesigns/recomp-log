@@ -627,6 +627,26 @@ body.resting:not(.nonav):not(.focusing) .wrap { padding-bottom: calc(var(--bnav-
 .sheet-head h3 { font-size: 22px; text-transform: uppercase; }
 .sheet-note { margin: 0; }
 .hist-btn { margin-left: 6px; }
+.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-top: 12px; }
+.badge { display: grid; gap: 2px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; opacity: .6; filter: grayscale(1); }
+.badge.on { opacity: 1; filter: none; border-color: color-mix(in srgb, var(--warn) 55%, var(--line)); background: var(--warn-wash); }
+.bd-ic { font-size: 28px; line-height: 1.1; }
+.badge b { font-size: 15px; }
+.badge small { font-size: 12px; color: var(--muted); }
+.bd-bar { height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; margin-top: 4px; }
+.bd-bar i { display: block; height: 100%; background: var(--accent); }
+.badge-pop { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 24px; background: rgba(0,0,0,.45); opacity: 0; transition: opacity .2s ease; }
+.badge-pop.on { opacity: 1; }
+.bp-card { width: min(360px, 100%); background: var(--surface); color: var(--ink); border-radius: 24px; padding: 28px 22px 20px; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.35); transform: scale(.9); transition: transform .3s cubic-bezier(.3,1.5,.5,1); }
+.badge-pop.on .bp-card { transform: none; }
+.bp-ic { font-size: 64px; line-height: 1; }
+.bp-eyebrow { margin: 10px 0 0; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--warn); }
+.bp-card h3 { margin: 4px 0; font-family: var(--display); text-transform: uppercase; font-size: 28px; }
+.bp-btns { display: grid; gap: 8px; margin-top: 16px; }
+.nudge { display: flex; gap: 12px; align-items: flex-start; }
+.nudge.warn { border-color: color-mix(in srgb, var(--warn) 50%, var(--line)); background: var(--warn-wash); }
+.ng-ic { font-size: 26px; line-height: 1.1; }
+.nudge small { display: block; color: var(--muted); font-size: 14px; margin-top: 2px; }
 .log-add { margin-top: 4px; }
 .log-add .add-today { width: 100%; min-height: 48px; border-style: dashed; }
 .focus .log-add { display: none; }
@@ -777,3 +797,49 @@ a.btn[data-feedback] { text-decoration: none; display: inline-flex; align-items:
 .wtiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .seg { flex-wrap: wrap; }
 .rem-top > span { min-width: 0; flex: 1 1 auto; }
+
+/* ================= 1.4.0 · Motion ================= */
+/* Everything here is skipped for people who turn on "Remove animations" (prefers-reduced-motion). */
+@media (prefers-reduced-motion: no-preference) {
+  /* Tabs: the new screen rises in */
+  section.view.on { animation: viewIn .28s cubic-bezier(.2,.7,.2,1); }
+  @keyframes viewIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  /* One exercise at a time: the card slides in from the side you moved toward */
+  .focus #log-cards .cur.in-next { animation: cardNext .32s cubic-bezier(.2,.7,.2,1); }
+  .focus #log-cards .cur.in-prev { animation: cardPrev .32s cubic-bezier(.2,.7,.2,1); }
+  @keyframes cardNext { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+  @keyframes cardPrev { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+  /* Logging a set: the tick pops and the row glows once */
+  .set-row.just-done [data-done] { animation: tickPop .42s cubic-bezier(.3,1.6,.5,1); }
+  .set-row.just-done { animation: rowGlow .7s ease-out; }
+  @keyframes tickPop { 0% { transform: scale(.7); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
+  @keyframes rowGlow { from { box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 45%, transparent); } to { box-shadow: 0 0 0 0 transparent; } }
+  /* Progress fills */
+  .fx-prog i { transition: background-color .3s ease, opacity .3s ease; }
+  .week-dots i { transition: background-color .3s ease, transform .3s ease; }
+  .week-dots i.pop { animation: dotPop .5s cubic-bezier(.3,1.6,.5,1); }
+  @keyframes dotPop { 50% { transform: scaleY(1.6); } }
+  .mb-fill, .meter i { transition: width .6s cubic-bezier(.2,.7,.2,1); }
+  /* Rest bar slides up */
+  .rest:not([hidden]) { animation: restUp .3s cubic-bezier(.2,.7,.2,1); }
+  @keyframes restUp { from { transform: translateY(100%); } to { transform: none; } }
+  /* Workout complete: the check draws itself */
+  .donecard .dc-ico { animation: doneIn .6s cubic-bezier(.3,1.5,.5,1); }
+  @keyframes doneIn { 0% { transform: scale(.4) rotate(-30deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+  .donecard { animation: viewIn .4s ease-out; }
+  /* Bottom menu: the selected tab's pill grows in; the centre button breathes once when you open the app */
+  .bnav [aria-current="page"] .bn-ic, .bnav .on .bn-ic { transition: background-color .25s ease, transform .25s ease; }
+  .bnav .primary.hello { animation: hello 1.2s ease-out 1; }
+  @keyframes hello { 30% { transform: translateY(-4px) scale(1.06); } 60% { transform: none; } }
+  /* Cards in lists fade up one after another */
+  .stagger > * { animation: viewIn .35s cubic-bezier(.2,.7,.2,1) both; }
+  .stagger > *:nth-child(2) { animation-delay: .04s; } .stagger > *:nth-child(3) { animation-delay: .08s; }
+  .stagger > *:nth-child(4) { animation-delay: .12s; } .stagger > *:nth-child(5) { animation-delay: .16s; }
+  .stagger > *:nth-child(n+6) { animation-delay: .2s; }
+  /* Buttons press in */
+  .btn, .opt, .mvbtn, .wu, .lib-row { transition: transform .12s ease, background-color .2s ease, border-color .2s ease; }
+  .btn:active, .opt:active, .lib-row:active { transform: scale(.97); }
+}
+/* Celebration burst (new best, badge earned) */
+.burst { position: fixed; inset: 0; pointer-events: none; z-index: 80; overflow: hidden; }
+.burst i { position: absolute; width: 8px; height: 14px; border-radius: 2px; opacity: 0; will-change: transform, opacity; }

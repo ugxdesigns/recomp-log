@@ -50,7 +50,10 @@ function goPendingFocus() {
 }
 function focusOn(id) {
   ui.pendingFocus = null; ui.wrap = false;
+  const ids = focusIds(), from = ids.indexOf(curFocusId()), to = ids.indexOf(id);
   setFocusId(id); renderLog(true); window.scrollTo(0, 0);
+  const card = document.querySelector('#log-cards .cur');
+  if (card && from !== to) { card.classList.add(to < from ? 'in-prev' : 'in-next'); setTimeout(() => card.classList.remove('in-prev', 'in-next'), 400); }
 }
 function focusTo(i) {
   const ids = focusIds(); if (!ids.length) return;
@@ -118,7 +121,7 @@ function applyFocus() {
       + (pend ? '<p class="muted small fx-wait">Moves on when your rest ends. Tap to go now.</p>' : '');
   }
   if (!ui.wrap && left > (curSt === 'todo' || curSt === 'later' ? 1 : 0) && nDone > 0) html += '<p class="fx-end"><button type="button" class="linklike" data-fx="wrap">End workout now</button></p>';
-  if (!ui.wrap && curSt === 'done') html = bestLine(R.ex[id]) + html;
+  if (!ui.wrap && curSt === 'done') { const bl = bestLine(R.ex[id]); html = bl + html; if (bl && !(ui.cheered || {})[id]) { ui.cheered = ui.cheered || {}; ui.cheered[id] = true; setTimeout(() => celebrate(document.querySelector('#fx-after .pr-banner')), 60); } }
   if (ui.wrap) { const bs = sessionBests(); if (bs.length) html = '<div class="pr-banner" role="status"><span class="pr-star" aria-hidden="true">★</span><span><b>' + bs.length + ' new best' + (bs.length === 1 ? '' : 's') + ' today</b><small>' + bs.map(x => esc(x.name)).join(', ') + '</small></span></div>' + html; }
   $('#fx-after').innerHTML = '<div class="fx-after">' + html + '</div>';
   $('#fx-tip').innerHTML = tipSeen('focus') ? '' : '<div class="coach"><span><b>Tip:</b> the blue numbers are your target. Tap ✓ to log a set as shown, or change a number first. Enter 0 reps and tap ✓ to skip a set.</span><button type="button" class="linklike" data-tip-close="focus">OK</button></div>';
@@ -147,15 +150,19 @@ function renderToday(info) {
   const isToday = state.date === todayIso();
   $('#today-eyebrow').textContent = (isToday ? 'Today' : fmtDate(state.date, true)) + (wk > 0 && wk <= tw ? ' · Week ' + wk + ' of ' + tw : '') + (dl ? ' · Deload' : '');
   const goal = weeklyGoal(), nDone = info.nDone;
+  const grewTo = ui.lastDots != null && nDone > ui.lastDots ? nDone : 0; ui.lastDots = nDone;
   // The how-to line under the exercise list is only needed for the first few workouts.
   const lh = document.querySelector('.log-help'); if (lh) lh.hidden = Object.keys(state.sessions).filter(k => { const x = state.sessions[k]; return x && x.ex && Object.keys(x.ex).length; }).length >= 3;
   const sk = weekStreak();
-  $('#week-dots').innerHTML = '<span class="wd-l">This week</span>' + Array.from({ length: goal }, (_, i) => '<i class="' + (i < nDone ? 'on' : '') + '"></i>').join('') + '<span class="wd-n num">' + nDone + '/' + goal + '</span>'
+  $('#week-dots').innerHTML = '<span class="wd-l">This week</span>' + Array.from({ length: goal }, (_, i) => '<i class="' + (i < nDone ? 'on' : '') + (grewTo && i === grewTo - 1 ? ' pop' : '') + '"></i>').join('') + '<span class="wd-n num">' + nDone + '/' + goal + '</span>'
     + (sk.weeks >= 2 ? '<span class="wd-streak" title="Weeks in a row with your workout goal met">🔥 ' + sk.weeks + ' wk</span>' : '');
   $('#week-dots').setAttribute('aria-hidden', 'false'); $('#week-dots').setAttribute('role', 'img');
   $('#week-dots').setAttribute('aria-label', 'This week: ' + nDone + ' of ' + goal + ' workouts' + (sk.weeks >= 2 ? ', ' + sk.weeks + '-week streak' : ''));
   renderRecap();
+  renderNudge();
   updateWidget(info);
+  // New badges show once you're out of the workout (never in the middle of a set).
+  clearTimeout(ui.badgeT); if (!ui.focus) ui.badgeT = setTimeout(checkBadges, 700);
   const btn = $('#start-btn');
   const total = info.total, n = info.n, any = info.any;
   btn.hidden = !total;

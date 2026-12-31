@@ -440,12 +440,13 @@ function bindLog() {
       if (!rIn.value && rIn.placeholder) rIn.value = rIn.placeholder;
       if (needsWeight(ex) && !wIn.value) { flash(row, 'Enter the weight you used first.'); wIn.focus(); return; }
       if (!rIn.value || !(parseInt(rIn.value, 10) > 0)) { flash(row, 'Enter your ' + repWord(ex).toLowerCase() + ', or 0 to skip this set.'); rIn.focus(); return; }
-      row.classList.add('done');
+      row.classList.add('done', 'just-done'); setTimeout(() => row.classList.remove('just-done'), 750);
       if (document.activeElement && card.contains(document.activeElement)) document.activeElement.blur();
       commitCard(ex.id);
       const c = refreshCard(ex.id);
       // Superset: go straight to the partner while it's behind; rest once both have done this round.
       const sp = ssPartnerId(ex.id);
+      if (sp || pairedBase(baseIdOf(ex.id))) { const ss0 = state.sessions[sessKey()]; if (!(ss0 && ss0.ssDone)) updateSession(sess => { sess.ssDone = true; }); }
       if (sp && setsDone(sp) < setsDone(ex.id)) {
         if (timer.end) hideTimer();
         ui.expanded[ex.id] = !(c && c.complete) && !ui.focus ? ui.expanded[ex.id] : false;

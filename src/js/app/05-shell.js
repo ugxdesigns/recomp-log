@@ -74,8 +74,11 @@ function setView(v) {
   if (needsSetup()) { state.view = 'setup'; showSection('setup'); $('#top').classList.add('bare'); $('#brand').textContent = 'Recomp Log'; $('#week-pill').hidden = true; renderSetup(); return; }
   $('#top').classList.remove('bare');
   if (v !== 'log' && ui.focus) ui.focus = false;
+  const changed = state.view !== v;
   state.view = v;
   showSection(v);
+  // Cards fade up one after another when you open a tab (not on every refresh).
+  if (changed) { const rootEl = $('#' + v + '-root'); if (rootEl) { rootEl.classList.remove('stagger'); void rootEl.offsetWidth; rootEl.classList.add('stagger'); clearTimeout(rootEl._st); rootEl._st = setTimeout(() => rootEl.classList.remove('stagger'), 800); } }
   setTitle(v);
   VIEWS.forEach(n => $('#tab-' + n).setAttribute('aria-selected', String(n === v)));
   if (v === 'log') renderLog(true); else if (v === 'progress') renderProgress(); else if (v === 'body') renderBody(); else if (v === 'profile') renderProfile(); else renderPlan();
