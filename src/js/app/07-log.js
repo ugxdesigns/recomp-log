@@ -89,6 +89,18 @@ function rowHtml(c, i, active) {
     + (c.plated ? '<div class="plates" data-plates>' + (effW(c, i) != null ? '<span class="muted small">Per side</span>' + plateChips(effW(c, i), c.unit, c.barW, false) : '') + '</div>' : '')
     + '</div>';
 }
+// Warm-up sets for main lifts, shown until the first working set is logged. Tap one to tick it off (not saved).
+function warmupHtml(c) {
+  const ex = c.ex;
+  if (ex.kind !== 'main' || c.doneN || c.deload) return '';
+  const a0 = c.saved[0] || {}, top = a0.w != null ? a0.w : (c.plan.sets[0] && c.plan.sets[0].w);
+  const wu = warmupSets(ex, top, c.unit, c.fine);
+  if (!wu.length) return '';
+  const key = sessKey() + ':' + ex.id; ui.warm = ui.warm || {}; const done = ui.warm[key] || {};
+  return '<div class="warmup" role="group" aria-label="Warm-up sets"><span class="wu-h">Warm-up</span>'
+    + wu.map((x, i) => '<button type="button" class="wu' + (done[i] ? ' on' : '') + '" data-wu="' + i + '" data-wukey="' + esc(key) + '" aria-pressed="' + !!done[i] + '">' + esc(fmtKg(x.w)) + ' × ' + x.r + '</button>').join('')
+    + '<span class="wu-u">' + esc(c.unit) + '</span></div>';
+}
 function cardHtml(ex, deload) {
   const c = cardCtx(ex, deload);
   const id = esc(ex.id);
@@ -101,8 +113,9 @@ function cardHtml(ex, deload) {
   const skipped = skipIds().indexOf(bid) !== -1 && !c.complete;
   const later = !skipped && laterIds().indexOf(bid) !== -1 && !c.complete;
   const status = c.complete ? (c.doneN ? (newBestFor(ex) ? '<span class="ex-status ok pr">★ New best</span>' : '<span class="ex-status ok">✓ Done</span>') : '<span class="ex-status skip">Skipped</span>') : skipped ? '<span class="ex-status skip">Skipped</span>' : c.doneN ? '<span class="ex-status">' + c.doneN + '/' + c.planned + '</span>' : later ? '<span class="ex-status later">Later</span>' : '';
-  let html = '<article class="card ex' + (ex.kind === 'main' ? ' main' : '') + (c.complete ? ' complete' : '') + (skipped ? ' skipped' : '') + (expanded ? '' : ' folded') + '" data-card="' + id + '">'
-    + '<div class="ex-head" data-toggle="' + id + '" role="button" tabindex="0" aria-expanded="' + expanded + '"><div><h3>' + esc(ex.name || 'Untitled exercise') + '</h3><span class="target">' + target + '</span></div>' + status + '</div>';
+  const spD = ssPartnerIn(dayPlan(state.day), (dayPlan(state.day) || { ex: [] }).ex.find(x => x.id === baseIdOf(ex.id)));
+  let html = '<article class="card ex' + (ex.kind === 'main' ? ' main' : '') + (spD ? ' ss' : '') + (c.complete ? ' complete' : '') + (skipped ? ' skipped' : '') + (expanded ? '' : ' folded') + '" data-card="' + id + '">'
+    + '<div class="ex-head" data-toggle="' + id + '" role="button" tabindex="0" aria-expanded="' + expanded + '"><div>' + (spD ? '<span class="ss-tag">Superset with ' + esc(spD.name || 'partner') + '</span>' : '') + '<h3>' + esc(ex.name || 'Untitled exercise') + '</h3><span class="target">' + target + '</span></div>' + status + '</div>';
   if (!expanded) {
     const sum = c.saved.filter(isDoneSet).map(s => fmtSet(ex, s)).join(' · ');
     const p0 = !sum && !c.complete && c.plan && c.plan.sets && c.plan.sets[0];
@@ -121,6 +134,7 @@ function cardHtml(ex, deload) {
   html += equip + '<div class="sug"><span class="chip ' + c.plan.tag + '">' + esc(c.plan.label) + '</span><span>' + esc(c.plan.text) + '</span></div>'
     + (lastTxt || lightBtn ? '<div class="last num">' + esc(lastTxt) + (c.hist.length ? ' <button type="button" class="linkbtn hist-btn" data-hist="' + esc(ex.id) + '">History</button>' : '') + (lightBtn ? (lastTxt ? ' ' : '') + lightBtn : '') + '</div>' : '')
     + (c.plated ? '<div class="pad" data-pad>' + padInner(c, active) + '</div>' : '')
+    + warmupHtml(c)
     + '<div class="sets"><div class="set-head"><span>' + (ex.load === 'cardio' ? '' : 'Set') + '</span><span>' + (ex.load === 'cardio' ? 'Distance' : 'Weight') + '</span><span>' + repWord(ex) + '</span><span></span></div>' + rows + '</div>'
     + (footNote ? '<div class="foot-note">' + footNote + '</div>' : '')
     + '<div class="ex-foot">'
@@ -345,6 +359,12 @@ function flash(row, msg) {
 }
 function bindLog() {
   const cards = $('#log-cards');
+  cards.addEventListener('click', e => {
+    const b = e.target.closest('[data-wu]'); if (!b) return;
+    e.stopPropagation();
+    ui.warm = ui.warm || {}; const k = b.dataset.wukey; const m = ui.warm[k] = ui.warm[k] || {};
+    m[b.dataset.wu] = !m[b.dataset.wu]; b.classList.toggle('on', !!m[b.dataset.wu]); b.setAttribute('aria-pressed', String(!!m[b.dataset.wu]));
+  }, true);
   cards.addEventListener('input', e => {
     const t = e.target; if (!(t.dataset && t.dataset.f)) return;
     const card = t.closest('[data-card]'); commitCard(card.dataset.card); refreshCard(card.dataset.card);
@@ -401,7 +421,21 @@ function bindLog() {
       if (document.activeElement && card.contains(document.activeElement)) document.activeElement.blur();
       commitCard(ex.id);
       const c = refreshCard(ex.id);
+      // Superset: go straight to the partner while it's behind; rest once both have done this round.
+      const sp = ssPartnerId(ex.id);
+      if (sp && setsDone(sp) < setsDone(ex.id)) {
+        if (timer.end) hideTimer();
+        ui.expanded[ex.id] = !(c && c.complete) && !ui.focus ? ui.expanded[ex.id] : false;
+        if (ui.focus) focusOn(sp); else { ui.expanded[sp] = true; renderLog(true); const el = document.querySelector('#log-cards [data-card="' + CSS.escape(sp) + '"]'); if (el) el.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' }); }
+        return;
+      }
       startRest(ex);
+      if (sp && ui.focus) {
+        // Back to whichever of the pair has fewer sets once the rest ends (ties: the first of the pair).
+        const ids = focusIds(), a = ids.indexOf(ex.id) < ids.indexOf(sp) ? ex.id : sp, b = a === ex.id ? sp : ex.id;
+        const back = exState(a) !== 'todo' ? b : exState(b) !== 'todo' ? a : (setsDone(b) < setsDone(a) ? b : a);
+        if (back !== ex.id) { const nu = nextUp(back); timer.next = (R.ex[back].name || 'Next') + (typeof nu === 'string' && nu ? ' · ' + nu.replace(/^Set /, 'set ') : ''); ui.pendingFocus = baseIdOf(back); applyFocus(); persistTimer(); tick(); return; }
+      }
       if (c && c.complete) { ui.expanded[ex.id] = false; renderLog(true); scrollToNext(ex.id); return; }
       delete ui.active[ex.id]; refreshCard(ex.id);
       return;

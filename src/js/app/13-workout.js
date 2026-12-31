@@ -10,8 +10,17 @@ function exState(id) {
   return 'todo';
 }
 // The next exercise to do: the next one still to do after `fromId`, then any earlier one, then ones put off for later. Null = nothing left.
+// The other exercise in this one's superset, as it appears in today's workout (null if none or it's finished).
+function ssPartnerId(exId) {
+  const d = dayPlan(state.day); if (!d || !exId) return null;
+  const me = (d.ex || []).find(x => x.id === baseIdOf(exId)); const p = ssPartnerIn(d, me); if (!p) return null;
+  const id = focusIds().find(x => baseIdOf(x) === p.id);
+  return id && exState(id) === 'todo' ? id : null;
+}
+function setsDone(id) { const ex = R.ex[id]; if (!ex) return 0; return cardCtx(ex, isDeload(state.date, G)).doneN; }
 function nextPendingId(fromId) {
   const ids = focusIds(), fb = fromId ? baseIdOf(fromId) : null;
+  const sp = fromId ? ssPartnerId(fromId) : null; if (sp) return sp;
   const i = fb ? ids.findIndex(x => baseIdOf(x) === fb) : -1;
   const todo = ids.filter((x, k) => exState(x) === 'todo' && baseIdOf(x) !== fb);
   const after = todo.find(x => ids.indexOf(x) > i);

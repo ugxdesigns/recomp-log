@@ -16,6 +16,8 @@ function saveGoal(goal, bodyUnit, deloadEvery, name) {
   logSig = '';
 }
 function hasHistory(exId) { return Object.keys(state.sessions).some(k => { const s = state.sessions[k]; return s && s.ex && Object.keys(s.ex).some(id => baseIdOf(id) === exId && (s.ex[id].sets || []).some(isDoneSet)); }); }
+// Supersets: two exercises in a day share an `ss` group id and are done back to back.
+function ssPartnerIn(day, ex) { if (!ex || !ex.ss || !day) return null; return (day.ex || []).find(x => x.id !== ex.id && x.ss === ex.ss) || null; }
 function exMeta(ex) { return ex.sets + ' × ' + ex.lo + '–' + ex.hi + repSuffix(ex) + ' · ' + [typeLabel(ex)].concat(altLoads(ex).map(l => (TYPES[l] || {}).label || l)).join(' / ') + (ex.kind === 'main' ? ' · heaviest first' : '') + (ex.each ? ' · each side' : '') + ' · ' + MUSCLE_LABEL[muscleOf(ex)]; }
 function goalSummary() {
   const m = myGoal(), g = m.goal, u = m.bodyUnit;
@@ -44,6 +46,9 @@ function exEditHtml(ex, di, ei) {
     + (ex.load === 'machine' ? '<label><input type="checkbox" data-rf="plate"' + (plated ? ' checked' : '') + '> Plate-loaded (shows plate buttons)</label>' : '')
     + (ex.load === 'db' ? '<label><input type="checkbox" data-rf="oneDb"' + (oneDb(ex) ? ' checked' : '') + '> One dumbbell</label>' : '')
     + (ex.load === 'cardio' ? '' : '<label><input type="checkbox" data-rf="each"' + (ex.each ? ' checked' : '') + '> Each side</label>')
+    + (function () { const day = R.days[di], nx = day && day.ex[ei + 1], sp = ssPartnerIn(day, ex);
+        if (sp) return '<label><input type="checkbox" data-rf="ss" checked> Superset with ' + esc(sp.name || 'the next exercise') + '</label>';
+        return nx && ex.load !== 'cardio' && nx.load !== 'cardio' ? '<label><input type="checkbox" data-rf="ss"> Superset with the next exercise (' + esc(nx.name || 'untitled') + ')</label>' : ''; })()
     + '</div>'
     + (EQUIP.indexOf(ex.load) !== -1 ? '<div class="ed-flags"><span class="muted small">Can also be done with (you pick on the day; each keeps its own weights):</span>'
       + EQUIP.filter(l => l !== ex.load).map(l => '<label><input type="checkbox" data-alt="' + l + '"' + (altLoads(ex).indexOf(l) !== -1 ? ' checked' : '') + '> ' + TYPES[l].label + '</label>').join('') + '</div>' : '')
@@ -67,9 +72,10 @@ function renderPlan() {
     const items = (d.ex || []).map((e, ei) => {
       const ex = R.ex[e.id] || e;
       const editing = ui.editEx === ex.id;
-      return '<li class="ex-item' + (editing ? ' editing' : '') + '" data-exid="' + esc(ex.id) + '" data-d="' + di + '" data-e="' + ei + '">'
+      const sp = ssPartnerIn(d, e), first = sp && (d.ex || []).indexOf(sp) > ei;
+      return '<li class="ex-item' + (editing ? ' editing' : '') + (sp ? ' ss ' + (first ? 'ss-top' : 'ss-bot') : '') + '" data-exid="' + esc(ex.id) + '" data-d="' + di + '" data-e="' + ei + '">'
         + '<div class="ex-line"><span class="ex-move"><button type="button" class="mvbtn" data-ract="ex-up" aria-label="Move ' + esc(ex.name) + ' up"' + (ei === 0 ? ' disabled' : '') + '><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="ex-num">' + (ei + 1) + '</span><button type="button" class="mvbtn" data-ract="ex-down" aria-label="Move ' + esc(ex.name) + ' down"' + (ei === d.ex.length - 1 ? ' disabled' : '') + '><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span>'
-        + '<span class="ex-txt"><b>' + esc(ex.name || 'Untitled exercise') + '</b><small>' + esc(exMeta(ex)) + '</small></span>'
+        + '<span class="ex-txt"><b>' + esc(ex.name || 'Untitled exercise') + '</b><small>' + esc(exMeta(ex)) + '</small>' + (sp ? '<span class="ss-tag">Superset with ' + esc(sp.name || 'next') + '</span>' : '') + '</span>'
         + '<button type="button" class="btn ghost ex-editbtn" data-ract="ex-edit" aria-expanded="' + editing + '">' + (editing ? 'Close' : 'Edit') + '</button></div>'
         + (editing ? exEditHtml(ex, di, ei) : '') + '</li>';
     }).join('');

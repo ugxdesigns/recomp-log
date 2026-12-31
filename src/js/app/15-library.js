@@ -156,6 +156,18 @@ function bindPlanEditor() {
     }
     if (!ed || !t.dataset.rf) return;
     const di = +ed.dataset.d, ei = +ed.dataset.e, f = t.dataset.rf;
+    if (f === 'ss') {
+      mutateRoutine(r => {
+        const xs = r.days[di].ex, ex = xs[ei];
+        if (t.checked) {
+          const nx = xs[ei + 1]; if (!nx) return;
+          // Pairs only: free up anything either one was paired with before.
+          [ex, nx].forEach(x => { if (x.ss) { const g = x.ss; xs.forEach(y => { if (y.ss === g) delete y.ss; }); } });
+          const g = newId('s'); ex.ss = g; nx.ss = g;
+        } else if (ex.ss) { const g = ex.ss; xs.forEach(y => { if (y.ss === g) delete y.ss; }); }
+      }, true);
+      return;
+    }
     if (f === 'load') mutateRoutine(r => {
       const ex = r.days[di].ex[ei]; const k = t.value; ex.load = k; ex.step = TYPES[k].step;
       if (!TYPES[k].weighted) ex.kind = 'straight';

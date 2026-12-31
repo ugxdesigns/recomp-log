@@ -430,6 +430,8 @@ function suggest(ex, hist, step, deload, unit, drop, rstep) {
 // Back-off weight when there is no history for that set: about 10% lighter per set, in loadable steps.
 function autoBackoff(top, i, fine) {
   const d = Math.max(fine || 1, roundTo(top * 0.1 - 1e-9, fine || 1));
+  // On light weights one loadable step can be a big cut: never drop more than ~15% a set (stay put and add reps instead).
+  if (top > 0 && d > top * 0.15) return Math.max(0, +(top - Math.floor(i / 2) * d).toFixed(2));
   return Math.max(0, +(top - i * d).toFixed(2));
 }
 
@@ -518,8 +520,12 @@ function planSession(ex, hist, o) {
   if (!last) {
     // ---- First time ----
     tag = 'new'; label = 'First time';
-    const w0 = (ex.load === 'bw' || ex.load === 'time') ? 0 : null;
-    text = w0 === null ? (isMain ? 'Enter your top-set weight and the back-off sets fill in.' : 'Pick a weight you can lift for ' + ex.lo + '–' + ex.hi + ' with 1–2 left in the tank.') : 'Do as many good ' + repWord + ' as you can in the range.';
+    let w0 = (ex.load === 'bw' || ex.load === 'time') ? 0 : null;
+    const guess = w0 === null && !typedW(0) ? starterWeight(ex, unit, fine) : null;
+    if (guess != null) {
+      w0 = guess; label = 'Starting guess';
+      text = 'A light start from your body weight. Know what you usually lift? Type it in. Felt easy (3+ reps left)? Go up next set; a grind? Go down.';
+    } else text = w0 === null ? (isMain ? 'Enter your top-set weight and the back-off sets fill in.' : 'Pick a weight you can lift for ' + ex.lo + '–' + ex.hi + ' with 1–2 left in the tank.') : 'Do as many good ' + repWord + ' as you can in the range.';
     for (let i = 0; i < n; i++) {
       const rng = setRange(ex, i);
       if (i === 0) { out.push({ w: w0, r: rng[0], lo: rng[0], hi: rng[1] }); continue; }
@@ -689,6 +695,48 @@ function isAssist(ex) { return !!ex && (ex.load === 'assist' || (ex.load === 'ma
 // Body weight in kg, handed in by the app before each render (setBodyKg).
 let BODY_KG = null;
 function setBodyKg(v) { BODY_KG = v > 0 ? v : null; }
+// A cautious first weight for an exercise you've never logged, from body weight (kg) and the exercise.
+// Ratios are deliberately on the light side: the set adapts once you log what you actually did.
+const STARTERS = [
+  [/leg press/, { machine: 0.9 }], [/calf/, { machine: 0.5, db: 0.15, barbell: 0.4 }], [/hip thrust|glute bridge/, { barbell: 0.5, machine: 0.5 }],
+  [/romanian|rdl|good morning|stiff/, { barbell: 0.4, db: 0.12 }], [/deadlift/, { barbell: 0.6 }],
+  [/squat|hack/, { barbell: 0.5, machine: 0.5, db: 0.12 }], [/lunge|split squat|step-up/, { db: 0.08, barbell: 0.25 }],
+  [/leg extension/, { machine: 0.25 }], [/leg curl/, { machine: 0.2 }], [/abduction|adduction/, { machine: 0.3 }],
+  [/close-grip bench/, { barbell: 0.35 }], [/bench|chest press|incline.*press|press.*chest/, { barbell: 0.4, db: 0.15, machine: 0.3 }],
+  [/overhead|shoulder press|military|arnold/, { barbell: 0.25, db: 0.08, machine: 0.2 }],
+  [/pulldown|pull-down/, { cable: 0.35, machine: 0.35 }], [/row/, { barbell: 0.35, cable: 0.3, machine: 0.3, db: 0.15 }],
+  [/shrug/, { db: 0.2, barbell: 0.4 }], [/curl/, { barbell: 0.15, db: 0.06, cable: 0.1, machine: 0.1 }],
+  [/tricep|pushdown|skull|extension/, { cable: 0.12, db: 0.06, barbell: 0.12, machine: 0.15 }],
+  [/lateral|fly|raise|rear|face pull|pullover|straight-arm/, { db: 0.04, cable: 0.05, machine: 0.12 }],
+];
+const STARTER_DEFAULT = { barbell: 0.3, machine: 0.25, cable: 0.15, db: 0.08 };
+// Warm-up sets before a main lift's top set (not logged, not counted): bar or ~50% for 10, then 50/70/85%.
+// Barbell: starts with the empty bar; drops steps that would be at or below the one before.
+function warmupSets(ex, topW, unit, fine) {
+  if (!ex || ex.kind !== 'main' || !(topW > 0) || ['barbell', 'machine', 'db', 'cable'].indexOf(ex.load) === -1) return [];
+  // Light non-barbell lifts don't need warm-ups (under ~20 kg / 45 lb, or 12 kg / 25 lb per dumbbell).
+  if (ex.load !== 'barbell' && topW < (ex.load === 'db' ? (unit === 'lb' ? 25 : 12) : (unit === 'lb' ? 45 : 20))) return [];
+  const st = fine || (unit === 'lb' ? 5 : 2.5);
+  const out = [];
+  const push = (w, r) => { w = floorTo(w, st); if (w > 0 && w < topW && (!out.length || w > out[out.length - 1].w)) out.push({ w: w, r: r }); };
+  if (ex.load === 'barbell') {
+    const bar = unit === 'lb' ? 45 : 20;
+    if (topW <= bar) return [];
+    out.push({ w: bar, r: 10 });
+    push(topW * 0.5, 5); push(topW * 0.7, 3); if (topW >= (unit === 'lb' ? 200 : 90)) push(topW * 0.85, 1);
+  } else { push(topW * 0.5, 8); push(topW * 0.75, 4); }
+  return out;
+}
+function starterWeight(ex, unit, fine) {
+  if (!BODY_KG || ['barbell', 'machine', 'cable', 'db'].indexOf(ex.load) === -1) return null;
+  const name = String(ex.name || '').toLowerCase();
+  let r = null;
+  for (const [re, by] of STARTERS) if (re.test(name) && by[ex.load] != null) { r = by[ex.load]; break; }
+  if (r == null) r = STARTER_DEFAULT[ex.load];
+  let w = floorTo(fromKg(BODY_KG * r, unit), fine || (unit === 'lb' ? 5 : 2.5));
+  if (ex.load === 'barbell') w = Math.max(w, unit === 'lb' ? 45 : 20);
+  return w > 0 ? w : null;
+}
 function bodyKgNow() { return BODY_KG; }
 function planAssist(ex, hist, o) {
   const unit = o.unit || 'kg', U = ' ' + unit, step = o.step || 2.5, fine = o.fine || step;

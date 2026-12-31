@@ -1,11 +1,15 @@
 // ---------- rest timer ----------
 const timer = { end: 0, total: 0, t: null, next: '', audio: null, osc: null, sound: true, doneShown: false };
 try { timer.sound = localStorage.getItem('recomp-timer-sound') !== 'off'; } catch (e) {}
-// Seconds of rest after a set: the exercise's own setting, else 2:00 for main lifts and 1:15 for the rest.
+// Seconds of rest after a set: the exercise's own setting, else a default by type:
+// barbell main lifts 2:30, other main lifts 2:00, bodyweight/assisted/carries 1:30, timed holds 1:00, the rest 1:15.
 function restFor(ex) {
   if (ex.rest > 0) return ex.rest;
   if (ex.load === 'cardio') return 0;
-  return ex.kind === 'main' ? 120 : 75;
+  if (ex.kind === 'main') return ex.load === 'barbell' ? 150 : 120;
+  if (ex.load === 'bw' || ex.load === 'assist' || ex.load === 'carry') return 90;
+  if (ex.load === 'time') return 60;
+  return 75;
 }
 function fmtClock(s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
 // What comes after the set just logged: the next open set of this exercise, else the next exercise.
@@ -41,8 +45,8 @@ function startRest(ex) {
   const next = nextUp(ex.id);
   if (!next) { showFinished(); return; }
   const secs = restFor(ex); if (!secs) return;
-  timer.total = secs; timer.end = Date.now() + secs * 1000; timer.next = next; timer.doneShown = false;
-  persistTimer(); armSound(); tick(); nativeRest();
+  timer.total = secs; timer.base = secs; timer.end = Date.now() + secs * 1000; timer.next = next; timer.doneShown = false;
+  persistTimer(); armSound(); tick(); nativeRest(); keepBtn();
 }
 function showFinished() {
   clearTimeout(timer.t); stopBeep(); timer.end = 0; persistTimer(); nativeRestStop();
@@ -107,10 +111,26 @@ function adjustRest(d) {
   const now = Date.now();
   timer.end = Math.max(now + 1000, timer.end + d * 1000);
   timer.total = Math.max(5, timer.total + d);
-  timer.doneShown = false; persistTimer(); scheduleBeep(); tick(); nativeRest();
+  timer.doneShown = false; persistTimer(); scheduleBeep(); tick(); nativeRest(); keepBtn();
+}
+// After −15s/+15s: offer to make that the rest time for this exercise from now on.
+function keepBtn() {
+  const b = $('#rest [data-rest="keep"]'); if (!b) return;
+  const ex = timer.exId && R.ex[timer.exId];
+  const show = ex && timer.base && timer.total !== timer.base && timer.total !== restFor(ex);
+  b.hidden = !show;
+  if (show) b.textContent = 'Always rest ' + fmtClock(timer.total) + ' on ' + (ex.name || 'this exercise');
+}
+function keepRest() {
+  const ex = timer.exId && R.ex[timer.exId]; if (!ex) return;
+  const secs = Math.max(15, Math.min(900, timer.total)), id = ex.id, bid = baseIdOf(ex.id);
+  mutateRoutine(r => { r.days.forEach(d => (d.ex || []).forEach(x => { if (x.id === id || x.id === bid) x.rest = secs; })); }, false);
+  timer.base = secs; keepBtn();
+  const b = $('#rest [data-rest="keep"]'); if (b) { b.hidden = false; b.textContent = 'Saved: ' + fmtClock(secs) + ' rest on ' + (ex.name || 'this exercise'); b.disabled = true; setTimeout(() => { b.disabled = false; keepBtn(); }, 2500); }
 }
 function hideTimer() {
-  clearTimeout(timer.t); timer.end = 0; stopBeep(); persistTimer(); nativeRestStop();
+  clearTimeout(timer.t); timer.end = 0; timer.base = 0; stopBeep(); persistTimer(); nativeRestStop();
+  const kb = $('#rest [data-rest="keep"]'); if (kb) kb.hidden = true;
   $('#rest').hidden = true; document.body.classList.remove('resting');
   goPendingFocus();
 }
@@ -128,6 +148,7 @@ function bindTimer() {
     if (a === 'minus') adjustRest(-15);
     else if (a === 'plus') adjustRest(15);
     else if (a === 'skip') hideTimer();
+    else if (a === 'keep') keepRest();
     else if (a === 'sound') {
       timer.sound = !timer.sound;
       try { localStorage.setItem('recomp-timer-sound', timer.sound ? 'on' : 'off'); } catch (x) {}

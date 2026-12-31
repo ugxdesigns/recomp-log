@@ -46,4 +46,23 @@ ok(q.sets.every(x=>x.w===20&&x.r===8)&&/same weight/.test(q.text),'comeback with
 q=E.planSession(bs,[H('2026-11-30',[[100,9],[100,9],[100,9]])],o({unit:'lb',step:5,fine:5,date:'2026-12-30'}));
 ok(q.sets.every(x=>x.w===90)&&/lighter/.test(q.text),'comeback with fine steps still 10% lighter',q);
 }
+
+// ---- Starting weights (first time, from body weight 80 kg) ----
+E.setBodyKg(80);
+const sq={id:'sq',name:'Barbell back squat',load:'barbell',kind:'main',sets:3,lo:5,hi:7,step:2.5};
+p=E.planSession(sq,[],o()); ok(p.sets[0].w===40&&p.label==='Starting guess'&&p.sets[1].w<40,'first squat: 40 kg guess, lighter back-offs',p);
+p=E.planSession(sq,[],o({unit:'lb',step:5,fine:5})); ok(p.sets[0].w===85,'first squat in lb: 85 lb',p);
+const lat={id:'lr',name:'Dumbbell lateral raise',load:'db',kind:'straight',sets:3,lo:12,hi:15,step:2};
+p=E.planSession(lat,[],o({step:2,fine:2})); ok(p.sets.every(x=>x.w===2),'first lateral raise: 2 kg dumbbells',p);
+p=E.planSession(sq,[],o({actual:[{w:60,r:5,done:true}]})); ok(p.label!=='Starting guess'&&p.sets[1].w>45,'typed weight wins over the guess (back-offs follow 60 kg)',p);
+E.setBodyKg(null);
+p=E.planSession(sq,[],o()); ok(p.sets[0].w===null,'no body weight: no guess',p);
+const ohp={id:'pu',name:'Push-up',load:'bw',kind:'straight',sets:3,lo:8,hi:20,step:2.5};
+ok(E.starterWeight(ohp,'kg',2.5)===null,'bodyweight exercises get no guess');
+// ---- Warm-up sets ----
+let wu=E.warmupSets(Object.assign({},sq),100,'kg',2.5); ok(wu.length===4&&wu[0].w===20&&wu[0].r===10&&wu[3].w===85,'100 kg squat: bar, 50%, 70%, 85%',{tag:'',text:'',sets:wu});
+wu=E.warmupSets(Object.assign({},sq),40,'kg',2.5); ok(wu.length===2&&wu[0].w===20,'light squat: just the bar and one more',{tag:'',text:'',sets:wu});
+wu=E.warmupSets({name:'Machine chest press',load:'machine',kind:'main'},60,'kg',2.5); ok(wu.length===2&&wu[0].w===30&&wu[1].w===45,'machine main: 50% and 75%',{tag:'',text:'',sets:wu});
+ok(E.warmupSets({name:'Curl',load:'db',kind:'straight'},12,'kg',2).length===0,'no warm-ups for accessories');
+E.setBodyKg(78);
 console.log(fails ? fails + ' FAILED' : 'ALL PASS'); process.exit(fails ? 1 : 0);

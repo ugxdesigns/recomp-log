@@ -64,6 +64,41 @@ try {
     ok(!pg.errors.length, 'no page errors in the workout flow', pg.errors.join(' | '));
     await pg.context().close();
   }
+  // ---- Supersets: partner straight after a set, rest after the round, then back ----
+  {
+    const pg = await fresh();
+    await pg.evaluate(() => { const d = JSON.parse(localStorage.getItem('recomp-profile-v1')); d.profile.routine.days.forEach(day => { if (day.ex.length > 2) { day.ex[1].ss = 'sA'; day.ex[2].ss = 'sA'; } }); localStorage.setItem('recomp-profile-v1', JSON.stringify(d)); });
+    await pg.reload(); await wait(pg, 700);
+    await pg.click('#start-btn'); await wait(pg);
+    await tickAll(pg); await wait(pg, 300); await pg.click('#rest button:has-text("Skip")'); await wait(pg, 300);
+    const A = await curName(pg);
+    ok((await pg.locator('#log-cards .cur .ss-tag').count()) === 1, 'superset exercise is labelled');
+    await pg.locator('#log-cards .cur [data-done]').first().click(); await wait(pg, 300);
+    const B = await curName(pg);
+    ok(B !== A && (await pg.locator('#rest:not([hidden])').count()) === 0, 'after a superset set: straight to the partner, no rest', B);
+    await pg.locator('#log-cards .cur [data-done]').first().click(); await wait(pg, 300);
+    ok((await curName(pg)) === B && (await pg.locator('#rest:not([hidden])').count()) === 1, 'after the partner: rest');
+    await pg.click('#rest button:has-text("Skip")'); await wait(pg, 300);
+    ok((await curName(pg)) === A, 'after the rest: back to the first of the pair');
+    ok(!pg.errors.length, 'no page errors in supersets', pg.errors.join(' | '));
+    await pg.context().close();
+  }
+  // ---- Starting guess, warm-ups, rest time ----
+  {
+    const pg = await fresh();
+    await pg.evaluate(() => { const d = JSON.parse(localStorage.getItem('recomp-profile-v1')); d.sessions = {}; localStorage.setItem('recomp-profile-v1', JSON.stringify(d)); });
+    await pg.reload(); await wait(pg, 700);
+    await pg.click('#start-btn'); await wait(pg);
+    ok(/Starting guess/i.test(await pg.innerText('#log-cards .cur .sug')), 'a never-logged exercise gets a starting guess');
+    await pg.locator('#log-cards .cur [data-done]').first().click(); await wait(pg, 300);
+    await pg.click('#rest [data-rest="plus"]'); await wait(pg, 150);
+    ok(await pg.locator('#rest [data-rest="keep"]').isVisible(), 'changing the rest offers to keep it for this exercise');
+    await pg.click('#rest [data-rest="keep"]'); await wait(pg, 1200);
+    const saved = await pg.evaluate(() => JSON.parse(localStorage.getItem('recomp-profile-v1')).profile.routine.days.flatMap(x => x.ex).some(e => e.rest > 0));
+    ok(saved, 'kept rest time is saved on the exercise');
+    ok(!pg.errors.length, 'no page errors with starting guesses', pg.errors.join(' | '));
+    await pg.context().close();
+  }
   // ---- New best ----
   {
     const pg = await fresh();
