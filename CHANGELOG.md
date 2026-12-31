@@ -14,6 +14,37 @@ The full list of builds (date, commit, result, download link) is in [`releases/R
 
 ---
 
+## 1.3.0 (smoother start, smarter workouts)
+
+Build pending · not uploaded yet. Before uploading: complete **Health Connect permissions** and update **Data safety** in Play Console (see store/README.md).
+
+**Workouts**
+- **Starting guess:** an exercise you've never logged gets a light first weight from your body weight and the exercise (for example about 0.5× body weight on squats, 0.15× per dumbbell on presses), labelled "Starting guess". Typing your own weight replaces it.
+- **Warm-up sets** for main lifts: the empty bar or about 50%, then 70% and 85% of the top set, shown as tappable chips until the first working set. Not logged, not counted. Skipped for light non-barbell lifts.
+- **Rest time by type:** barbell main lifts 2:30, other main lifts 2:00, bodyweight/assisted/carries 1:30, timed holds 1:00, the rest 1:15. After −15s/+15s the rest bar offers "Always rest … on this exercise".
+- **Supersets:** "Superset with the next exercise" in the exercise editor. In a workout you go straight to the partner after each set, rest after both, then back. Labelled in Plan and on the cards.
+- Back-off sets on light weights no longer drop by a big step each set.
+
+**Progress and motivation**
+- **Weekly streak:** weeks in a row with your workout goal met, on the Today card (from 2 weeks) and in Progress.
+- **Last week recap** on Today for the first days of a new week: workouts against goal, sets, new bests, streak and weight change. Dismiss with "Got it".
+
+**Android**
+- **Home-screen widget** "Today's workout": your next workout, this week's count and your streak; tap to open the app.
+- **Health Connect (optional):** Body → Health Connect brings in weight and body fat from a smart scale or other apps (last 30 days on first connect, then whenever you open the app). Read-only; never overwrites weigh-ins you typed. Only the weight and body-fat permissions are requested.
+- **Crash reports** (Firebase Crashlytics), on by default, can be turned off in Profile → Troubleshooting. Technical details only, never your log. Privacy policy updated.
+
+**Polish**
+- The "Blue numbers…" help under the exercise list shows only for your first 3 workouts.
+- Large system text: set rows, tiles and settings wrap instead of cutting off; screen readers get summaries of the week dots and the workout progress bar; warm-up chips are labelled.
+- Library: "Add … as your own" sits under the matches instead of on top.
+- "Done ✓ · Review" fits on one line.
+
+**Under the hood**
+- The app is now separate files (`src/css`, `src/js/engine.js`, `src/js/app/*.js`) joined at build time.
+- New workflow tests drive the real screens in Chrome (workout flow, supersets, starting guesses, rest, new bests, history, library, profile, dark mode) and run in every build with the engine tests (now 33).
+- Every build checks that only the weight and body-fat Health Connect permissions are in the app.
+
 ## 1.2.0 (easier for new users)
 
 Build 20 · ready to upload to closed testing (build 19 was cancelled while stuck in GitHub's queue)

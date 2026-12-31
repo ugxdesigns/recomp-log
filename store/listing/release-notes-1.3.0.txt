@@ -1,0 +1,7 @@
+- Starting weights for new exercises and warm-up sets for main lifts
+- Supersets: pair two exercises back to back
+- Rest time per exercise, with smart defaults
+- Weekly streak and a last-week recap
+- Home-screen widget with your next workout
+- Optional: weigh-ins from your smart scale via Health Connect
+- Crash reports to help fix bugs (you can turn them off)

@@ -57,24 +57,24 @@ Google's rule for new personal developer accounts: at least 12 testers must stay
 ## 1.3.0 · Smoother start, smarter workouts (started 31 Dec)
 
 ### Workouts
-- [ ] **Starting weights:** a first-time exercise asks "What did you lift last time?" or "Not sure", with sensible starting points
-- [ ] **Warm-up sets** for main lifts, worked out from the top set; they don't count toward progress
-- [ ] **Rest time per exercise**, with defaults by type (main lifts longer, isolation shorter)
-- [ ] **Supersets:** pair two exercises back to back in Plan and in the workout
-- [ ] **Weekly summary and streaks**
+- [x] **Starting weights:** a first-time exercise asks "What did you lift last time?" or "Not sure", with sensible starting points
+- [x] **Warm-up sets** for main lifts, worked out from the top set; they don't count toward progress
+- [x] **Rest time per exercise**, with defaults by type (main lifts longer, isolation shorter)
+- [x] **Supersets:** pair two exercises back to back in Plan and in the workout
+- [x] **Weekly summary and streaks**
 
 ### Polish
-- [ ] **Trim Today:** the "Blue numbers…" help shows only for the first few workouts
-- [ ] **Accessibility:** large system text, TalkBack labels on sets and the rest timer, contrast
+- [x] **Trim Today:** the "Blue numbers…" help shows only for the first few workouts
+- [x] **Accessibility:** large system text, TalkBack labels on sets and the rest timer, contrast
 
 ### Android
-- [ ] **Crash reports** (Firebase Crashlytics); privacy policy and Data safety updated to say so
-- [ ] **Health Connect:** weigh-ins from a smart scale or other apps
-- [ ] **Home-screen widget:** today's workout and what's next
+- [x] **Crash reports** (Firebase Crashlytics); privacy policy and Data safety updated to say so
+- [x] **Health Connect:** weigh-ins from a smart scale or other apps
+- [x] **Home-screen widget:** today's workout and what's next
 
 ### Behind the scenes
-- [ ] **App code split into modules** instead of one 4,000-line file
-- [ ] **Workflow tests** (start, log, rest, later/skip, wrap-up) run in every build alongside the engine tests
+- [x] **App code split into modules** instead of one 4,000-line file
+- [x] **Workflow tests** (start, log, rest, later/skip, wrap-up) run in every build alongside the engine tests
 
 ## 1.4.0 · Make it feel good and bring people back
 

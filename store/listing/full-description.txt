@@ -17,10 +17,13 @@ BUILT FOR THE GYM FLOOR
 • Rest timer with a countdown on your lock screen and an alert when it's time to go
 • Dark mode that follows your phone
 • One exercise at a time: skip one or save it for later, and the workout moves on
+• Warm-up sets for your main lifts, and a sensible starting weight for anything new
+• Supersets: two exercises back to back, with the rest in the right place
 • Wrap-up at the end: rate the workout and flag anything that hurt
 
 SEE YOUR PROGRESS
 • A ★ New best the moment you beat your record
+• Weekly streaks and a last-week recap to keep you going
 • Tap History on any exercise for your last workouts and best set
 • Weekly workouts, sets and new bests
 • Strength trend for every lift and every muscle group
@@ -32,6 +35,8 @@ YOUR ROUTINE, YOUR WAY
 • Pick from 85+ common gym exercises with sets and reps filled in, or add your own
 • Swap, reorder and edit exercises, including cardio and timed holds
 • Optional reminders on training days and weigh-in mornings
+• Home-screen widget with your next workout
+• Optional: bring in weigh-ins from a smart scale through Health Connect
 
 YOUR DATA, YOUR CHOICE
 • Use it with no account: everything stays on your phone and works offline
