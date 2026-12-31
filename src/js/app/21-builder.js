@@ -3,7 +3,7 @@ const BUILD_DEFAULT = { goal: 'recomp', days: 4, where: 'gym', mins: 60, cardio:
 const GOAL_DIR = {}; BUILD_GOALS.forEach(g => { GOAL_DIR[g[0]] = g[2]; });
 const GOAL_HINT = { recomp: 'Lose fat while keeping (or adding) muscle', muscle: 'Higher reps, more volume', strength: 'Heavier, lower reps', endurance: 'Lighter, more reps, shorter rests, more cardio', health: 'A bit of everything, easy to keep up' };
 function radios(name, opts, cur, cls) {
-  return '<div class="' + (cls || 'seg wrap') + '" role="radiogroup">' + opts.map(o => '<label class="rchip"><input type="radio" name="' + name + '" value="' + o[0] + '"' + (String(o[0]) === String(cur) ? ' checked' : '') + '><span>' + esc(o[1]) + '</span></label>').join('') + '</div>';
+  return '<div class="' + (cls || 'chips') + '" role="radiogroup">' + opts.map(o => '<label class="rchip"><input type="radio" name="' + name + '" value="' + o[0] + '"' + (String(o[0]) === String(cur) ? ' checked' : '') + '><span>' + esc(o[1]) + '</span></label>').join('') + '</div>';
 }
 // p: a prefix so the sign-up form and the Plan sheet don't clash. withGoal: ask the goal here too.
 function builderHtml(p, v, withGoal) {
@@ -11,7 +11,7 @@ function builderHtml(p, v, withGoal) {
   return '<div class="builder" data-builder="' + p + '">'
     + (withGoal ? '<fieldset class="fieldset"><legend>What’s the plan for?</legend><div class="tpls">' + BUILD_GOALS.map(g => '<label class="tpl"><input type="radio" name="' + p + '-goal" value="' + g[0] + '"' + (g[0] === v.goal ? ' checked' : '') + '><div><b>' + esc(g[1]) + '</b><span>' + esc(GOAL_HINT[g[0]]) + '</span></div></label>').join('') + '</div></fieldset>' : '')
     + '<fieldset class="fieldset"><legend>Days a week</legend>' + radios(p + '-days', [2, 3, 4, 5, 6].map(n => [n, String(n)]), v.days) + '</fieldset>'
-    + '<fieldset class="fieldset"><legend>Where you train</legend>' + radios(p + '-where', BUILD_WHERE, v.where, 'seg wrap two') + '</fieldset>'
+    + '<fieldset class="fieldset"><legend>Where you train</legend>' + radios(p + '-where', BUILD_WHERE, v.where, 'chips two') + '</fieldset>'
     + '<fieldset class="fieldset"><legend>Time per workout</legend>' + radios(p + '-mins', [[30, '30 min'], [45, '45 min'], [60, '60 min'], [75, '75 min']], v.mins) + '</fieldset>'
     + '<fieldset class="fieldset"><legend>Cardio</legend>' + radios(p + '-cardio', BUILD_CARDIO, v.cardio) + '<p class="muted small" style="margin:6px 0 0">Zone 2: easy walks or rides you can talk through. HIIT: short hard rounds with a timer.</p></fieldset>'
     + '<div class="bp-sum" id="' + p + '-sum" aria-live="polite"></div>'

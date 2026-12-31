@@ -38,6 +38,7 @@ Build 33 · ready to upload to closed testing. Added on 31 Dec at your request a
 
 **Fixes after build 32**
 - Change my plan: "Use this plan" and "Keep my plan" are the same size, side by side, and don't jump when asking to confirm
+- Plan questions (sign-up and Change my plan): removed the big empty gaps between sections (the choice rows had picked up the page's bottom padding); choices in a row share the width evenly; shorter labels ("None", "Bodyweight + bands") so nothing wraps; clearer section titles
 
 **Play Store**
 - New Health Connect permission: **read heart rate** (declare it before uploading).

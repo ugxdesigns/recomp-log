@@ -1021,8 +1021,8 @@ const BUILD_GOALS = [
   ['recomp', 'Lose fat, keep muscle', 'lose'], ['muscle', 'Build muscle', 'gain'], ['strength', 'Get stronger', 'maintain'],
   ['endurance', 'Fitness and endurance', 'maintain'], ['health', 'General health', 'maintain'],
 ];
-const BUILD_WHERE = [['gym', 'Full gym'], ['db', 'Home: dumbbells'], ['kb', 'Home: kettlebells'], ['bw', 'Bodyweight and bands']];
-const BUILD_CARDIO = [['none', 'No cardio'], ['z2', 'Zone 2'], ['hiit', 'HIIT'], ['mix', 'Both']];
+const BUILD_WHERE = [['gym', 'Full gym'], ['db', 'Home: dumbbells'], ['kb', 'Home: kettlebells'], ['bw', 'Bodyweight + bands']];
+const BUILD_CARDIO = [['none', 'None'], ['z2', 'Zone 2'], ['hiit', 'HIIT'], ['mix', 'Both']];
 function slugOf(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
 function cardioEx(kind, where, goal) {
   if (kind === 'hiit') {
