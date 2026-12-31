@@ -10,7 +10,8 @@ This folder records every version and every build of Recomp Log. Each entry give
 
 | Version | Build to use | Branch | Play Store | Release notes |
 |---|---|---|---|---|
-| **1.5.0** (your plan, your kit, your cardio) | **36** | `release/1.5.0` (after release) | Not uploaded yet | [release-notes-1.5.0.txt](../store/listing/release-notes-1.5.0.txt) |
+| **1.6.0** (warm up, make it yours) | **37** | `release/1.6.0` (after release) | Not uploaded yet | [release-notes-1.6.0.txt](../store/listing/release-notes-1.6.0.txt) (if 1.5.0 went out) or [-full](../store/listing/release-notes-1.6.0-full.txt) (if not) |
+| **1.5.0** (your plan, your kit, your cardio) | 36 | `release/1.5.0` (after release) | Not uploaded yet | [release-notes-1.5.0.txt](../store/listing/release-notes-1.5.0.txt) |
 | **1.4.0** (feels good, brings you back) | 31 | — | Not uploaded; 1.5.0 includes all of it | [release-notes-1.4.0.txt](../store/listing/release-notes-1.4.0.txt) |
 | **1.3.0** (smoother start, smarter workouts) | 30 | — | Not uploaded; 1.4.0 includes all of it | [release-notes-1.3.0.txt](../store/listing/release-notes-1.3.0.txt) |
 | **1.2.0** (easier for new users) | 20 | `release/1.2.0` (after release) | Not uploaded yet | [release-notes-1.2.0.txt](../store/listing/release-notes-1.2.0.txt) |
@@ -25,7 +26,8 @@ The build number is the GitHub Actions run number. Play uses it as the version c
 
 | Build | Date | Version | Commit | Result | What it was | Status |
 |---|---|---|---|---|---|---|
-| 36 | 31 Dec 2026 | 1.5.0 | `016809d` | ✅ | Wide screens: bottom menu centred (foldables, tablets) | **use for 1.5.0** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/53029643215) |
+| 37 | 31 Dec 2026 | 1.6.0 | `283015a` | ✅ | Guided warm-up (step 0), colour themes | **use for 1.6.0** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/53042614310) |
+| 36 | 31 Dec 2026 | 1.5.0 | `016809d` | ✅ | Wide screens: bottom menu centred (foldables, tablets) | last 1.5.0 · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/53029643215) |
 | 35 | 31 Dec 2026 | 1.5.0 | `fc7673b` | ✅ | Options drawer: sections with headings and lines, superset list | step · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52997187925) |
 | 34 | 31 Dec 2026 | 1.5.0 | `08f9345` | ✅ | Plan questions: gaps between sections fixed, even rows | step · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52996113557) |
 | 33 | 31 Dec 2026 | 1.5.0 | `fa2f8ae` | ✅ | Change my plan: equal-size buttons | step · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52993891968) |
