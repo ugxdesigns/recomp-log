@@ -26,7 +26,7 @@ The build number is the GitHub Actions run number. Play uses it as the version c
 | Build | Date | Version | Commit | Result | What it was | Status |
 |---|---|---|---|---|---|---|
 | 36 | 31 Dec 2026 | 1.5.0 | `016809d` | ✅ | Wide screens: bottom menu centred (foldables, tablets) | **use for 1.5.0** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/53029643215) |
-| 35 | 31 Dec 2026 | 1.5.0 | `fc7673b` | ✅ | Options drawer: sections with headings and lines, superset list | **use for 1.5.0** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52997187925) |
+| 35 | 31 Dec 2026 | 1.5.0 | `fc7673b` | ✅ | Options drawer: sections with headings and lines, superset list | step · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52997187925) |
 | 34 | 31 Dec 2026 | 1.5.0 | `08f9345` | ✅ | Plan questions: gaps between sections fixed, even rows | step · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52996113557) |
 | 33 | 31 Dec 2026 | 1.5.0 | `fa2f8ae` | ✅ | Change my plan: equal-size buttons | step · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52993891968) |
 | 32 | 31 Dec 2026 | 1.5.0 | `f2e2e71` | ✅ | Plan builder, 159 exercises (kettlebells, bands, cardio), HIIT timer, heart-rate zones, 44 achievements | step · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52990673465) |
