@@ -90,9 +90,14 @@ Google's rule for new personal developer accounts: at least 12 testers must stay
 - [x] **HIIT interval timer** with lock-screen countdown and alerts
 - [x] **Heart-rate zones:** from Health Connect heart rate when connected, by effort when not
 
-## After 1.5.0: bug fixes only
+## 1.6.0 · Warm up, make it yours (added 31 Dec at your request)
 
-From 1.5.x on, no new features: only bug fixes, tester feedback fixes, and Play policy updates, until production is stable. New ideas go under **Later**.
+- [x] **Warm-up as step 0**, fitted to the day, with a timer per move (Full, Short or Off)
+- [x] **Colour themes:** Blue, Indigo, Burgundy, Orange, Emerald, Black, light and dark
+
+## After 1.6.0: bug fixes only
+
+From 1.6.x on, no new features: only bug fixes, tester feedback fixes, and Play policy updates, until production is stable. New ideas go under **Later**.
 
 ## Later (not in these two weeks)
 

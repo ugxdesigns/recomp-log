@@ -15,13 +15,14 @@ BUILT FOR THE GYM FLOOR (AND THE LIVING ROOM)
 • Plate calculator for barbells and plate-loaded machines, in kg or lb
 • Barbell, dumbbell, machine or cable: switch on the day, each keeps its own weights
 • Rest timer with a countdown on your lock screen and an alert when it's time to go
-• Dark mode that follows your phone
+• Dark mode that follows your phone, and six colour themes
 • One exercise at a time: skip one or save it for later, and the workout moves on
 • Warm-up sets for your main lifts, and a sensible starting weight for anything new
 • Supersets: two exercises back to back, planned or made on the day
 • Feel like one more? Add an exercise to today's workout
 • Wrap-up at the end: rate the workout and flag anything that hurt
 • Kettlebell weights land on real bell sizes
+• A guided warm-up before your first exercise, fitted to the day
 
 CARDIO
 • HIIT interval timer: work and easy rounds with a big countdown, beeps, and alerts on the lock screen

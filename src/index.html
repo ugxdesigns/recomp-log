@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#1f56c3">
 <title>Recomp Log</title>
 <link rel="stylesheet" href="fonts/fonts.css">
-<script>try{var t=localStorage.getItem("recomp-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+<script>try{var t=localStorage.getItem("recomp-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);var a=localStorage.getItem("recomp-accent");if(a&&a!=="blue")document.documentElement.setAttribute("data-accent",a);}catch(e){}</script>
 <script src="capacitor.js"></script>
 <script src="native.js"></script>
 <style>
@@ -158,6 +158,23 @@
       <button type="button" class="btn" data-iv="finish">Finish</button>
     </div>
     <p class="sr-only" id="iv-sr" aria-live="assertive"></p>
+  </div>
+</div>
+<div class="iv wup" id="wu" hidden role="dialog" aria-modal="true" aria-labelledby="wu-phase">
+  <div class="iv-in">
+    <div class="iv-top"><span id="wu-name">Warm-up</span><button type="button" class="linklike" data-wu="skip">Skip warm-up</button></div>
+    <p class="iv-round" id="wu-round"></p>
+    <h2 class="iv-phase wu-phase" id="wu-phase">Warm-up</h2>
+    <div class="iv-clock num" id="wu-clock">0:00</div>
+    <p class="iv-hint" id="wu-hint"></p>
+    <div class="iv-bar"><i id="wu-fill"></i></div>
+    <p class="iv-total small" id="wu-total"></p>
+    <div class="iv-btns">
+      <button type="button" class="btn ghost" data-wu="prev">Back</button>
+      <button type="button" class="btn ghost" data-wu="pause">Pause</button>
+      <button type="button" class="btn" data-wu="next">Next</button>
+    </div>
+    <p class="sr-only" id="wu-sr" aria-live="assertive"></p>
   </div>
 </div>
 <div class="rest" id="rest" hidden role="region" aria-label="Rest timer">

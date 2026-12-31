@@ -1,0 +1,4 @@
+- New: guided warm-up before your first exercise, fitted to the day
+- New: colour themes: Indigo, Burgundy, Orange, Emerald, Black
+- Bigger screens: tidier layout on foldables and tablets
+- Fixes to plan questions and exercise options

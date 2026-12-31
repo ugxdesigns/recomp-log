@@ -42,7 +42,7 @@ function bindShell() {
   bindPlanEditor();
   bindLibrary();
   bindHistory();
-  bindTimer(); bindLightDay(); bindRate(); bindApp(); bindAuth(); bindZones(); bindIntervals(); bindPlanBuilder();
+  bindTimer(); bindLightDay(); bindRate(); bindApp(); bindAuth(); bindZones(); bindIntervals(); bindPlanBuilder(); bindWarmup(); bindColours();
   const topEl = $('#top');
   window.addEventListener('scroll', () => {
     const y = window.scrollY, on = topEl.classList.contains('scrolled');

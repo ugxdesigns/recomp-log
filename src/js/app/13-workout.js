@@ -178,7 +178,7 @@ function renderToday(info) {
   } else dc.innerHTML = '';
 }
 function bindToday() {
-  $('#start-btn').addEventListener('click', startFocus);
+  $('#start-btn').addEventListener('click', () => { startFocus(); maybeWarmup(); });
   $('#fx-prev').addEventListener('click', () => { if (ui.wrap) focusTo(focusIds().length - 1); else focusTo(ui.fIdx - 1); });
   $('#fx-next').addEventListener('click', () => focusTo(ui.fIdx + 1));
   $('#fx-close').addEventListener('click', () => { ui.focus = false; ui.wrap = false; ui.pendingFocus = null; renderLog(true); });

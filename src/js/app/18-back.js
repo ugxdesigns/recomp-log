@@ -2,6 +2,7 @@
 // One step back per press, innermost first. Returns true when it handled the press; false means "leave the app".
 function handleBack() {
   // 0. The interval timer, then a badge pop-up
+  if (wuOpen()) { wuDone(true); return true; }
   if (ivOpen()) { ivClose($('#iv [data-iv="close"]')); return true; }
   const ps = $('#plan-sheet'); if (ps && !ps.hidden) { closePlanSheet(); return true; }
   const bp = document.querySelector('.badge-pop'); if (bp && ui.badgePop) { ui.badgePop(); return true; }

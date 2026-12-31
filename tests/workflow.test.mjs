@@ -27,7 +27,7 @@ async function fresh(opts = {}) {
   const pg = await ctx.newPage();
   pg.errors = []; pg.on('pageerror', e => pg.errors.push(String(e)));
   // Mark every badge as already seen so a pop-up never covers what a test taps (the badge test resets this).
-  await pg.goto(APP_URL); await pg.evaluate(SEED); await pg.evaluate(() => localStorage.setItem('recomp-badges-seen', JSON.stringify(['first','w10','w25','w50','w100','week','s4','s8','s12','b1','b25','b100','t10','t100','weigh10','weigh50','ss','back','goal','w250','s26','month','b250','pu1','pu10','sqbw','benchbw','dl15','t250','t500','sets500','sets1000','cmin300','cmin1000','ss10','try10','try25','kb1','hiit1','z2','allgroups','weigh100','wkweek','bfgoal']))); await pg.reload(); await pg.waitForTimeout(700);
+  await pg.goto(APP_URL); await pg.evaluate(SEED); await pg.evaluate(() => localStorage.setItem('recomp-badges-seen', JSON.stringify(['first','w10','w25','w50','w100','week','s4','s8','s12','b1','b25','b100','t10','t100','weigh10','weigh50','ss','back','goal','w250','s26','month','b250','pu1','pu10','sqbw','benchbw','dl15','t250','t500','sets500','sets1000','cmin300','cmin1000','ss10','try10','try25','kb1','hiit1','z2','allgroups','weigh100','wkweek','bfgoal']))); await pg.evaluate(() => localStorage.setItem('recomp-warmup', 'off')); await pg.reload(); await pg.waitForTimeout(700);
   return pg;
 }
 const wait = (pg, ms = 250) => pg.waitForTimeout(ms);
@@ -318,6 +318,62 @@ try {
     ok((await pg.locator('details[data-acc="badges"] .badge').count()) === 44 && (await pg.textContent('details[data-acc="badges"] summary')).includes('Achievements'), '44 achievements, called Achievements');
     ok((await pg.locator('.badge.on.lv1, .badge.on.lv2, .badge.on.lv3').count()) >= 1, 'levels show as bronze, silver or gold');
     ok(!pg.errors.length, 'no page errors with achievements', pg.errors.join(' | '));
+    await pg.context().close();
+  }
+  // ---- 1.6.0: warm-up as step 0 ----
+  {
+    const pg = await fresh();
+    await pg.evaluate(() => { localStorage.setItem('recomp-warmup', 'full'); const real = Date.now; window.__off = 0; Date.now = () => real() + window.__off; const N = window.NativeApp; N.native = true; N.restStart = () => {}; N.restStop = () => {}; N.intervalStart = (e, l, ph) => { window.__wu = ph; }; N.intervalStop = () => {}; });
+    await pg.click('#start-btn'); await wait(pg, 400);
+    ok(await pg.locator('#wu').isVisible(), 'starting today’s workout opens the warm-up first');
+    const name = await pg.textContent('#wu-name'), first = await pg.textContent('#wu-phase');
+    ok(/Warm-up · (Upper|Lower|Full) body/.test(name) && /Easy (bike|row)/.test(first), 'it fits the day and starts with easy cardio', name + ' / ' + first);
+    ok((await pg.textContent('#wu-round')) === 'Move 1 of 6', 'the full warm-up has 6 moves');
+    ok((window => true)() && (await pg.evaluate(() => (window.__wu || []).length)) === 6, 'lock-screen alerts are set for each move and the end');
+    await pg.evaluate(() => { window.__off = 125000; }); await wait(pg, 500);
+    ok((await pg.textContent('#wu-round')) === 'Move 2 of 6', 'it moves on by itself when a move’s time is up');
+    await pg.click('#wu [data-wu="next"]'); await wait(pg, 300);
+    ok((await pg.textContent('#wu-round')) === 'Move 3 of 6', 'Next skips ahead');
+    await pg.click('#wu [data-wu="prev"]'); await wait(pg, 300);
+    ok((await pg.textContent('#wu-round')) === 'Move 2 of 6', 'Back goes back a move');
+    for (let i = 0; i < 5; i++) { await pg.click('#wu [data-wu="next"]'); await wait(pg, 150); }
+    ok(await pg.locator('#wu').isHidden() && (await pg.locator('#log-cards .cur').count()) === 1, 'after the last move, the first exercise is ready');
+    await wait(pg, 1200);
+    const wd = await pg.evaluate(() => { const m = JSON.parse(localStorage.getItem('recomp-profile-v1')); return Object.values(m.sessions).some(s => s.warmDone === true); });
+    ok(wd, 'the warm-up is saved as done for today');
+    await pg.reload(); await wait(pg, 800);
+    await pg.click('#start-btn'); await wait(pg, 400);
+    ok(await pg.locator('#wu').isHidden(), 'it isn’t offered again once done');
+    await pg.context().close();
+    const p2 = await fresh(); await p2.evaluate(() => localStorage.setItem('recomp-warmup', 'short'));
+    await p2.click('#start-btn'); await wait(p2, 400);
+    ok((await p2.textContent('#wu-round')) === 'Move 1 of 4' && (await p2.textContent('#wu-clock')).startsWith('1:0'), 'short warm-up: 4 moves, 1 min of cardio');
+    await p2.keyboard.press('Escape'); await wait(p2, 300);
+    ok(await p2.locator('#wu').isHidden(), 'back skips the warm-up');
+    await p2.click('#fx-close'); await wait(p2); await p2.click('#tab-profile'); await wait(p2);
+    await p2.click('[data-warm-set="off"]'); await wait(p2);
+    ok((await p2.evaluate(() => localStorage.getItem('recomp-warmup'))) === 'off', 'the warm-up can be turned off in Profile');
+    ok(!p2.errors.length, 'no page errors with the warm-up', p2.errors.join(' | '));
+    await p2.context().close();
+  }
+  // ---- 1.6.0: colour themes ----
+  {
+    const pg = await fresh();
+    await pg.click('#tab-profile'); await wait(pg);
+    ok((await pg.locator('[data-accent-set]').count()) === 6, '6 colours to pick from');
+    const btnBg = () => pg.evaluate(() => { const b = document.createElement('button'); b.className = 'btn'; document.body.appendChild(b); const c = getComputedStyle(b).backgroundColor; b.remove(); return c; });
+    const before = await btnBg();
+    await pg.click('[data-accent-set="burgundy"]'); await wait(pg);
+    const after = await btnBg();
+    ok(after === 'rgb(140, 29, 58)' && after !== before, 'picking Burgundy recolours buttons', before + ' → ' + after);
+    ok((await pg.getAttribute('[data-accent-set="burgundy"]', 'aria-checked')) === 'true', 'the picked colour is marked');
+    await pg.reload(); await wait(pg, 600);
+    ok((await pg.evaluate(() => document.documentElement.getAttribute('data-accent'))) === 'burgundy', 'the colour is kept after restarting');
+    await pg.click('#tab-profile'); await wait(pg); await pg.click('[data-theme-set="dark"]'); await wait(pg);
+    ok((await pg.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim())) === '#f3a0b7', 'dark mode uses the light-on-dark version of the colour');
+    await pg.click('[data-accent-set="blue"]'); await wait(pg);
+    ok((await pg.evaluate(() => document.documentElement.hasAttribute('data-accent'))) === false, 'Blue goes back to the original');
+    ok(!pg.errors.length, 'no page errors with colours', pg.errors.join(' | '));
     await pg.context().close();
   }
   // ---- Dark mode renders ----

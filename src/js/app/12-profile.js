@@ -21,6 +21,7 @@ function setTheme(t) {
   try { if (t === 'auto') localStorage.removeItem('recomp-theme'); else localStorage.setItem('recomp-theme', t); } catch (e) {}
   if (t === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t);
   if (NA && NA.setBars) NA.setBars(t);
+  syncThemeColor();
 }
 function renderProfile() {
   const root = $('#profile-root');
@@ -36,7 +37,8 @@ function renderProfile() {
     + goalCardHtml()
     + zonesCardHtml()
     + '<div class="card"><div class="set-line"><div><b>Appearance</b><small>Dark mode can follow your phone</small></div><div class="seg" role="group" aria-label="Theme">'
-    + [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']].map(o => '<button type="button" data-theme-set="' + o[0] + '" aria-pressed="' + (th === o[0]) + '">' + o[1] + '</button>').join('') + '</div></div></div>'
+    + [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']].map(o => '<button type="button" data-theme-set="' + o[0] + '" aria-pressed="' + (th === o[0]) + '">' + o[1] + '</button>').join('') + '</div></div>' + accentRowHtml() + '</div>'
+    + warmCardHtml()
     + appCard()
     + badgesCardHtml()
     + remCardHtml()
