@@ -76,11 +76,15 @@ Google's rule for new personal developer accounts: at least 12 testers must stay
 - [x] **App code split into modules** instead of one 4,000-line file
 - [x] **Workflow tests** (start, log, rest, later/skip, wrap-up) run in every build alongside the engine tests
 
-## 1.4.0 · Make it feel good and bring people back
+## 1.4.0 · Make it feel good and bring people back (started 31 Dec)
 
 - [ ] **Animations:** smoother screen changes, set ticks, progress bar fills, rest timer, new-best moments
 - [ ] **Rewards:** badges (first workout, 10/50/100 workouts, streaks, new-best counts, consistency weeks, goal reached), a badge shelf in Profile, and a moment when one is earned
 - [ ] **Coming-back nudges:** streak protection and a gentle "pick up where you left off" after a break
+
+## After 1.4.0: bug fixes only
+
+From 1.4.x on, no new features: only bug fixes, tester feedback fixes, and Play policy updates, until production is stable. New ideas go under **Later**.
 
 ## Later (not in these two weeks)
 
