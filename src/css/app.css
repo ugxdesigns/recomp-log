@@ -869,7 +869,8 @@ a.btn[data-feedback] { text-decoration: none; display: inline-flex; align-items:
 .card.rebuild { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .card.rebuild b { display: block; }
 .card.rebuild small { display: block; color: var(--muted); font-size: 13px; }
-#plan-build .ed-actions { margin-top: 8px; }
+#plan-build .ed-actions { margin-top: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#plan-build .ed-actions .btn { height: auto; min-height: 56px; width: 100%; margin: 0; padding: 8px 12px; font-size: 16px; line-height: 1.2; }
 
 .zone-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 8px 0 4px; font-size: 14px; line-height: 1.35; }
 .zchip { display: inline-block; padding: 2px 9px; border-radius: 999px; font-weight: 700; font-size: 12.5px; color: #fff; white-space: nowrap; }

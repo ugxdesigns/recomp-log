@@ -36,6 +36,9 @@ Build 32 · ready to upload to closed testing. Added on 31 Dec at your request a
 - **44** in five groups: Consistency, Strength, Volume, Explorer and Body, with bronze, silver and gold levels. New ones include 250 workouts, a half-year streak, a big month, first pull-up and 10 pull-ups, squat or bench your body weight, deadlift 1.5×, 250 and 500 tonnes, 500 and 1,000 sets, cardio minutes, 10 supersets, trying 10 and 25 exercises, first kettlebell, HIIT and Zone 2 sessions, a whole-body week, 100 weigh-ins and reaching your body-fat goal.
 - Updating from 1.4.0 records anything you already qualify for quietly, with no flood of pop-ups.
 
+**Fixes after build 32**
+- Change my plan: "Use this plan" and "Keep my plan" are the same size, side by side, and don't jump when asking to confirm
+
 **Play Store**
 - New Health Connect permission: **read heart rate** (declare it before uploading).
 - The privacy policy now covers heart rate and age.
