@@ -14,7 +14,7 @@ Google's rule for new personal developer accounts: at least 12 testers must stay
 ## Week 1 · 31 Dec – 6 Jan · version 1.1.1
 
 ### You (not code)
-- [ ] **Recruit 15–20 testers.** Aim above 12, because a few will drop out and the 14 days have to be unbroken. Add their Gmail addresses to the closed-test email list, then send them the opt-in link.
+- [x] **Recruit 15–20 testers.** (invites sent 31 Dec) Aim above 12, because a few will drop out and the 14 days have to be unbroken. Add their Gmail addresses to the closed-test email list, then send them the opt-in link.
 - [ ] Use 1.1.0 at the gym yourself and note anything awkward.
 
 ### Improve
@@ -54,16 +54,40 @@ Google's rule for new personal developer accounts: at least 12 testers must stay
 
 ---
 
+## 1.3.0 · Smoother start, smarter workouts (started 31 Dec)
+
+### Workouts
+- [ ] **Starting weights:** a first-time exercise asks "What did you lift last time?" or "Not sure", with sensible starting points
+- [ ] **Warm-up sets** for main lifts, worked out from the top set; they don't count toward progress
+- [ ] **Rest time per exercise**, with defaults by type (main lifts longer, isolation shorter)
+- [ ] **Supersets:** pair two exercises back to back in Plan and in the workout
+- [ ] **Weekly summary and streaks**
+
+### Polish
+- [ ] **Trim Today:** the "Blue numbers…" help shows only for the first few workouts
+- [ ] **Accessibility:** large system text, TalkBack labels on sets and the rest timer, contrast
+
+### Android
+- [ ] **Crash reports** (Firebase Crashlytics); privacy policy and Data safety updated to say so
+- [ ] **Health Connect:** weigh-ins from a smart scale or other apps
+- [ ] **Home-screen widget:** today's workout and what's next
+
+### Behind the scenes
+- [ ] **App code split into modules** instead of one 4,000-line file
+- [ ] **Workflow tests** (start, log, rest, later/skip, wrap-up) run in every build alongside the engine tests
+
+## 1.4.0 · Make it feel good and bring people back
+
+- [ ] **Animations:** smoother screen changes, set ticks, progress bar fills, rest timer, new-best moments
+- [ ] **Rewards:** badges (first workout, 10/50/100 workouts, streaks, new-best counts, consistency weeks, goal reached), a badge shelf in Profile, and a moment when one is earned
+- [ ] **Coming-back nudges:** streak protection and a gentle "pick up where you left off" after a break
+
 ## Later (not in these two weeks)
 
 | Idea | Why it waits |
 |---|---|
-| Health Connect: weigh-ins from a smart scale | Needs a Play permission declaration; do it after production |
-| Home-screen widget: today's workout and the next set | Native Android work; nice-to-have |
-| Supersets (two exercises back to back) | Changes how workouts are stored |
-| Rest time per exercise | Small, but wait for tester feedback |
-| Warm-up sets for main lifts | Useful; depends on the exercise library |
 | CSV export | Backup already covers moving data |
+| Protein tracker | New area of the app; only if testers ask |
 | iPhone version | Capacitor can build it, but it needs a Mac and an Apple developer account ($99/yr) |
 
 ## How to change this plan
