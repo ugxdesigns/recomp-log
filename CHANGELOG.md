@@ -16,7 +16,7 @@ The full list of builds (date, commit, result, download link) is in [`releases/R
 
 ## 1.4.0 (feels good, brings you back)
 
-Build pending · not uploaded yet. Last version with new features: from here on, bug fixes only.
+Build 31 · ready to upload to closed testing. Last version with new features: from here on, bug fixes only.
 
 **Motion** (all of it is skipped when the phone's "Remove animations" setting is on)
 - Tabs rise in, and their cards fade up one after another

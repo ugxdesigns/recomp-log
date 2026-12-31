@@ -10,7 +10,7 @@ This folder records every version and every build of Recomp Log. Each entry give
 
 | Version | Build to use | Branch | Play Store | Release notes |
 |---|---|---|---|---|
-| **1.4.0** (feels good, brings you back) | pending | `release/1.4.0` (after release) | Not uploaded yet | [release-notes-1.4.0.txt](../store/listing/release-notes-1.4.0.txt) |
+| **1.4.0** (feels good, brings you back) | 31 | `release/1.4.0` (after release) | Not uploaded yet | [release-notes-1.4.0.txt](../store/listing/release-notes-1.4.0.txt) |
 | **1.3.0** (smoother start, smarter workouts) | 30 | `release/1.3.0` (after release) | Not uploaded yet | [release-notes-1.3.0.txt](../store/listing/release-notes-1.3.0.txt) |
 | **1.2.0** (easier for new users) | 20 | `release/1.2.0` (after release) | Not uploaded yet | [release-notes-1.2.0.txt](../store/listing/release-notes-1.2.0.txt) |
 | **1.1.1** (clean-up + workout flow) | 17 | — | Not uploaded; 1.2.0 includes all of it | [release-notes-1.1.1.txt](../store/listing/release-notes-1.1.1.txt) |
@@ -24,6 +24,7 @@ The build number is the GitHub Actions run number. Play uses it as the version c
 
 | Build | Date | Version | Commit | Result | What it was | Status |
 |---|---|---|---|---|---|---|
+| 31 | 31 Dec 2026 | 1.4.0 | `cd7686e` | ✅ | Motion, badges with pop-up, celebrations, streak and welcome-back nudges | **use for 1.4.0** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52971469172) |
 | 30 | 31 Dec 2026 | 1.3.0 | `9f3a182` | ✅ | System back button works on every screen | **use for 1.3.0** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52970135809) |
 | 29 | 31 Dec 2026 | 1.3.0 | `80122ed` | ✅ | Simpler exercise card (Options), superset on the day, add an exercise for today | step · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52968580642) |
 | 28 | 31 Dec 2026 | 1.3.0 | `396559a` | ✅ | Widget fix: the layout used a plain View, which widgets can't show; builds now check widget layouts | step · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52966291652) |
