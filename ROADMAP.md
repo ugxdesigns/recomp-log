@@ -100,7 +100,9 @@ From 1.5.x on, no new features: only bug fixes, tester feedback fixes, and Play 
 |---|---|
 | CSV export | Backup already covers moving data |
 | Protein tracker | New area of the app; only if testers ask |
-| iPhone version | Capacitor can build it, but it needs a Mac and an Apple developer account ($99/yr) |
+| **Watch, step 1:** buttons on notifications (+15s and Skip on the rest alert, Done for the next set) | Small change to the phone app; the buttons show on a paired Wear OS watch (incl. Galaxy Watch) automatically. First wearable step, before any iPhone work |
+| **Watch, step 2:** Wear OS app with live heart rate | A separate app in Kotlin, synced with the phone: rest timer and Done on the wrist, live zone during cardio and HIIT. Only if testers ask after step 1; needs a real watch to test and its own Play review |
+| iPhone version | After the watch steps. Capacitor can build it, but it needs a Mac and an Apple developer account ($99/yr). Apple Watch comes after this |
 
 ## How to change this plan
 Tick items as they ship, move anything unfinished to the next release, and add tester requests under **Later** with a note of who asked.
