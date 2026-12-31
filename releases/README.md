@@ -10,7 +10,7 @@ This folder records every version and every build of Recomp Log. Each entry give
 
 | Version | Build to use | Branch | Play Store | Release notes |
 |---|---|---|---|---|
-| **1.3.0** (smoother start, smarter workouts) | 28 | `release/1.3.0` (after release) | Not uploaded yet | [release-notes-1.3.0.txt](../store/listing/release-notes-1.3.0.txt) |
+| **1.3.0** (smoother start, smarter workouts) | 29 | `release/1.3.0` (after release) | Not uploaded yet | [release-notes-1.3.0.txt](../store/listing/release-notes-1.3.0.txt) |
 | **1.2.0** (easier for new users) | 20 | `release/1.2.0` (after release) | Not uploaded yet | [release-notes-1.2.0.txt](../store/listing/release-notes-1.2.0.txt) |
 | **1.1.1** (clean-up + workout flow) | 17 | — | Not uploaded; 1.2.0 includes all of it | [release-notes-1.1.1.txt](../store/listing/release-notes-1.1.1.txt) |
 | **1.1.0** (new design) | **15** | `release/1.1.0` | Closed testing, submitted 30 Dec 2026 (in review) | [release-notes-1.1.0.txt](../store/listing/release-notes-1.1.0.txt) |
@@ -23,7 +23,8 @@ The build number is the GitHub Actions run number. Play uses it as the version c
 
 | Build | Date | Version | Commit | Result | What it was | Status |
 |---|---|---|---|---|---|---|
-| 28 | 31 Dec 2026 | 1.3.0 | `396559a` | ✅ | Widget fix: the layout used a plain View, which widgets can't show; builds now check widget layouts | **use for 1.3.0** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52966291652) |
+| 29 | 31 Dec 2026 | 1.3.0 | `80122ed` | ✅ | Simpler exercise card (Options), superset on the day, add an exercise for today | **use for 1.3.0** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52968580642) |
+| 28 | 31 Dec 2026 | 1.3.0 | `396559a` | ✅ | Widget fix: the layout used a plain View, which widgets can't show; builds now check widget layouts | step · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52966291652) |
 | 27 | 31 Dec 2026 | 1.3.0 | `9e1b4e0` | ✅ | Version 1.3.0: everything below, with only the weight and body-fat Health Connect permissions | step: widget showed "Couldn't add widget" · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52964146320) |
 | 26 | 31 Dec 2026 | 1.3.0 | `e0856b0` | ❌ | Stopped by the new permission check: two VO2 max Health Connect permissions were still in the app (fixed in 27) | failed as intended, no file · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52963572438) |
 | 25 | 31 Dec 2026 | 1.2.0 | `9ee6efd` | ✅ | Crash reports, Health Connect, home-screen widget (work in progress) | step · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52962676636) |
