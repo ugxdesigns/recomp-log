@@ -16,7 +16,7 @@ The full list of builds (date, commit, result, download link) is in [`releases/R
 
 ## 1.3.0 (smoother start, smarter workouts)
 
-Build 29 · ready to upload to closed testing (builds 22–28 were steps; 27's widget showed "Couldn't add widget"). Before uploading: complete **Health Connect permissions** and update **Data safety** in Play Console (see store/README.md).
+Build 30 · ready to upload to closed testing (builds 22–29 were steps; 27's widget showed "Couldn't add widget"). Before uploading: complete **Health Connect permissions** and update **Data safety** in Play Console (see store/README.md).
 
 **Workouts**
 - **Starting guess:** an exercise you've never logged gets a light first weight from your body weight and the exercise (for example about 0.5× body weight on squats, 0.15× per dumbbell on presses), labelled "Starting guess". Typing your own weight replaces it.
@@ -38,6 +38,7 @@ Build 29 · ready to upload to closed testing (builds 22–28 were steps; 27's w
 - **Crash reports** (Firebase Crashlytics), on by default, can be turned off in Profile → Troubleshooting. Technical details only, never your log. Privacy policy updated.
 
 **Polish**
+- **System back button works everywhere:** it closes a sheet or Options first, then leaves the workout (wrap-up → exercise, exercise → list), closes the exercise editor in Plan, takes other tabs back to Today, steps back through the sign-in pages, and closes the app from Today.
 - The "Blue numbers…" help under the exercise list shows only for your first 3 workouts.
 - Large system text: set rows, tiles and settings wrap instead of cutting off; screen readers get summaries of the week dots and the workout progress bar; warm-up chips are labelled.
 - Library: "Add … as your own" sits under the matches instead of on top.

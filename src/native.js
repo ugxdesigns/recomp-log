@@ -168,6 +168,11 @@
       }
       if (!st.exact) { try { await LN.changeExactNotificationSetting(); } catch (e) {} }
     },
+    // ---- System back button: the app decides what back means; at the top level it closes the app ----
+    onBack: function (fn) {
+      if (!APP) return;
+      try { APP.addListener('backButton', function () { var handled = false; try { handled = fn(); } catch (e) {} if (!handled) APP.exitApp(); }); } catch (e) {}
+    },
     // ---- Home-screen widget ----
     setWidget: function (d) { if (!WIDGET) return Promise.resolve(false); return WIDGET.setData(d || {}).then(function () { return true; }, function () { return false; }); },
     // ---- Crash reports (Firebase Crashlytics) ----

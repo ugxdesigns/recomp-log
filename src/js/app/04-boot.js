@@ -3,6 +3,7 @@ async function init() {
   $('#b-date').value = todayIso();
   bindShell();
   initCrash();
+  bindBack();
   bindHealth();
   render();
   restoreTimer();

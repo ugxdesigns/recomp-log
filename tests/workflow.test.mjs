@@ -121,6 +121,24 @@ try {
     ok(!pg.errors.length, 'no page errors in the new card', pg.errors.join(' | '));
     await pg.context().close();
   }
+  // ---- Back (Escape stands in for the Android back button) ----
+  {
+    const pg = await fresh();
+    const back = async () => { await pg.keyboard.press('Escape'); await wait(pg, 300); };
+    await pg.click('#start-btn'); await wait(pg);
+    await opts(pg); await back();
+    ok((await pg.locator('#log-cards .cur .ex-more').count()) === 0 && (await pg.locator('#view-log.focus').count()) === 1, 'back closes Options and stays in the workout');
+    await back();
+    ok((await pg.locator('#view-log.focus').count()) === 0, 'back from the workout goes to the exercise list');
+    await pg.click('#tab-progress'); await wait(pg); await back();
+    ok(await pg.locator('#view-log.on').count() === 1, 'back from another tab goes to Today');
+    await pg.click('#tab-plan'); await wait(pg); await pg.click('#plan-root details.day-acc > summary'); await wait(pg);
+    await pg.click('#plan-root details[open] [data-ract="ex-add"]'); await wait(pg, 350);
+    await back(); await wait(pg, 200);
+    ok(await pg.locator('#lib-sheet').isHidden() && await pg.locator('#view-plan.on').count() === 1, 'back closes a sheet first');
+    ok(!pg.errors.length, 'no page errors with back', pg.errors.join(' | '));
+    await pg.context().close();
+  }
   // ---- New best ----
   {
     const pg = await fresh();
