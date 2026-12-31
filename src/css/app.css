@@ -920,3 +920,7 @@ body.iv-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .iv { transition: none; } }
 .builder > .fieldset > legend { font-size: 14px; font-weight: 600; color: var(--ink); }
 .builder > .fieldset > p.muted { margin: 8px 2px 0 !important; }
+/* Wide screens (unfolded foldables, tablets, landscape): keep the bottom menu in line with the centred content column */
+@media (min-width: 800px) {
+  .bnav { padding-left: max(var(--sa-left), calc((100% - 760px) / 2)); padding-right: max(var(--sa-right), calc((100% - 760px) / 2)); }
+}
