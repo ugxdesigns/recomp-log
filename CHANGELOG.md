@@ -16,7 +16,7 @@ The full list of builds (date, commit, result, download link) is in [`releases/R
 
 ## 1.4.0 (feels good, brings you back)
 
-Build 31 · ready to upload to closed testing. Last version with new features: from here on, bug fixes only.
+Build 31 · ready to upload to closed testing. Includes everything in 1.3.0, which was never uploaded on its own. Last version with new features: from here on, bug fixes only.
 
 **Motion** (all of it is skipped when the phone's "Remove animations" setting is on)
 - Tabs rise in, and their cards fade up one after another
@@ -39,7 +39,7 @@ Build 31 · ready to upload to closed testing. Last version with new features: f
 
 ## 1.3.0 (smoother start, smarter workouts)
 
-Build 30 · ready to upload to closed testing (builds 22–29 were steps; 27's widget showed "Couldn't add widget"). Before uploading: complete **Health Connect permissions** and update **Data safety** in Play Console (see store/README.md).
+Not uploaded: 1.4.0 includes everything here (builds 22–30 were steps; 27's widget showed "Couldn't add widget"). Before uploading: complete **Health Connect permissions** and update **Data safety** in Play Console (see store/README.md).
 
 **Workouts**
 - **Starting guess:** an exercise you've never logged gets a light first weight from your body weight and the exercise (for example about 0.5× body weight on squats, 0.15× per dumbbell on presses), labelled "Starting guess". Typing your own weight replaces it.

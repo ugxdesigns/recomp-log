@@ -1,5 +1,8 @@
-- Badges: 19 to earn, from your first workout to 100 tonnes lifted
-- A celebration when you earn a badge or set a new best
-- Smoother screens: tabs, exercises, sets and the rest timer now move
-- A heads-up when your weekly streak is at stake
-- A friendly welcome back after time off
+- Badges to earn, and a celebration for new bests
+- Smoother, simpler workout screen
+- Supersets, planned or on the day; add an exercise to today
+- Starting weights for new exercises and warm-up sets
+- Rest time per exercise; weekly streak and last-week recap
+- Home-screen widget; optional Health Connect weigh-ins
+- Back button works on every screen
+- Crash reports to help fix bugs (you can turn them off)
