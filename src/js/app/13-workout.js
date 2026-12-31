@@ -154,6 +154,7 @@ function renderToday(info) {
   $('#week-dots').setAttribute('aria-hidden', 'false'); $('#week-dots').setAttribute('role', 'img');
   $('#week-dots').setAttribute('aria-label', 'This week: ' + nDone + ' of ' + goal + ' workouts' + (sk.weeks >= 2 ? ', ' + sk.weeks + '-week streak' : ''));
   renderRecap();
+  updateWidget(info);
   const btn = $('#start-btn');
   const total = info.total, n = info.n, any = info.any;
   btn.hidden = !total;

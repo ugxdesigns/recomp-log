@@ -1,6 +1,7 @@
 // ---------- body ----------
 function renderBody() {
   const root = $('#body-root');
+  renderHealth();
   const u = bodyU(), wu = waistU();
   $('#b-weight-l').textContent = 'Weight (' + u + ')';
   $('#b-waist-l').textContent = 'Waist at navel (' + wu + ')';

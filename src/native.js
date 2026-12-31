@@ -15,6 +15,7 @@
   var LN = reg('LocalNotifications'), FS = reg('Filesystem'), SH = reg('Share'), RT = reg('RestTimer'), APP = reg('App');
   var AUTH = reg('FirebaseAuthentication'), DB = reg('FirebaseFirestore');
   var BARS = reg('SystemBars');
+  var HEALTH = reg('Health'), CRASH = reg('FirebaseCrashlytics'), WIDGET = reg('HomeWidget');
 
   // ---- Firestore, shaped like the small database API the app already uses (doc/collection, set/delete/onSnapshot) ----
   function normErr(e) {
@@ -167,6 +168,41 @@
       }
       if (!st.exact) { try { await LN.changeExactNotificationSetting(); } catch (e) {} }
     },
+    // ---- Home-screen widget ----
+    setWidget: function (d) { if (!WIDGET) return Promise.resolve(false); return WIDGET.setData(d || {}).then(function () { return true; }, function () { return false; }); },
+    // ---- Crash reports (Firebase Crashlytics) ----
+    crashReports: !!CRASH,
+    setCrashReports: function (on) { if (!CRASH) return Promise.resolve(false); return CRASH.setEnabled({ enabled: !!on }).then(function () { return true; }, function () { return false; }); },
+    recordError: function (message, extra) {
+      if (!CRASH) return;
+      try { CRASH.recordException({ message: String(message || 'Error').slice(0, 500), keysAndValues: extra ? Object.keys(extra).map(function (k) { return { key: k, value: String(extra[k]).slice(0, 500), type: 'string' }; }) : undefined }).catch(noop); } catch (e) {}
+    },
+    // ---- Health Connect (weigh-ins) ----
+    health: !!HEALTH,
+    healthAvailable: function () {
+      if (!HEALTH) return Promise.resolve({ available: false, reason: 'unavailable' });
+      return HEALTH.isAvailable().catch(function (e) { return { available: false, reason: (e && e.message) || 'error' }; });
+    },
+    healthConnect: function () {
+      if (!HEALTH) return Promise.resolve(false);
+      return HEALTH.requestAuthorization({ read: ['weight', 'bodyFat'], write: [] }).then(function (r) {
+        var ok = r && (r.readAuthorized || []); return ok.indexOf('weight') !== -1 || ok.indexOf('bodyFat') !== -1;
+      }, function () { return false; });
+    },
+    healthCheck: function () {
+      if (!HEALTH) return Promise.resolve(false);
+      return HEALTH.checkAuthorization({ read: ['weight', 'bodyFat'], write: [] }).then(function (r) {
+        var ok = r && (r.readAuthorized || []); return ok.indexOf('weight') !== -1 || ok.indexOf('bodyFat') !== -1;
+      }, function () { return false; });
+    },
+    // Weight (kg) and body fat (%) samples since `sinceIso`.
+    healthRead: function (sinceIso) {
+      if (!HEALTH) return Promise.resolve({ weight: [], bodyFat: [] });
+      var end = new Date().toISOString();
+      var rd = function (t) { return HEALTH.readSamples({ dataType: t, startDate: sinceIso, endDate: end, limit: 500 }).then(function (r) { return (r && r.samples) || []; }, function () { return []; }); };
+      return Promise.all([rd('weight'), rd('bodyFat')]).then(function (x) { return { weight: x[0], bodyFat: x[1] }; });
+    },
+    healthSettings: function () { if (HEALTH && HEALTH.openHealthConnectSettings) HEALTH.openHealthConnectSettings().catch(noop); },
     // Weekly reminders. list: [{ id, title, body, weekday (1 = Sunday … 7 = Saturday), hour, minute }].
     // Replaces every reminder set before. Returns 'ok', 'denied' or 'unavailable'.
     setReminders: async function (list, ask) {

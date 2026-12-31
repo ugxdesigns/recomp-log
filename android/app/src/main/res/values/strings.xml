@@ -4,4 +4,8 @@
     <string name="title_activity_main">Recomp Log</string>
     <string name="package_name">com.recomplog.app</string>
     <string name="custom_url_scheme">com.recomplog.app</string>
+    <string name="widget_label">Today\'s workout</string>
+    <string name="widget_description">Your next workout, this week\'s progress and your streak</string>
+    <!-- Shown by Health Connect when someone taps "Privacy policy" in its permission screen -->
+    <string name="health_connect_privacy_policy_url">https://ugxdesigns.github.io/recomp-log/privacy.html</string>
 </resources>

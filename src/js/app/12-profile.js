@@ -113,6 +113,7 @@ async function remChanged(ask) {
   const sm = document.querySelector('details[data-acc="rem"] summary small'); if (sm) sm.textContent = remSummary();
 }
 function bindReminders() {
+  $('#profile-root').addEventListener('change', e => { if (e.target.matches && e.target.matches('[data-crash]')) setCrashOn(e.target.checked); });
   // Keep the training reminder's "Up next" current: refresh it whenever the app goes to the background.
   document.addEventListener('visibilitychange', () => { if (document.hidden && state.profile) { const r = remGet(); if (r.train.on || r.weigh.on) applyReminders(false); } });
   const root = $('#profile-root');
