@@ -106,14 +106,15 @@ function moreHtml(ex, c, o) {
   const lightBtn = c.deload || ex.load === 'cardio' || c.complete || !(lightDay() || c.light || c.hurtLight) ? '' : '<button type="button" class="opt" data-light="1">' + (c.light ? 'Normal weights for this one' : 'Make this one light') + '</button>';
   const others = focusIds().filter(x => baseIdOf(x) !== o.bid && exState(x) === 'todo' && !pairedBase(baseIdOf(x)) && !noSs(R.ex[x]));
   const pairInPlan = !!ssPartnerIn(dayPlan(state.day), (dayPlan(state.day) || { ex: [] }).ex.find(x => x.id === o.bid));
-  const row = (label, body) => '<div class="opt-row"><span class="opt-l">' + label + '</span><div class="opt-b">' + body + '</div></div>';
+  const row = (label, body, cls) => '<div class="opt-row"><span class="opt-l">' + label + '</span><div class="opt-b' + (cls ? ' ' + cls : '') + '">' + body + '</div></div>';
+  const link = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   let h = '<div class="ex-more">';
-  if (!c.complete) h += row('Today', (o.skipped ? '' : o.later ? '' : '<button type="button" class="opt" data-later="1">Do later</button>') + (o.skipped ? '' : '<button type="button" class="opt" data-skip="1">Skip</button>') + lightBtn);
+  if (!c.complete) h += row('Today', (o.skipped ? '' : o.later ? '' : '<button type="button" class="opt" data-later="1">Do later</button>') + (o.skipped ? '' : '<button type="button" class="opt" data-skip="1">Skip</button>') + lightBtn, 'split');
   if (o.spD) h += row('Superset', '<span class="muted small">With ' + esc(o.spD.name) + '</span>' + (pairInPlan ? '<span class="muted small"> (in your plan; change it in Plan)</span>' : '<button type="button" class="opt" data-unpair="1">Unpair</button>' + (todayPairs().some(p => p.indexOf(o.bid) !== -1) && (dayPlan(state.day).ex || []).some(x => x.id === baseIdOf(o.spD.id)) && (dayPlan(state.day).ex || []).some(x => x.id === o.bid) ? '<button type="button" class="opt" data-pairsave="1">Keep in plan</button>' : '')));
-  else if (!c.complete && !noSs(ex) && others.length) h += row('Superset with', others.map(x => '<button type="button" class="opt" data-pair="' + esc(baseIdOf(x)) + '">' + esc(R.ex[x].name) + '</button>').join(''));
+  else if (!c.complete && !noSs(ex) && others.length) h += row('Superset with', others.map(x => '<button type="button" class="opt" data-pair="' + esc(baseIdOf(x)) + '">' + link + '<span>' + esc(R.ex[x].name) + '</span></button>').join(''), 'list');
   if (ex.equip && ex.equip.length > 1) h += row('Using', '<span class="seg">' + ex.equip.map(l => '<button type="button" data-equip="' + l + '" aria-pressed="' + (l === ex.load) + '"' + (c.doneN && l !== ex.load ? ' disabled title="Sets are already logged with this equipment today"' : '') + '>' + esc(EQUIP_LABEL[l] || l) + '</button>').join('') + '</span>');
   if (ex.load !== 'cardio' && !noWeight(ex)) h += row('Units', '<span class="seg" role="group" aria-label="Unit for ' + esc(ex.name) + '">' + ['kg', 'lb'].map(u => '<button type="button" data-unit="' + u + '" aria-pressed="' + (u === c.unit) + '">' + u + '</button>').join('') + '</span>');
-  if (c.plated) h += '<div class="pad" data-pad>' + padInner(c, activeRow(c)) + '</div>';
+  if (c.plated) h += '<div class="opt-row"><span class="opt-l">Bar and plates</span><div class="pad" data-pad>' + padInner(c, activeRow(c)) + '</div></div>';
   if (c.hist.length) h += row('History', '<button type="button" class="opt" data-hist="' + esc(ex.id) + '">Past workouts and best</button>');
   return h + '</div>';
 }
