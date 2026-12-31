@@ -109,7 +109,7 @@ function moreHtml(ex, c, o) {
   const row = (label, body, cls) => '<div class="opt-row"><span class="opt-l">' + label + '</span><div class="opt-b' + (cls ? ' ' + cls : '') + '">' + body + '</div></div>';
   const link = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   let h = '<div class="ex-more">';
-  if (!c.complete) h += row('Today', (o.skipped ? '' : o.later ? '' : '<button type="button" class="opt" data-later="1">Do later</button>') + (o.skipped ? '' : '<button type="button" class="opt" data-skip="1">Skip</button>') + lightBtn, 'split');
+  if (!c.complete && lightBtn) h += row('Today', lightBtn, 'split');
   if (o.spD) h += row('Superset', '<span class="muted small">With ' + esc(o.spD.name) + '</span>' + (pairInPlan ? '<span class="muted small"> (in your plan; change it in Plan)</span>' : '<button type="button" class="opt" data-unpair="1">Unpair</button>' + (todayPairs().some(p => p.indexOf(o.bid) !== -1) && (dayPlan(state.day).ex || []).some(x => x.id === baseIdOf(o.spD.id)) && (dayPlan(state.day).ex || []).some(x => x.id === o.bid) ? '<button type="button" class="opt" data-pairsave="1">Keep in plan</button>' : '')));
   else if (!c.complete && !noSs(ex) && others.length) h += row('Superset with', others.map(x => '<button type="button" class="opt" data-pair="' + esc(baseIdOf(x)) + '">' + link + '<span>' + esc(R.ex[x].name) + '</span></button>').join(''), 'list');
   if (ex.equip && ex.equip.length > 1) h += row('Using', '<span class="seg">' + ex.equip.map(l => '<button type="button" data-equip="' + l + '" aria-pressed="' + (l === ex.load) + '"' + (c.doneN && l !== ex.load ? ' disabled title="Sets are already logged with this equipment today"' : '') + '>' + esc(EQUIP_LABEL[l] || l) + '</button>').join('') + '</span>');
@@ -157,7 +157,8 @@ function cardHtml(ex, deload) {
     + (footNote ? '<div class="foot-note">' + footNote + '</div>' : '')
     + hrLineHtml(ex, c)
     + '<div class="ex-foot ex-foot2">'
-    + (c.complete ? '<span></span>' : skipped ? '<button type="button" class="btn ghost later-btn now" data-unskip="1">Bring back</button>' : later ? '<button type="button" class="btn ghost later-btn now" data-now="1">Do now</button>' : '<span></span>')
+    + (c.complete ? '<span></span>' : skipped ? '<button type="button" class="btn ghost later-btn now" data-unskip="1">Bring back</button>' : later ? '<span class="foot-btns"><button type="button" class="btn ghost later-btn now" data-now="1">Do now</button><button type="button" class="btn ghost later-btn" data-skip="1">Skip</button></span>'
+      : '<span class="foot-btns"><button type="button" class="btn ghost later-btn" data-later="1">Do later</button><button type="button" class="btn ghost later-btn" data-skip="1">Skip</button></span>')
     + '<button type="button" class="btn ghost more-btn" data-more="' + id + '" aria-expanded="' + more + '"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>' + (more ? 'Close' : 'Options') + '</button>'
     + '</div>'
     + (more ? moreHtml(ex, c, { skipped: skipped, later: later, bid: bid, spD: spD }) : '')
@@ -288,7 +289,7 @@ function renderLog(force) {
         : '<div class="lightbar"><span>Tired, sore, or a joint acting up?</span><button type="button" class="btn ghost" data-lightday="1">Make it a light day</button></div>');
   }
   $('#log-banners').innerHTML = banners.join('');
-  $('#log-cards').innerHTML = orderedIds(dp).map(id => cardHtml(R.ex[id], deload)).join('');
+  $('#log-cards').innerHTML = warmRowHtml() + orderedIds(dp).map(id => cardHtml(R.ex[id], deload)).join('');
   $('#log-empty').innerHTML = (dp.ex || []).length ? '' : '<div class="card empty">' + esc(dp.name || 'This day') + ' has no exercises yet. <button type="button" class="btn" data-go="plan" style="margin-left:6px">Add some on the Plan tab</button></div>';
   renderDayProgress();
   applyFocus();

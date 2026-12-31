@@ -106,10 +106,23 @@ function wuClose() {
 }
 function wuDone(skipped) {
   wuClose();
-  updateSession(s => { s.warmDone = skipped ? 'skipped' : true; });
+  const prev = (state.sessions[sessKey()] || {}).warmDone;
+  updateSession(s => { s.warmDone = skipped ? (prev === true ? true : 'skipped') : true; });
+  renderLog(true);
   if (!skipped) { ui.flash = 'Warmed up. First exercise next.'; renderNotice(); setTimeout(() => { ui.flash = ''; renderNotice(); }, 3000); }
 }
 function wuOpen() { return wu.on; }
+// Step 0 in the exercise list: always there to start (or do again), like the other exercises.
+function warmRowHtml() {
+  if (warmPref() === 'off' || state.readonly) return '';
+  const day = R.days.find(d => d.key === state.day), kind = warmKind(day); if (!kind) return '';
+  const sess = state.sessions[sessKey()], st = sess && sess.warmDone, mode = warmPref();
+  const mins = Math.round(warmTotal(warmSteps(kind, mode)) / 60);
+  if (st === true && ui.focus) return '';
+  return '<div class="card wu-row' + (st === true ? ' done' : '') + '"><span class="wu-ic" aria-hidden="true">' + (st === true ? '✓' : '0') + '</span><div><b>Warm-up · ' + WU_PLANS[kind].label + '</b><small>'
+    + (st === true ? 'Done' : st === 'skipped' ? 'Skipped · ' + mins + ' min' : mins + ' min, before your first exercise') + '</small></div>'
+    + '<button type="button" class="btn ' + (st === true ? 'sec' : '') + '" data-wu-start="1">' + (st === true ? 'Again' : 'Start') + '</button></div>';
+}
 function bindWarmup() {
   $('#wu').addEventListener('click', e => {
     const b = e.target.closest('[data-wu]'); if (!b || !wu.on) return;
@@ -119,7 +132,10 @@ function bindWarmup() {
     else if (a === 'prev') wuGo(wu.i - 1);
     else if (a === 'pause') { if (wu.paused) { wu.start += Date.now() - wu.paused; wu.paused = 0; } else wu.paused = Date.now(); wuNative(); wuTick(); }
   });
-  document.addEventListener('click', e => { const b = e.target.closest('[data-warm-set]'); if (b) { setWarmPref(b.dataset.warmSet); renderProfile(); } });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-warm-set]'); if (b) { setWarmPref(b.dataset.warmSet); renderProfile(); logSig = ''; return; }
+    if (e.target.closest('[data-wu-start]')) { const day = R.days.find(d => d.key === state.day), k = warmKind(day); if (k) openWarmup(k, warmPref() === 'short' ? 'short' : 'full'); }
+  });
 }
 function warmCardHtml() {
   const p = warmPref();

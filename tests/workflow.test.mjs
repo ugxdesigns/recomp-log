@@ -105,7 +105,7 @@ try {
   {
     const pg = await fresh();
     await pg.click('#start-btn'); await wait(pg);
-    ok((await pg.locator('#log-cards .cur [data-later]').count()) === 0 && (await pg.locator('#log-cards .cur [data-more]').count()) === 1, 'card shows Options instead of a row of buttons');
+    ok((await pg.locator('#log-cards .cur .ex-foot [data-later]').count()) === 1 && (await pg.locator('#log-cards .cur .ex-foot [data-skip]').count()) === 1 && (await pg.locator('#log-cards .cur [data-more]').count()) === 1, 'Do later and Skip are on the card, the rest under Options');
     await opts(pg);
     ok((await pg.locator('#log-cards .cur .ex-more [data-pair]').count()) > 0, 'Options offers a superset with another exercise today');
     const A = await curName(pg);
@@ -350,6 +350,10 @@ try {
     ok((await p2.textContent('#wu-round')) === 'Move 1 of 4' && (await p2.textContent('#wu-clock')).startsWith('1:0'), 'short warm-up: 4 moves, 1 min of cardio');
     await p2.keyboard.press('Escape'); await wait(p2, 300);
     ok(await p2.locator('#wu').isHidden(), 'back skips the warm-up');
+    ok((await p2.locator('#log-cards .wu-row').count()) === 1 && (await p2.textContent('#log-cards .wu-row')).includes('Skipped'), 'a skipped warm-up stays in the list as step 0');
+    await p2.click('#log-cards .wu-row [data-wu-start]'); await wait(p2, 300);
+    ok(await p2.locator('#wu').isVisible(), 'it can be started again from the list');
+    await p2.click('#wu [data-wu="skip"]'); await wait(p2, 300);
     await p2.click('#fx-close'); await wait(p2); await p2.click('#tab-profile'); await wait(p2);
     await p2.click('[data-warm-set="off"]'); await wait(p2);
     ok((await p2.evaluate(() => localStorage.getItem('recomp-warmup'))) === 'off', 'the warm-up can be turned off in Profile');

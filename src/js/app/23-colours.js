@@ -1,6 +1,6 @@
 // ---------- 1.6.0 · Colour themes ----------
 // The accent colour for buttons, the Today card, progress bars and highlights. Kept on this phone, like light or dark.
-const ACCENTS = [['blue', 'Blue', '#1f56c3'], ['indigo', 'Indigo', '#4338ca'], ['burgundy', 'Burgundy', '#8c1d3a'], ['orange', 'Orange', '#a94405'], ['emerald', 'Emerald', '#0f7a55'], ['black', 'Black', '#1d1d1f']];
+const ACCENTS = [['blue', 'Blue', '#1f56c3'], ['indigo', 'Indigo', '#2c4a78'], ['burgundy', 'Burgundy', '#8c1d3a'], ['orange', 'Orange', '#a94405'], ['emerald', 'Emerald', '#0f7a55'], ['black', 'Black', '#1d1d1f']];
 function accentPref() { try { const a = localStorage.getItem('recomp-accent'); return ACCENTS.some(x => x[0] === a) ? a : 'blue'; } catch (e) { return 'blue'; } }
 function setAccent(a) {
   try { if (a === 'blue') localStorage.removeItem('recomp-accent'); else localStorage.setItem('recomp-accent', a); } catch (e) {}

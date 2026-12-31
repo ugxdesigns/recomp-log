@@ -111,7 +111,7 @@ function applyFocus() {
     const laterL = ids.filter(x => exState(x) === 'later'), todoL = ids.filter(x => exState(x) === 'todo');
     html = (todoL.length + laterL.length ? '<div class="card wrap-left"><b>Not done yet</b>' + todoL.concat(laterL).map(x => '<div class="wl-row"><span>' + esc(R.ex[x].name) + (exState(x) === 'later' ? ' <small class="muted">· later</small>' : '') + '</span><button type="button" class="btn ghost later-btn now" data-fx="go" data-id="' + esc(baseIdOf(x)) + '">Do now</button></div>').join('') + '<p class="muted small" style="margin:8px 0 0">Finish anyway and these stay unlogged for today.</p></div>' : '')
       + '<button type="button" class="btn big" data-fx="finish">Finish workout</button>'
-      + '<p class="fx-end"><button type="button" class="linklike" data-addtoday="1">+ Add an exercise</button></p>';
+      + '<button type="button" class="btn sec big2" data-addtoday="1">+ Add an exercise</button>';
   } else if (nx) {
     const go = curSt !== 'todo';
     html = '<button type="button" class="btn big' + (go ? '' : ' alt') + '" data-fx="go" data-id="' + esc(baseIdOf(nx)) + '">Next: ' + esc(R.ex[nx].name || 'Next exercise') + ' ›</button>'
@@ -120,7 +120,7 @@ function applyFocus() {
     html = '<button type="button" class="btn big' + (curSt === 'todo' ? ' alt' : '') + '" data-fx="wrap">' + (curSt === 'todo' ? 'Wrap up' : 'Wrap up workout') + ' ›</button>'
       + (pend ? '<p class="muted small fx-wait">Moves on when your rest ends. Tap to go now.</p>' : '');
   }
-  if (!ui.wrap && left > (curSt === 'todo' || curSt === 'later' ? 1 : 0) && nDone > 0) html += '<p class="fx-end"><button type="button" class="linklike" data-fx="wrap">End workout now</button></p>';
+  if (!ui.wrap && left > (curSt === 'todo' || curSt === 'later' ? 1 : 0) && nDone > 0) html += '<button type="button" class="btn sec big2" data-fx="wrap">End workout now</button>';
   if (!ui.wrap && curSt === 'done') { const bl = bestLine(R.ex[id]); html = bl + html; if (bl && !(ui.cheered || {})[id]) { ui.cheered = ui.cheered || {}; ui.cheered[id] = true; setTimeout(() => celebrate(document.querySelector('#fx-after .pr-banner')), 60); } }
   if (ui.wrap) { const bs = sessionBests(); if (bs.length) html = '<div class="pr-banner" role="status"><span class="pr-star" aria-hidden="true">★</span><span><b>' + bs.length + ' new best' + (bs.length === 1 ? '' : 's') + ' today</b><small>' + bs.map(x => esc(x.name)).join(', ') + '</small></span></div>' + html; }
   $('#fx-after').innerHTML = '<div class="fx-after">' + html + '</div>';
