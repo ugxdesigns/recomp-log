@@ -42,7 +42,7 @@ Build pending · not uploaded yet. Before uploading: complete **Health Connect p
 
 **Under the hood**
 - The app is now separate files (`src/css`, `src/js/engine.js`, `src/js/app/*.js`) joined at build time.
-- New workflow tests drive the real screens in Chrome (workout flow, supersets, starting guesses, rest, new bests, history, library, profile, dark mode) and run in every build with the engine tests (now 33).
+- New workflow tests drive the real screens in Chrome (workout flow, supersets, starting guesses, rest, new bests, history, library, profile, dark mode) and run in every build with the engine tests (now 34).
 - Every build checks that only the weight and body-fat Health Connect permissions are in the app.
 
 ## 1.2.0 (easier for new users)

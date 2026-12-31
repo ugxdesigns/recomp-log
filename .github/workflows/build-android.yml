@@ -84,7 +84,7 @@ jobs:
           # Health Connect: only weight and body fat may be requested (Play reviews every health permission).
           m=$(find android/app/build/intermediates -path '*release*' -name AndroidManifest.xml | xargs grep -l 'package="com.recomplog.app"\|com.recomplog.app' | head -1)
           echo "Merged manifest: $m"
-          grep -o 'android.permission.health.[A-Z_]*' "$m" | sort -u | tee /tmp/health.txt
+          grep -o 'android.permission.health.[A-Z0-9_]*' "$m" | sort -u | tee /tmp/health.txt
           extra=$(grep -v -x -e 'android.permission.health.READ_WEIGHT' -e 'android.permission.health.READ_BODY_FAT' /tmp/health.txt || true)
           if [ -n "$extra" ]; then echo "::error::Unexpected Health Connect permissions: $extra"; exit 1; fi
 
