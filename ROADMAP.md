@@ -82,9 +82,17 @@ Google's rule for new personal developer accounts: at least 12 testers must stay
 - [x] **Rewards:** badges (first workout, 10/50/100 workouts, streaks, new-best counts, consistency weeks, goal reached), a badge shelf in Profile, and a moment when one is earned
 - [x] **Coming-back nudges:** streak protection and a gentle "pick up where you left off" after a break
 
-## After 1.4.0: bug fixes only
+## 1.5.0 · Your plan, your kit, your cardio (added 31 Dec at your request)
 
-From 1.4.x on, no new features: only bug fixes, tester feedback fixes, and Play policy updates, until production is stable. New ideas go under **Later**.
+- [x] **Achievements:** renamed from badges, 44 in 5 groups (Consistency, Strength, Volume, Explorer, Body) with bronze, silver and gold
+- [x] **Exercise library:** 86 → 159, with kettlebells (real bell sizes), bands, bodyweight, cardio and interval workouts
+- [x] **Plan builder at sign-up:** goal, 2–6 days, gym or home (dumbbells, kettlebells, bodyweight), 30–75 min, Zone 2 / HIIT cardio; **Change my plan** on the Plan tab
+- [x] **HIIT interval timer** with lock-screen countdown and alerts
+- [x] **Heart-rate zones:** from Health Connect heart rate when connected, by effort when not
+
+## After 1.5.0: bug fixes only
+
+From 1.5.x on, no new features: only bug fixes, tester feedback fixes, and Play policy updates, until production is stable. New ideas go under **Later**.
 
 ## Later (not in these two weeks)
 

@@ -47,6 +47,7 @@ Tablet screenshots are optional; leave them empty.
 | Delete account URL | https://ugxdesigns.github.io/recomp-log/delete-account.html |
 | Data safety: types | Personal info → **Name, Email address, User IDs** (Account management). Health and fitness → **Health info, Fitness info** (App functionality). Each: collected, not shared, not ephemeral, **optional** |
 | Data safety: 1.3.0 additions | App info and performance → **Crash logs, Diagnostics**: collected, not shared, **optional** (users can turn it off), purpose **App functionality**. Health and fitness → **Health info** already listed; add that it can come from Health Connect (same answers) |
+| Health Connect (1.5.0) | Add **Read heart rate** to the Health Connect declaration (text in the 1.5.0 notes in CHANGELOG / chat). Data safety: heart rate falls under **Fitness info**, already listed. Age (optional, for zones) → **Personal info → Other info**: collected, not shared, optional, App functionality |
 | Health Connect (1.3.0) | **App content → Health Connect permissions**: declare **Read weight** and **Read body fat**; purpose "Show the user's weigh-ins and trend in their training log"; link the privacy policy. Complete this **before** uploading 1.3.0 or the upload is blocked |
 | Advertising ID | No |
 | Government app | No |

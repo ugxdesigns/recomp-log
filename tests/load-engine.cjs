@@ -4,5 +4,5 @@ const engine = fs.readFileSync(path.join(__dirname, '..', 'src', 'js', 'engine.j
 if (!engine.includes('function planSession')) throw new Error('function planSession not found in src/js/engine.js');
 const ctx = { console, Math, Date, JSON, Object, Array, Number, String, isNaN, parseFloat };
 vm.createContext(ctx);
-vm.runInContext(engine + '\n;this.E={planSession,planAssist,isAssist,setBodyKg,sessionMetric,TYPES,starterWeight,warmupSets};', ctx);
+vm.runInContext(engine + '\n;this.E={planSession,planAssist,isAssist,setBodyKg,sessionMetric,TYPES,starterWeight,warmupSets,snapBell,nextBell,maxHrFor,zoneRange,zoneOf,hrSummary,buildPlan,buildSummary,SPLITS,BUILD_GOALS,SLOT_EX,indexRoutine,guessMuscle,TYPES};', ctx);
 module.exports = ctx.E;

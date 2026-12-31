@@ -5,7 +5,7 @@ try { timer.sound = localStorage.getItem('recomp-timer-sound') !== 'off'; } catc
 // barbell main lifts 2:30, other main lifts 2:00, bodyweight/assisted/carries 1:30, timed holds 1:00, the rest 1:15.
 function restFor(ex) {
   if (ex.rest > 0) return ex.rest;
-  if (ex.load === 'cardio') return 0;
+  if (ex.load === 'cardio' || ex.load === 'hiit') return 0;
   if (ex.kind === 'main') return ex.load === 'barbell' ? 150 : 120;
   if (ex.load === 'bw' || ex.load === 'assist' || ex.load === 'carry') return 90;
   if (ex.load === 'time') return 60;
@@ -20,6 +20,7 @@ function nextUp(exId) {
     const w = a.w != null ? a.w : sg.w, r = a.r != null ? a.r : sg.r;
     const reps = r != null ? r + (repSuffix(ex) || ' reps') : '';
     if (ex.load === 'cardio') return (w ? fmtKg(w) + ' km in ' : '') + (r != null ? r + ' min' : '');
+    if (noWeight(ex)) return reps;
     if (needsWeight(ex) && w == null) return 'pick a weight' + (reps ? ' for ' + reps : '');
     return (w > 0 ? fmtKg(w) + ' ' + c.unit + ' × ' : (ex.load === 'bw' || ex.load === 'time' ? '' : '')) + reps;
   };

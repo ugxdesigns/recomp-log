@@ -27,7 +27,7 @@ async function fresh(opts = {}) {
   const pg = await ctx.newPage();
   pg.errors = []; pg.on('pageerror', e => pg.errors.push(String(e)));
   // Mark every badge as already seen so a pop-up never covers what a test taps (the badge test resets this).
-  await pg.goto(APP_URL); await pg.evaluate(SEED); await pg.evaluate(() => localStorage.setItem('recomp-badges-seen', JSON.stringify(['first','w10','w25','w50','w100','week','s4','s8','s12','b1','b25','b100','t10','t100','weigh10','weigh50','ss','back','goal']))); await pg.reload(); await pg.waitForTimeout(700);
+  await pg.goto(APP_URL); await pg.evaluate(SEED); await pg.evaluate(() => localStorage.setItem('recomp-badges-seen', JSON.stringify(['first','w10','w25','w50','w100','week','s4','s8','s12','b1','b25','b100','t10','t100','weigh10','weigh50','ss','back','goal','w250','s26','month','b250','pu1','pu10','sqbw','benchbw','dl15','t250','t500','sets500','sets1000','cmin300','cmin1000','ss10','try10','try25','kb1','hiit1','z2','allgroups','weigh100','wkweek','bfgoal']))); await pg.reload(); await pg.waitForTimeout(700);
   return pg;
 }
 const wait = (pg, ms = 250) => pg.waitForTimeout(ms);
@@ -189,7 +189,7 @@ try {
     const lastEx = () => pg.evaluate(() => { const d = JSON.parse(localStorage.getItem('recomp-profile-v1')).profile.routine.days[1].ex; return d[d.length - 1]; });
     await pg.click('#tab-plan'); await wait(pg); await pg.click('#plan-root details.day-acc:nth-of-type(2) > summary'); await wait(pg);
     await pg.click('#plan-root details[open] [data-ract="ex-add"]'); await wait(pg, 350);
-    ok((await pg.locator('#lib-list .lib-row').count()) > 80, 'library lists 80+ exercises');
+    ok((await pg.locator('#lib-list .lib-row').count()) > 150, 'library lists 150+ exercises');
     await pg.fill('#lib-q', 'barbell row'); await wait(pg);
     await pg.click('#lib-list .lib-row[data-lib]:has-text("Barbell row")'); await wait(pg, 400);
     const a = await lastEx();
@@ -211,6 +211,113 @@ try {
     ok(rem.length === 5 && rem.every(r => r.title === 'Training day'), 'turning on training reminders schedules 5 days', JSON.stringify(rem.map(r => r.weekday)));
     ok((await pg.locator('details[data-acc="help"]').count()) === 1, 'Troubleshooting is in Profile');
     ok(!pg.errors.length, 'no page errors in Profile', pg.errors.join(' | '));
+    await pg.context().close();
+  }
+  // ---- 1.5.0: sign-up builds a plan from goal, days, equipment, time and cardio ----
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } }); const pg = await ctx.newPage();
+    pg.errors = []; pg.on('pageerror', e => pg.errors.push(String(e)));
+    await pg.goto(APP_URL); await pg.evaluate(() => localStorage.clear()); await pg.reload(); await wait(pg, 700);
+    ok((await pg.locator('#setup-form input[name="bgoal"]').count()) === 5, 'sign-up offers 5 goals');
+    await pg.click('#setup-form input[name="bgoal"][value="muscle"]', { force: true });
+    await pg.click('#setup-form input[name="su-days"][value="3"]', { force: true });
+    await pg.click('#setup-form input[name="su-where"][value="kb"]', { force: true });
+    await pg.click('#setup-form input[name="su-cardio"][value="hiit"]', { force: true }); await wait(pg);
+    const sum = await pg.textContent('#su-sum');
+    ok(/^3 days: Full body A, Full body B, Full body C/.test(sum) && /HIIT/.test(sum) && /Kettlebell/.test(sum), 'the preview updates as you answer', sum.slice(0, 120));
+    await pg.click('#setup-form input[name="tpl"][value="ul4"]', { force: true }); await wait(pg);
+    ok(await pg.locator('#su-build').isHidden(), 'picking a ready-made plan hides the builder');
+    await pg.click('#setup-form input[name="tpl"][value="build"]', { force: true }); await wait(pg);
+    await pg.fill('#su-w', '72'); await pg.fill('#su-tw', '76'); await pg.click('#setup-form button[type="submit"]'); await wait(pg, 700);
+    const rt = await pg.evaluate(() => { const m = JSON.parse(localStorage.getItem('recomp-profile-v1')); return m.profile; });
+    ok(rt.routine.template === 'build' && rt.routine.days.length === 3 && rt.routine.build.where === 'kb' && rt.goal.direction === 'gain', 'the built plan is saved: 3 days, kettlebells, build muscle', JSON.stringify(rt.routine.build));
+    ok(rt.routine.days.every(d => d.ex.some(e => e.load === 'kb')) && rt.routine.days.some(d => d.ex.some(e => e.load === 'hiit')), 'kettlebell lifts on every day, HIIT on some');
+    ok(!pg.errors.length, 'no page errors in sign-up', pg.errors.join(' | '));
+    await ctx.close();
+  }
+  // ---- 1.5.0: Change my plan ----
+  {
+    const pg = await fresh();
+    await pg.click('#tab-plan'); await wait(pg);
+    await pg.click('[data-ract="rebuild"]'); await wait(pg, 300);
+    ok(await pg.locator('#plan-sheet').isVisible(), 'Change my plan opens the builder');
+    await pg.click('#plan-sheet input[name="pb-days"][value="2"]', { force: true });
+    await pg.click('#plan-sheet input[name="pb-where"][value="bw"]', { force: true }); await wait(pg);
+    ok(/^2 days: Full body A, Full body B/.test(await pg.textContent('#pb-sum')), 'its preview follows the answers');
+    await pg.evaluate(() => document.activeElement && document.activeElement.blur()); await pg.keyboard.press('Escape'); await wait(pg, 300);
+    ok(await pg.locator('#plan-sheet').isHidden(), 'back closes the plan sheet');
+    await pg.click('[data-ract="rebuild"]'); await wait(pg, 300);
+    await pg.click('#plan-sheet input[name="pb-days"][value="2"]', { force: true });
+    await pg.click('#plan-sheet input[name="pb-where"][value="bw"]', { force: true });
+    await pg.click('[data-pb="use"]'); await wait(pg, 150);
+    ok((await pg.textContent('[data-pb="use"]')).includes('Tap again'), 'replacing the plan asks to confirm');
+    await pg.click('[data-pb="use"]'); await wait(pg, 500);
+    const r = await pg.evaluate(() => { const m = JSON.parse(localStorage.getItem('recomp-profile-v1')); return { n: m.profile.routine.days.length, ret: (m.profile.routine.retired || []).length, bw: m.profile.routine.days.every(d => d.ex.every(e => ['bw', 'band', 'time', 'cardio', 'hiit'].indexOf(e.load) !== -1)) }; });
+    ok(r.n === 2 && r.bw, 'the new plan replaces the days', JSON.stringify(r));
+    ok(r.ret >= 10, 'old exercises with history stay findable under Progress', String(r.ret));
+    ok(!pg.errors.length, 'no page errors changing the plan', pg.errors.join(' | '));
+    await pg.context().close();
+  }
+  // ---- 1.5.0: kettlebells, Zone 2 with heart rate, HIIT interval timer ----
+  {
+    const pg = await fresh();
+    await pg.evaluate(() => { const real = Date.now; window.__off = 0; Date.now = () => real() + window.__off; });
+    await pg.evaluate(() => { const N = window.NativeApp; N.native = true; N.health = true; N.restStart = () => {}; N.restStop = () => {}; N.intervalStart = (end, label, ph) => { window.__iv = ph; }; N.intervalStop = () => { window.__ivStop = (window.__ivStop || 0) + 1; };
+      N.healthHrCheck = async () => true; N.healthHr = async (a, b) => { const xs = []; for (let t = a; t <= b; t += 5000) xs.push({ t: t, bpm: 118 }); return xs; }; localStorage.setItem('recomp-health-hr', '1'); });
+    // Age 40 → max 180, Zone 2 108–126
+    await pg.click('#tab-profile'); await wait(pg);
+    await pg.click('details[data-acc="zones"] > summary'); await wait(pg);
+    await pg.fill('[data-hrs-age]', '40'); await pg.press('[data-hrs-age]', 'Tab'); await wait(pg, 300);
+    ok((await pg.textContent('.zone-grid')).includes('108–126'), 'age 40 shows Zone 2 as 108–126 bpm');
+    await pg.click('#tab-log'); await wait(pg); await pg.click('#start-btn'); await wait(pg);
+    const addToday = async q => { await pg.click('#log-cards .cur [data-more]').catch(() => {}); await pg.evaluate(() => document.querySelector('[data-addtoday]') && document.querySelector('[data-addtoday]').click()); await wait(pg, 250); await pg.fill('#lib-q', q); await wait(pg); await pg.locator('#lib-list .lib-row:not(.custom)').first().click(); await wait(pg, 400); };
+    await addToday('kettlebell swing');
+    ok((await curName(pg)) === 'Kettlebell swing' && (await pg.textContent('#log-cards .cur')).includes('Weight of the kettlebell'), 'a kettlebell exercise opens with its own card');
+    await pg.fill('#log-cards .cur [data-f="w"][data-i="0"]', '16'); await pg.click('#log-cards .cur [data-act="inc"]'); await wait(pg);
+    ok((await pg.inputValue('#log-cards .cur [data-f="w"][data-i="0"]')) === '18', 'kettlebell − / + moves 2 kg at a time');
+    await addToday('brisk walk');
+    ok((await pg.textContent('#log-cards .cur .zone-line')).includes('108–126 bpm'), 'Zone 2 cardio shows the heart rate to aim for');
+    await pg.fill('#log-cards .cur [data-f="r"][data-i="0"]', '20'); await pg.click('#log-cards .cur [data-done]'); await wait(pg, 800);
+    await pg.click('#rest button:has-text("Skip")').catch(() => {});
+    const hr = await pg.evaluate(() => { const c = document.querySelector('[data-card*="brisk"]') || [...document.querySelectorAll('[data-card]')].find(x => /Brisk walk/.test(x.textContent)); return c ? c.textContent : ''; });
+    const st = await pg.evaluate(() => { const m = JSON.parse(localStorage.getItem('recomp-profile-v1')); const s = Object.values(m.sessions).find(x => Object.keys(x.ex || {}).some(id => x.ex[id].hr)); if (!s) return null; const id = Object.keys(s.ex).find(i => s.ex[i].hr); return s.ex[id].hr; });
+    ok(st && st.avg === 118 && st.zones[2] >= 1100, 'heart rate from Health Connect is saved with the walk (avg, time in zone)', JSON.stringify(st));
+    await addToday('bike sprints');
+    ok((await pg.locator('#log-cards .cur [data-ivstart]').count()) === 1, 'a HIIT exercise has Start intervals');
+    await pg.click('#log-cards .cur [data-ivstart]'); await wait(pg, 400);
+    ok(await pg.locator('#iv').isVisible() && (await pg.textContent('#iv-phase')) === 'Get ready', 'the interval timer opens with Get ready');
+    const ph = await pg.evaluate(() => window.__iv || []);
+    ok(ph.length === 12 && /Go! Round 1 of 6/.test(ph[0].title) && ph[1].title === 'Easy', 'lock-screen alerts are set for every switch (6 rounds)', ph.length + ' ' + (ph[0] && ph[0].title));
+    await pg.evaluate(() => { window.__off = (10 + 30 + 5) * 1000; }); await wait(pg, 500);
+    ok((await pg.textContent('#iv-phase')) === 'Easy' && (await pg.textContent('#iv-round')) === 'Round 1 of 6', 'it moves from work to easy on time');
+    await pg.click('#iv [data-iv="more"]'); await wait(pg, 300);
+    ok((await pg.textContent('#iv-round')) === 'Round 1 of 7', '+1 round adds a round');
+    await pg.evaluate(() => { window.__off = (10 + 90 * 2 + 20) * 1000; }); await wait(pg, 500);
+    await pg.click('#iv [data-iv="finish"]'); await wait(pg, 700);
+    ok(await pg.locator('#iv').isHidden(), 'Finish closes the timer');
+    const rounds = await pg.evaluate(() => { const m = JSON.parse(localStorage.getItem('recomp-profile-v1')); for (const s of Object.values(m.sessions)) for (const id of Object.keys(s.ex || {})) if (/bike/.test(id) || /x/.test(id)) { const st = s.ex[id].sets || []; if (st[0] && st[0].done && st[0].w == null && s.ex[id].hrWin && st[0].r <= 7) return st[0].r; } return null; });
+    ok(rounds === 3, 'finishing in round 3’s work logs 3 rounds', String(rounds));
+    // Back stops a running session (asks once it's under way)
+    await addToday('rower sprints'); await pg.click('#log-cards .cur [data-ivstart]'); await wait(pg, 300);
+    await pg.evaluate(() => { window.__off += 30000; }); await wait(pg, 300);
+    await pg.keyboard.press('Escape'); await wait(pg, 200);
+    ok(await pg.locator('#iv').isVisible(), 'back asks before stopping a running session');
+    await pg.keyboard.press('Escape'); await wait(pg, 300);
+    ok(await pg.locator('#iv').isHidden(), 'back again stops it without logging');
+    ok(!pg.errors.length, 'no page errors with kettlebells, zones and intervals', pg.errors.join(' | '));
+    await pg.context().close();
+  }
+  // ---- 1.5.0: achievements ----
+  {
+    const pg = await fresh();
+    await pg.evaluate(() => localStorage.removeItem('recomp-badges-v')); await pg.reload(); await wait(pg, 1500);
+    ok((await pg.locator('.badge-pop').count()) === 0, 'updating from 1.4.0 records the new achievements quietly');
+    await pg.click('#tab-profile'); await wait(pg); await pg.click('details[data-acc="badges"] > summary'); await wait(pg);
+    const heads = await pg.$$eval('.ach-h span', xs => xs.map(x => x.textContent));
+    ok(heads.join(',') === 'Consistency,Strength,Volume,Explorer,Body', 'achievements are in 5 groups', heads.join(','));
+    ok((await pg.locator('details[data-acc="badges"] .badge').count()) === 44 && (await pg.textContent('details[data-acc="badges"] summary')).includes('Achievements'), '44 achievements, called Achievements');
+    ok((await pg.locator('.badge.on.lv1, .badge.on.lv2, .badge.on.lv3').count()) >= 1, 'levels show as bronze, silver or gold');
+    ok(!pg.errors.length, 'no page errors with achievements', pg.errors.join(' | '));
     await pg.context().close();
   }
   // ---- Dark mode renders ----

@@ -1,6 +1,6 @@
 Recomp Log tells you what to lift next.
 
-Pick a goal (lose fat, build muscle, or maintain and get stronger) and a starting routine. For every set, the log suggests a weight and reps based on what you did last time, then adapts as you train.
+Tell it your goal, how many days you can train, where you train (gym, dumbbells or kettlebells at home, or just bodyweight), how long you have and what cardio you like, and it builds your plan. For every set, the log suggests a weight and reps based on what you did last time, then adapts as you train.
 
 SMART SUGGESTIONS
 • Estimates your strength from every set you log and plans the next session from it
@@ -10,7 +10,7 @@ SMART SUGGESTIONS
 • Light days, deload weeks, and an easy comeback after a break
 • Rate each workout (easy, solid, hard, too much) and the next one adjusts
 
-BUILT FOR THE GYM FLOOR
+BUILT FOR THE GYM FLOOR (AND THE LIVING ROOM)
 • One tap logs a set as suggested, or type what you actually did
 • Plate calculator for barbells and plate-loaded machines, in kg or lb
 • Barbell, dumbbell, machine or cable: switch on the day, each keeps its own weights
@@ -21,10 +21,16 @@ BUILT FOR THE GYM FLOOR
 • Supersets: two exercises back to back, planned or made on the day
 • Feel like one more? Add an exercise to today's workout
 • Wrap-up at the end: rate the workout and flag anything that hurt
+• Kettlebell weights land on real bell sizes
+
+CARDIO
+• HIIT interval timer: work and easy rounds with a big countdown, beeps, and alerts on the lock screen
+• Heart-rate zones from your age, with Zone 2 and HIIT targets in bpm and by effort
+• Optional: heart rate from your watch or band through Health Connect, with time in zone after each session
 
 SEE YOUR PROGRESS
 • A ★ New best the moment you beat your record
-• Weekly streaks, a last-week recap and 19 badges to earn
+• Weekly streaks, a last-week recap and 44 achievements to unlock, bronze to gold
 • Tap History on any exercise for your last workouts and best set
 • Weekly workouts, sets and new bests
 • Strength trend for every lift and every muscle group
@@ -32,8 +38,9 @@ SEE YOUR PROGRESS
 • A two-week check that tells you if your weight is on pace
 
 YOUR ROUTINE, YOUR WAY
-• Start from a 3-day full body, 4-day upper/lower or 5-day plan, or build your own
-• Pick from 85+ common gym exercises with sets and reps filled in, or add your own
+• A plan built from your answers, or start from a ready-made 3, 4 or 5-day plan, or build your own
+• Change your plan any time; exercises you keep carry on from your history
+• 159 exercises with sets and reps filled in: barbell, dumbbell, machine, cable, kettlebell, band, bodyweight and cardio, or add your own
 • Swap, reorder and edit exercises, including cardio and timed holds
 • Optional reminders on training days and weigh-in mornings
 • Home-screen widget with your next workout

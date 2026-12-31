@@ -3,10 +3,10 @@ function isDoneSet(s) { return !!(s && s.r != null && s.r > 0 && s.done !== fals
 // A set ticked with 0 reps is skipped: it finishes the slot but isn't logged and never counts toward progress.
 function isSkipSet(s) { return !!(s && s.skip && !(s.r > 0)); }
 function isResolved(s) { return isDoneSet(s) || isSkipSet(s); }
-function needsWeight(ex) { return ex.load !== 'bw' && ex.load !== 'time' && ex.load !== 'cardio'; }
+function needsWeight(ex) { return ex.load !== 'bw' && ex.load !== 'time' && ex.load !== 'cardio' && !noWeight(ex); }
 function rowLabel(ex, i, n) {
   if (ex.kind === 'main') return i === 0 ? 'Top set' : 'Back-off';
-  if (ex.load === 'cardio' && n === 1) return 'Workout';
+  if ((ex.load === 'cardio' || ex.load === 'hiit') && n === 1) return 'Workout';
   return 'Set ' + (i + 1);
 }
 // Everything a card needs: units, history in this unit, what's logged, and the plan for every set.
@@ -81,9 +81,9 @@ function rowHtml(c, i, active) {
   const ready = !done && !sk && (a.r != null || a.w != null);
   return '<div class="set-row' + (done ? ' done' : '') + (sk ? ' skipset' : '') + (ready ? ' ready' : '') + (c.plated && i === active ? ' active' : '') + '" data-row="' + i + '">'
     + '<div class="lab">' + label + '<small>' + (sk ? 'Skipped' : sg.lo + '–' + sg.hi + repSuffix(ex)) + '</small></div>'
-    + '<div class="wctl">' + (c.plated ? '' : '<button type="button" class="step" data-act="dec" aria-label="' + label + ' lighter">−</button>')
+    + (noWeight(ex) ? '<div class="wctl nw"><input type="hidden" data-f="w" data-i="' + i + '" value=""></div>' : '<div class="wctl">' + (c.plated ? '' : '<button type="button" class="step" data-act="dec" aria-label="' + label + ' lighter">−</button>')
     + '<input class="field w' + (sg.w != null ? '' : ' nosug') + '" id="w-' + id + '-' + i + '" data-f="w" data-i="' + i + '" type="text" inputmode="decimal" autocomplete="off" value="' + (a.w != null ? fmtKg(a.w) : '') + '" placeholder="' + wPh + '" aria-label="' + label + (ex.load === 'cardio' ? ' distance in km' : ' weight in ' + ut) + '">'
-    + (c.plated ? '' : '<button type="button" class="step" data-act="inc" aria-label="' + label + ' heavier">+</button>') + '<span class="unit">' + ut + '</span></div>'
+    + (c.plated ? '' : '<button type="button" class="step" data-act="inc" aria-label="' + label + ' heavier">+</button>') + '<span class="unit">' + ut + '</span></div>')
     + '<input class="field r" id="r-' + id + '-' + i + '" data-f="r" data-i="' + i + '" type="text" inputmode="numeric" autocomplete="off" value="' + (a.r != null ? a.r : '') + '" placeholder="' + rPh + '" aria-label="' + label + ' ' + repWord(ex).toLowerCase() + '">'
     + '<button type="button" class="done-btn" data-done="' + i + '" aria-pressed="' + (done || sk) + '" aria-label="' + (done ? 'Undo ' : sk ? 'Undo skipped ' : 'Log ') + label.toLowerCase() + '">' + (sk ? '–' : '✓') + '</button>'
     + (c.plated ? '<div class="plates" data-plates>' + (i === active && effW(c, i) != null ? '<span class="muted small">Per side</span>' + plateChips(effW(c, i), c.unit, c.barW, false) : '') + '</div>' : '')
@@ -104,15 +104,15 @@ function warmupHtml(c) {
 // Everything that isn't needed set to set: later/skip, superset, equipment, units, bar and plates, history.
 function moreHtml(ex, c, o) {
   const lightBtn = c.deload || ex.load === 'cardio' || c.complete || !(lightDay() || c.light || c.hurtLight) ? '' : '<button type="button" class="opt" data-light="1">' + (c.light ? 'Normal weights for this one' : 'Make this one light') + '</button>';
-  const others = focusIds().filter(x => baseIdOf(x) !== o.bid && exState(x) === 'todo' && !pairedBase(baseIdOf(x)) && R.ex[x].load !== 'cardio');
+  const others = focusIds().filter(x => baseIdOf(x) !== o.bid && exState(x) === 'todo' && !pairedBase(baseIdOf(x)) && !noSs(R.ex[x]));
   const pairInPlan = !!ssPartnerIn(dayPlan(state.day), (dayPlan(state.day) || { ex: [] }).ex.find(x => x.id === o.bid));
   const row = (label, body) => '<div class="opt-row"><span class="opt-l">' + label + '</span><div class="opt-b">' + body + '</div></div>';
   let h = '<div class="ex-more">';
   if (!c.complete) h += row('Today', (o.skipped ? '' : o.later ? '' : '<button type="button" class="opt" data-later="1">Do later</button>') + (o.skipped ? '' : '<button type="button" class="opt" data-skip="1">Skip</button>') + lightBtn);
   if (o.spD) h += row('Superset', '<span class="muted small">With ' + esc(o.spD.name) + '</span>' + (pairInPlan ? '<span class="muted small"> (in your plan; change it in Plan)</span>' : '<button type="button" class="opt" data-unpair="1">Unpair</button>' + (todayPairs().some(p => p.indexOf(o.bid) !== -1) && (dayPlan(state.day).ex || []).some(x => x.id === baseIdOf(o.spD.id)) && (dayPlan(state.day).ex || []).some(x => x.id === o.bid) ? '<button type="button" class="opt" data-pairsave="1">Keep in plan</button>' : '')));
-  else if (!c.complete && ex.load !== 'cardio' && others.length) h += row('Superset with', others.map(x => '<button type="button" class="opt" data-pair="' + esc(baseIdOf(x)) + '">' + esc(R.ex[x].name) + '</button>').join(''));
+  else if (!c.complete && !noSs(ex) && others.length) h += row('Superset with', others.map(x => '<button type="button" class="opt" data-pair="' + esc(baseIdOf(x)) + '">' + esc(R.ex[x].name) + '</button>').join(''));
   if (ex.equip && ex.equip.length > 1) h += row('Using', '<span class="seg">' + ex.equip.map(l => '<button type="button" data-equip="' + l + '" aria-pressed="' + (l === ex.load) + '"' + (c.doneN && l !== ex.load ? ' disabled title="Sets are already logged with this equipment today"' : '') + '>' + esc(EQUIP_LABEL[l] || l) + '</button>').join('') + '</span>');
-  if (ex.load !== 'cardio') h += row('Units', '<span class="seg" role="group" aria-label="Unit for ' + esc(ex.name) + '">' + ['kg', 'lb'].map(u => '<button type="button" data-unit="' + u + '" aria-pressed="' + (u === c.unit) + '">' + u + '</button>').join('') + '</span>');
+  if (ex.load !== 'cardio' && !noWeight(ex)) h += row('Units', '<span class="seg" role="group" aria-label="Unit for ' + esc(ex.name) + '">' + ['kg', 'lb'].map(u => '<button type="button" data-unit="' + u + '" aria-pressed="' + (u === c.unit) + '">' + u + '</button>').join('') + '</span>');
   if (c.plated) h += '<div class="pad" data-pad>' + padInner(c, activeRow(c)) + '</div>';
   if (c.hist.length) h += row('History', '<button type="button" class="opt" data-hist="' + esc(ex.id) + '">Past workouts and best</button>');
   return h + '</div>';
@@ -124,7 +124,7 @@ function cardHtml(ex, deload) {
   const active = activeRow(c);
   const sfx = repSuffix(ex);
   const rs = restFor(ex);
-  const target = c.planned + ' × ' + ex.lo + '–' + ex.hi + sfx + (ex.each && ex.load !== 'barbell' && ex.load !== 'machine' && !isAssist(ex) ? ' each side' : '') + (ex.equip && ex.equip.length > 1 ? ' · ' + (EQUIP_LABEL[ex.load] || ex.load) : '') + (rs ? ' · rest ' + fmtClock(rs) : '');
+  const target = ex.load === 'hiit' ? ex.lo + '–' + ex.hi + ' rounds · ' + (ex.on || 30) + ' s on, ' + (ex.off || 60) + ' s off' : c.planned + ' × ' + ex.lo + '–' + ex.hi + sfx + (ex.each && ex.load !== 'barbell' && ex.load !== 'machine' && !isAssist(ex) ? ' each side' : '') + (ex.equip && ex.equip.length > 1 ? ' · ' + (EQUIP_LABEL[ex.load] || ex.load) : '') + (rs ? ' · rest ' + fmtClock(rs) : '');
   const bid = baseIdOf(ex.id);
   const skipped = skipIds().indexOf(bid) !== -1 && !c.complete;
   const later = !skipped && laterIds().indexOf(bid) !== -1 && !c.complete;
@@ -146,12 +146,15 @@ function cardHtml(ex, deload) {
   let rows = '';
   for (let i = 0; i < c.n; i++) rows += rowHtml(c, i, active);
   // Only notes that change what you type stay on the card; the rest lives under Options.
-  const footNote = ex.load === 'db' ? (oneDb(ex) ? 'One dumbbell' + (ex.each ? ', reps per side' : '') : 'Weight per dumbbell' + (ex.each ? ', reps per side' : '')) : (ex.load === 'bw' || ex.load === 'time') ? 'Weight = added load (0 = bodyweight)' : isAssist(ex) ? 'Weight = assistance (less is harder)' : '';
+  const footNote = ex.load === 'kb' ? (ex.each ? 'One kettlebell, reps per side' : 'Weight of the kettlebell') : ex.note ? esc(ex.note) : ex.load === 'db' ? (oneDb(ex) ? 'One dumbbell' + (ex.each ? ', reps per side' : '') : 'Weight per dumbbell' + (ex.each ? ', reps per side' : '')) : (ex.load === 'bw' || ex.load === 'time') ? 'Weight = added load (0 = bodyweight)' : isAssist(ex) ? 'Weight = assistance (less is harder)' : '';
   html += '<div class="sug"><span class="chip ' + c.plan.tag + '">' + esc(c.plan.label) + '</span><span>' + esc(c.plan.text) + '</span></div>'
     + (lastTxt ? '<div class="last num">' + esc(lastTxt) + '</div>' : '')
     + warmupHtml(c)
-    + '<div class="sets"><div class="set-head"><span>' + (ex.load === 'cardio' ? '' : 'Set') + '</span><span>' + (ex.load === 'cardio' ? 'Distance' : 'Weight' + (needsWeight(ex) ? ' (' + c.unit + ')' : '')) + '</span><span>' + repWord(ex) + '</span><span></span></div>' + rows + '</div>'
+    + zoneLineHtml(ex)
+    + (ex.load === 'hiit' && !c.complete ? '<div class="iv-start"><button type="button" class="btn" data-ivstart="' + id + '"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>Start intervals</button><span class="muted small">Or log your rounds below</span></div>' : '')
+    + '<div class="sets"><div class="set-head"><span>' + (ex.load === 'cardio' ? '' : 'Set') + '</span><span>' + (ex.load === 'cardio' ? 'Distance' : noWeight(ex) ? '' : 'Weight' + (needsWeight(ex) ? ' (' + c.unit + ')' : '')) + '</span><span>' + repWord(ex) + '</span><span></span></div>' + rows + '</div>'
     + (footNote ? '<div class="foot-note">' + footNote + '</div>' : '')
+    + hrLineHtml(ex, c)
     + '<div class="ex-foot ex-foot2">'
     + (c.complete ? '<span></span>' : skipped ? '<button type="button" class="btn ghost later-btn now" data-unskip="1">Bring back</button>' : later ? '<button type="button" class="btn ghost later-btn now" data-now="1">Do now</button>' : '<span></span>')
     + '<button type="button" class="btn ghost more-btn" data-more="' + id + '" aria-expanded="' + more + '"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>' + (more ? 'Close' : 'Options') + '</button>'
@@ -313,7 +316,7 @@ function commitCard(exId) {
   });
   const hl = cardCtx(ex, isDeload(state.date, G)).hurtLight, bid = baseIdOf(exId);
   updateSession(sess => {
-    if (sets.every(s => s.w == null && s.r == null)) delete sess.ex[exId]; else sess.ex[exId] = { sets: sets };
+    if (sets.every(s => s.w == null && s.r == null)) delete sess.ex[exId]; else sess.ex[exId] = Object.assign({}, sess.ex[exId], { sets: sets });
     if (hl && (sess.light || []).indexOf(bid) === -1) sess.light = (sess.light || []).concat([bid]);
   });
 }
@@ -443,6 +446,11 @@ function bindLog() {
       row.classList.add('done', 'just-done'); setTimeout(() => row.classList.remove('just-done'), 750);
       if (document.activeElement && card.contains(document.activeElement)) document.activeElement.blur();
       commitCard(ex.id);
+      if (ex.load === 'cardio' || ex.load === 'hiit') {
+        const now = Date.now(), r = parseInt(rIn.value, 10) || 0;
+        const w = ui.ivWin && ex.load === 'hiit' ? ui.ivWin : { start: now - (ex.load === 'hiit' ? r * ((ex.on || 30) + (ex.off || 60)) : r * 60) * 1000, end: now };
+        ui.ivWin = null; cardioLogged(ex, w.start, w.end);
+      }
       const c = refreshCard(ex.id);
       // Superset: go straight to the partner while it's behind; rest once both have done this round.
       const sp = ssPartnerId(ex.id);

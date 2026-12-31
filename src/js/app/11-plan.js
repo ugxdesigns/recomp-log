@@ -18,7 +18,8 @@ function saveGoal(goal, bodyUnit, deloadEvery, name) {
 function hasHistory(exId) { return Object.keys(state.sessions).some(k => { const s = state.sessions[k]; return s && s.ex && Object.keys(s.ex).some(id => baseIdOf(id) === exId && (s.ex[id].sets || []).some(isDoneSet)); }); }
 // Supersets: two exercises in a day share an `ss` group id and are done back to back.
 function ssPartnerIn(day, ex) { if (!ex || !ex.ss || !day) return null; return (day.ex || []).find(x => x.id !== ex.id && x.ss === ex.ss) || null; }
-function exMeta(ex) { return ex.sets + ' × ' + ex.lo + '–' + ex.hi + repSuffix(ex) + ' · ' + [typeLabel(ex)].concat(altLoads(ex).map(l => (TYPES[l] || {}).label || l)).join(' / ') + (ex.kind === 'main' ? ' · heaviest first' : '') + (ex.each ? ' · each side' : '') + ' · ' + MUSCLE_LABEL[muscleOf(ex)]; }
+function noSs(ex) { return !ex || ex.load === 'cardio' || ex.load === 'hiit'; }
+function exMeta(ex) { return (ex.load === 'hiit' ? ex.lo + '–' + ex.hi + ' rounds · ' + (ex.on || 30) + ' s on, ' + (ex.off || 60) + ' s off' : ex.sets + ' × ' + ex.lo + '–' + ex.hi + repSuffix(ex)) + (ex.zone ? ' · Zone ' + ex.zone : '') + ' · ' + [typeLabel(ex)].concat(altLoads(ex).map(l => (TYPES[l] || {}).label || l)).join(' / ') + (ex.kind === 'main' ? ' · heaviest first' : '') + (ex.each ? ' · each side' : '') + ' · ' + MUSCLE_LABEL[muscleOf(ex)]; }
 function goalSummary() {
   const m = myGoal(), g = m.goal, u = m.bodyUnit;
   const w = kg => kg == null ? '?' : String(Math.round(fromKg(kg, u) * 100) / 100);
@@ -45,19 +46,21 @@ function exEditHtml(ex, di, ei) {
     + (weighted ? '<label><input type="checkbox" data-rf="main"' + (ex.kind === 'main' ? ' checked' : '') + '> Main lift: heaviest set first, then lighter back-offs</label>' : '')
     + (ex.load === 'machine' ? '<label><input type="checkbox" data-rf="plate"' + (plated ? ' checked' : '') + '> Plate-loaded (shows plate buttons)</label>' : '')
     + (ex.load === 'db' ? '<label><input type="checkbox" data-rf="oneDb"' + (oneDb(ex) ? ' checked' : '') + '> One dumbbell</label>' : '')
-    + (ex.load === 'cardio' ? '' : '<label><input type="checkbox" data-rf="each"' + (ex.each ? ' checked' : '') + '> Each side</label>')
+    + (ex.load === 'cardio' || ex.load === 'hiit' ? '' : '<label><input type="checkbox" data-rf="each"' + (ex.each ? ' checked' : '') + '> Each side</label>')
     + (function () { const day = R.days[di], nx = day && day.ex[ei + 1], sp = ssPartnerIn(day, ex);
         if (sp) return '<label><input type="checkbox" data-rf="ss" checked> Superset with ' + esc(sp.name || 'the next exercise') + '</label>';
-        return nx && ex.load !== 'cardio' && nx.load !== 'cardio' ? '<label><input type="checkbox" data-rf="ss"> Superset with the next exercise (' + esc(nx.name || 'untitled') + ')</label>' : ''; })()
+        return nx && !noSs(ex) && !noSs(nx) ? '<label><input type="checkbox" data-rf="ss"> Superset with the next exercise (' + esc(nx.name || 'untitled') + ')</label>' : ''; })()
     + '</div>'
     + (EQUIP.indexOf(ex.load) !== -1 ? '<div class="ed-flags"><span class="muted small">Can also be done with (you pick on the day; each keeps its own weights):</span>'
       + EQUIP.filter(l => l !== ex.load).map(l => '<label><input type="checkbox" data-alt="' + l + '"' + (altLoads(ex).indexOf(l) !== -1 ? ' checked' : '') + '> ' + TYPES[l].label + '</label>').join('') + '</div>' : '')
-    + (ex.load === 'cardio' ? '' : '<div class="ed-row two">'
+    + (ex.load === 'hiit' ? '<div class="ed-row two"><label>Work (seconds)<input class="in" data-rf="on" inputmode="numeric" value="' + (ex.on || 30) + '"></label><label>Easy (seconds)<input class="in" data-rf="off" inputmode="numeric" value="' + (ex.off || 60) + '"></label></div>' : '')
+    + (ex.load === 'cardio' ? '<div class="ed-row two"><label>Heart-rate zone<select class="in" data-rf="zone"><option value="0">None</option>' + ZONES.map(z => '<option value="' + z[0] + '"' + (ex.zone === z[0] ? ' selected' : '') + '>' + z[1] + ' · ' + z[2] + '</option>').join('') + '</select></label></div>' : '')
+    + (ex.load === 'cardio' || ex.load === 'hiit' || ex.load === 'band' ? '' : '<div class="ed-row two">'
       + '<label>Weight jump when you go up (' + unit + ')<input class="in" data-sf="inc" inputmode="decimal" value="' + (curInc > 0 ? fmtKg(curInc) : '') + '" placeholder="' + fmtKg(defaultStep(ex, unit)) + '"></label>'
       + '<label>Rest between sets (seconds)<input class="in" data-rf="rest" inputmode="numeric" value="' + (ex.rest > 0 ? ex.rest : '') + '" placeholder="' + restFor(Object.assign({}, ex, { rest: 0 })) + '"></label>'
       + (plated ? '<label>' + (ex.load === 'barbell' ? 'Bar' : 'Sled') + ' weight (' + unit + ')<input class="in" data-sf="base" inputmode="decimal" value="' + (curBase != null ? fmtKg(curBase) : '') + '" placeholder="' + fmtKg(baseFor(ex)) + '"></label>' : '')
       + '</div>')
-    + (ex.load === 'cardio' ? '<div class="ed-row two"><label>Rest after (seconds)<input class="in" data-rf="rest" inputmode="numeric" value="' + (ex.rest > 0 ? ex.rest : '') + '" placeholder="none"></label></div>' : '')
+    + (ex.load === 'cardio' || ex.load === 'hiit' ? '<div class="ed-row two"><label>Rest after (seconds)<input class="in" data-rf="rest" inputmode="numeric" value="' + (ex.rest > 0 ? ex.rest : '') + '" placeholder="none"></label></div>' : '')
     + '<div class="ed-actions"><button type="button" class="btn" data-ract="ex-done">Done</button>'
     + '<button type="button" class="btn alt" data-ract="ex-swap">Swap for another exercise</button>'
     + '<button type="button" class="btn ghost" data-ract="ex-del">Remove</button></div>'
@@ -90,6 +93,7 @@ function renderPlan() {
       + '</details></details>';
   }).join('');
   root.innerHTML = '<div class="section-h"><h2>Your routine</h2><span class="muted small">Days run in order, on any days of the week. Tap a day to edit it.</span></div>'
+    + '<div class="card rebuild"><div><b>Change my plan</b><small>New goal, days, equipment, time or cardio? Get a fresh set of days in a few taps.</small></div><button type="button" class="btn alt" data-ract="rebuild">Change</button></div>'
     + dayCards
     + '<div><button type="button" class="btn alt" data-ract="day-add">+ Add day</button></div>'
     + '<p class="muted small">Swapping or removing an exercise keeps its history under Progress. Goal, units and backups are under Profile.</p>';

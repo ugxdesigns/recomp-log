@@ -135,6 +135,31 @@
     <div class="lib-list" id="lib-list"></div>
   </div>
 </div>
+<div class="sheet" id="plan-sheet" hidden>
+  <div class="sheet-back" data-sheet-close></div>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="plan-h">
+    <div class="sheet-grab" aria-hidden="true"></div>
+    <div class="sheet-head"><h3 id="plan-h">Change my plan</h3><button type="button" class="linklike" data-sheet-close>Cancel</button></div>
+    <div id="plan-build"></div>
+  </div>
+</div>
+<div class="iv" id="iv" hidden role="dialog" aria-modal="true" aria-labelledby="iv-phase">
+  <div class="iv-in">
+    <div class="iv-top"><span id="iv-name"></span><button type="button" class="linklike" data-iv="close">Close</button></div>
+    <p class="iv-round" id="iv-round"></p>
+    <h2 class="iv-phase" id="iv-phase">Get ready</h2>
+    <div class="iv-clock num" id="iv-clock" aria-live="off">0:10</div>
+    <p class="iv-hint" id="iv-hint"></p>
+    <div class="iv-bar"><i id="iv-fill"></i></div>
+    <p class="iv-total muted small" id="iv-total"></p>
+    <div class="iv-btns">
+      <button type="button" class="btn ghost" data-iv="pause">Pause</button>
+      <button type="button" class="btn ghost" data-iv="more">+1 round</button>
+      <button type="button" class="btn" data-iv="finish">Finish</button>
+    </div>
+    <p class="sr-only" id="iv-sr" aria-live="assertive"></p>
+  </div>
+</div>
 <div class="rest" id="rest" hidden role="region" aria-label="Rest timer">
   <div class="rest-bar"><i id="rest-fill"></i></div>
   <div class="rest-in">

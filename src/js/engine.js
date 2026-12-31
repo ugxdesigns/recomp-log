@@ -64,8 +64,23 @@ const TYPES = {
   time: { label: 'Timed hold', weighted: false, step: 0 },
   carry: { label: 'Carry', weighted: false, step: 2.5 },
   cardio: { label: 'Cardio', weighted: false, step: 0.5 },
+  kb: { label: 'Kettlebell', weighted: true, step: 4 },
+  band: { label: 'Resistance band', weighted: false, step: 0 },
+  hiit: { label: 'Intervals (HIIT)', weighted: false, step: 0 },
 };
-const REP_WORD = { carry: 'Metres', time: 'Seconds', cardio: 'Minutes' };
+const REP_WORD = { carry: 'Metres', time: 'Seconds', cardio: 'Minutes', hiit: 'Rounds' };
+// Kettlebells come in fixed sizes, so weights snap to a real bell instead of adding 2.5 kg.
+const BELLS = { kg: [4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 32, 36, 40, 44, 48], lb: [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 70, 80, 90, 100] };
+// The bell at or just below w (dir -1), at or just above (dir 1), or the nearest (dir 0).
+function snapBell(w, unit, dir) {
+  if (w == null || !(w > 0)) return w;
+  const b = BELLS[unit === 'lb' ? 'lb' : 'kg'];
+  if (dir > 0) { for (let i = 0; i < b.length; i++) if (b[i] >= w - 1e-9) return b[i]; return b[b.length - 1]; }
+  if (dir < 0) { for (let i = b.length - 1; i >= 0; i--) if (b[i] <= w + 1e-9) return b[i]; return b[0]; }
+  return b.reduce((a, x) => (Math.abs(x - w) < Math.abs(a - w) ? x : a), b[0]);
+}
+// The next bell up from w (for "go up").
+function nextBell(w, unit) { const b = BELLS[unit === 'lb' ? 'lb' : 'kg']; for (let i = 0; i < b.length; i++) if (b[i] > w + 1e-9) return b[i]; return b[b.length - 1]; }
 
 function mk(id, name, sets, lo, hi, load, kind, extra) { return Object.assign({ id: id, name: name, sets: sets, lo: lo, hi: hi, load: load, kind: kind || 'straight', step: TYPES[load].step }, extra || {}); }
 const TEMPLATES = {
@@ -179,7 +194,7 @@ const EXERCISES = indexRoutine(PLAN);
 const PLATES_KG = [25, 20, 15, 10, 5, 2.5, 1.25];
 const PLATES_LB = [45, 35, 25, 10, 5, 2.5];
 const LB = 0.45359237;
-const LB_STEP = { barbell: 5, db: 5, machine: 10, cable: 5, bw: 5, carry: 5, time: 5 };
+const LB_STEP = { barbell: 5, db: 5, machine: 10, cable: 5, bw: 5, carry: 5, time: 5, kb: 5 };
 function toKg(w, u) { return w == null ? null : (u === 'lb' ? w * LB : w); }
 function fromKg(kg, u) { return kg == null ? null : (u === 'lb' ? kg / LB : kg); }
 function convert(w, from, to) {
@@ -190,6 +205,7 @@ function convert(w, from, to) {
 function defaultStep(ex, unit) {
   const base = ex.step != null ? ex.step : (TYPES[ex.load] ? TYPES[ex.load].step : 2.5);
   if (ex.load === 'cardio') return base;
+  if (ex.load === 'kb') return unit === 'lb' ? 5 : 4;
   if (unit === 'lb') return base === 0 ? 0 : (LB_STEP[ex.load] || 5);
   return base;
 }
@@ -265,7 +281,7 @@ function muscleOf(ex) {
   return guessMuscle(ex);
 }
 function guessMuscle(ex) {
-  if (ex.load === 'cardio') return 'cardio';
+  if (ex.load === 'cardio' || ex.load === 'hiit') return 'cardio';
   // The name decides; the id (from the original name) only helps when the name says nothing.
   const tryText = s => { for (let i = 0; i < MUSCLE_RULES.length; i++) if (MUSCLE_RULES[i][1].test(s)) return MUSCLE_RULES[i][0]; return null; };
   return tryText(String(ex.name || '').toLowerCase()) || tryText(String(ex.id || '').replace(/-/g, ' ').toLowerCase()) || 'other';
@@ -399,7 +415,7 @@ function suggest(ex, hist, step, deload, unit, drop, rstep) {
       tag = 'up';
       if (!step) {
         label = 'Make it harder';
-        text = ex.hardText || (ex.load === 'time' ? 'Every hold reached ' + ex.hi + ' s. Raise your target by 10–15 s, or add weight.'
+        text = hardOf(ex) || (ex.load === 'time' ? 'Every hold reached ' + ex.hi + ' s. Raise your target by 10–15 s, or add weight.'
           : 'All sets hit ' + ex.hi + '. Make it harder: slow the lowering, add a pause, or add weight.');
       } else {
         next = +(w + step).toFixed(2); label = 'Go up';
@@ -456,6 +472,7 @@ function clampN(x, a, b) { return Math.max(a, Math.min(b, x)); }
 // About 10% lighter after a break. With coarse steps (a 20 lb dumbbell can only go to 15) that would be 25%:
 // then keep the weight and ease in with fewer reps instead.
 function easeBack(w, fine) { if (!(w > 0)) return w; const c = floorTo(w * 0.9, fine); return (w - c) / w > 0.15 ? w : Math.max(fine, c); }
+function hardOf(ex) { return ex.hardText || (ex.load === 'band' ? 'Every set hit ' + ex.hi + '. Move to a stronger band, or stand further from the anchor.' : null); }
 function isWeighted(ex) { return !!(TYPES[ex.load] && TYPES[ex.load].weighted); }
 function bestE(h) { return Math.max.apply(null, [0].concat(h.sets.map(x => est(x.w, x.r) || 0))); }
 function doneSet(x) { return !!(x && x.r != null && x.r > 0 && x.done !== false); }
@@ -487,13 +504,35 @@ function planSession(ex, hist, o) {
       if (deload) { tag = 'deload'; label = 'Deload'; text = 'Deload week: fewer sets, about 10% lighter. Stop 3–4 reps short of failure.'; }
       else { tag = 'light'; label = o.hurt ? 'Go easy' : 'Light day'; text = o.hurt ? 'You marked this as hurting last time: about 15% lighter. Stop if it hurts again.' : 'About 15% lighter than planned. Won’t count against your progress.'; }
     }
+    if (ex.load === 'kb') snapBells();
     return { tag: tag, label: label, text: text, sets: out, ref: last || null };
   };
+  // Kettlebells: every weight lands on a real bell. A planned jump always reaches the next bell up.
+  function snapBells() {
+    out.forEach((x, i) => {
+      if (!(x.w > 0)) return;
+      const lw = last && last.sets[i] ? last.sets[i].w : null;
+      let b = snapBell(x.w, unit, -1);
+      if (lw > 0 && x.w > lw + 1e-9 && b <= lw + 1e-9 && !deload && !light) b = nextBell(lw, unit);
+      x.w = b;
+    });
+  }
   if (ex.load === 'cardio') {
     const L0 = i => (last && (last.sets[i] || last.sets[0])) || null;
     for (let i = 0; i < n; i++) { const l = L0(i); out.push({ w: l ? l.w : null, r: l ? l.r : ex.lo, lo: ex.lo, hi: ex.hi }); }
     tag = last ? 'stay' : 'new'; label = last ? 'Beat it' : 'First time';
     text = last ? 'Same time as last workout, go a little further.' : 'Log your distance and minutes.';
+    return { tag: tag, label: label, text: text, sets: out };
+  }
+  if (ex.load === 'hiit') {
+    // Intervals: rounds of work and easy recovery. One more round each time, up to the top of the range.
+    const on = ex.on || 30, off = ex.off || 60, lr = last ? last.sets[0].r : null;
+    const r = lr == null ? ex.lo : Math.min(ex.hi, lr + (lr >= ex.lo ? 1 : 0));
+    for (let i = 0; i < n; i++) out.push({ w: null, r: r, lo: ex.lo, hi: ex.hi });
+    if (lr == null) { tag = 'new'; label = 'First time'; text = ex.lo + ' rounds: ' + on + ' s hard, ' + off + ' s easy. Hard means too out of breath to talk.'; }
+    else if (lr >= ex.hi) { tag = 'up'; label = 'Make it harder'; text = 'All ' + ex.hi + ' rounds done last time. Push harder in the work part (more speed or resistance), or add 5 s to it.'; }
+    else { tag = 'up'; label = 'One more round'; text = 'Last time: ' + lr + ' rounds. Aim for ' + r + ' today.'; }
+    if (deload) { out.forEach(x => { x.r = Math.max(1, Math.ceil(x.r / 2)); }); tag = 'deload'; label = 'Deload'; text = 'Deload week: half the rounds, at a comfortable hard.'; }
     return { tag: tag, label: label, text: text, sets: out };
   }
   const gap = last && o.date ? daysBetween(last.date, o.date) : 0;
@@ -520,7 +559,7 @@ function planSession(ex, hist, o) {
   if (!last) {
     // ---- First time ----
     tag = 'new'; label = 'First time';
-    let w0 = (ex.load === 'bw' || ex.load === 'time') ? 0 : null;
+    let w0 = (ex.load === 'bw' || ex.load === 'time' || ex.load === 'band') ? 0 : null;
     const guess = w0 === null && !typedW(0) ? starterWeight(ex, unit, fine) : null;
     if (guess != null) {
       w0 = guess; label = 'Starting guess';
@@ -628,7 +667,8 @@ function planSession(ex, hist, o) {
       else if (!W || !(b.w > 0)) { w = +(w + step).toFixed(2); r = lo; ups.push(i); }
       else {
         const Eb = Math.max(est(b.w, b.r), Ebest), cand = +(b.w + step).toFixed(2);
-        if (canJump(Eb, cand, lo) || b.r >= hi + 3) {
+        // Kettlebells only come in big steps: at the top of the range, take the next bell and start low in the range.
+        if (canJump(Eb, cand, lo) || b.r >= hi + 3 || ex.load === 'kb') {
           // A fresher set should beat what a later set managed at that weight last time.
           const seen = Math.max.apply(null, [0].concat(last.sets.filter(x => Math.abs(x.w - cand) < 1e-9).map(x => x.r + 1)));
           w = cand; r = clampN(Math.max(repsAt(Eb, cand, 1), seen), lo, hi); ups.push(i);
@@ -654,8 +694,8 @@ function planSession(ex, hist, o) {
   else if (reset && W) { tag = 'reset'; label = 'Reset'; text = 'No new best in ' + tune.stall + ' workouts: about ' + Math.round(tune.cut * 100) + '% lighter, then build back up.'; }
   else if (rate === 'toomuch') { tag = 'hold'; label = 'Hold'; text = 'Last workout felt like too much: same weights and reps, no need to beat them today.'; }
   else if (anyDown) { tag = 'down'; label = 'Back off'; text = tooHeavy ? 'Last time’s weight was too heavy for ' + ex.lo + '–' + ex.hi + ': a little lighter puts you in the range.' : 'Short of ' + ex.lo + ' twice: a little lighter puts you back in the range.'; }
-  else if (ups.length === N && !step) { tag = 'up'; label = 'Make it harder'; text = ex.hardText || (ex.load === 'time' ? 'Every hold hit ' + ex.hi + ' s. Raise your target or add weight.' : 'Every set hit ' + ex.hi + '. Slow the lowering or add a pause.'); }
-  else if (!step && last.sets.every(x => x.r >= ex.hi)) { tag = 'up'; label = 'Make it harder'; text = ex.hardText || (ex.load === 'time' ? 'Every hold hit ' + ex.hi + ' s. Raise your target by 10–15 s, or add weight.' : 'Every set hit ' + ex.hi + '. Slow the lowering or add a pause.'); }
+  else if (ups.length === N && !step) { tag = 'up'; label = 'Make it harder'; text = hardOf(ex) || (ex.load === 'time' ? 'Every hold hit ' + ex.hi + ' s. Raise your target or add weight.' : 'Every set hit ' + ex.hi + '. Slow the lowering or add a pause.'); }
+  else if (!step && last.sets.every(x => x.r >= ex.hi)) { tag = 'up'; label = 'Make it harder'; text = hardOf(ex) || (ex.load === 'time' ? 'Every hold hit ' + ex.hi + ' s. Raise your target by 10–15 s, or add weight.' : 'Every set hit ' + ex.hi + '. Slow the lowering or add a pause.'); }
   else if (ups.length === N) { tag = 'up'; label = 'Go up'; text = 'Every set hit ' + ex.hi + word + ' last time: +' + fmtKg(step) + U + ' today.'; }
   else if (ups.length) { tag = 'up'; label = 'Go up'; text = setList(ups) + ' hit ' + ex.hi + word + ': +' + fmtKg(step) + U + ' on ' + (ups.length > 1 ? 'those' : 'that one') + '. The rest: one more ' + repWord.replace(/s$/, '') + '.'; }
   else if (pushes.length) { tag = 'push'; label = 'More reps first'; const pb = lastSet(pushes[0]); text = '+' + fmtKg(step) + U + ' is a big jump from ' + fmtKg(pb.w) + U + '. Push to ' + Math.min(ex.hi + 3, pb.r + 1) + ' reps first, then go up.'; }
@@ -727,7 +767,13 @@ function warmupSets(ex, topW, unit, fine) {
   } else { push(topW * 0.5, 8); push(topW * 0.75, 4); }
   return out;
 }
+const KB_STARTERS = [[/swing|deadlift|rdl/, 0.2], [/goblet|squat|lunge|split/, 0.15], [/press|snatch|jerk|get-up|windmill|halo/, 0.08], [/row|clean|carry/, 0.14]];
 function starterWeight(ex, unit, fine) {
+  if (BODY_KG && ex.load === 'kb') {
+    const nm = String(ex.name || '').toLowerCase(); let k = 0.12;
+    for (const [re, v] of KB_STARTERS) if (re.test(nm)) { k = v; break; }
+    return snapBell(fromKg(BODY_KG * k, unit), unit, -1);
+  }
   if (!BODY_KG || ['barbell', 'machine', 'cable', 'db'].indexOf(ex.load) === -1) return null;
   const name = String(ex.name || '').toLowerCase();
   let r = null;
@@ -811,6 +857,8 @@ function sessionMetric(ex, sets) {
   const v = loggedSets(sets);
   if (!v.length) return null;
   if (ex.load === 'cardio') return { value: Math.max.apply(null, v.map(s => s.w || 0)) || v[0].r, unit: v.some(s => s.w > 0) ? 'km' : 'min', label: v.some(s => s.w > 0) ? 'Distance' : 'Minutes' };
+  if (ex.load === 'hiit') return { value: Math.max.apply(null, v.map(s => s.r)), unit: 'rounds', label: 'Rounds' };
+  if (ex.load === 'band') return { value: v.reduce((a, s) => a + s.r, 0), unit: 'reps', label: 'Total reps' };
   if (ex.load === 'time' && !v.some(s => s.w > 0)) return { value: v.reduce((a, s) => a + s.r, 0), unit: 's', label: 'Total seconds' };
   if ((ex.load === 'bw' || ex.load === 'time') && !v.some(s => s.w > 0)) return { value: v.reduce((a, s) => a + s.r, 0), unit: 'reps', label: 'Total reps' };
   if (ex.load === 'carry') return { value: Math.max.apply(null, v.map(s => toKg(s.w || 0, s.u))), unit: 'kg', label: 'Weight per hand' };
@@ -900,11 +948,144 @@ function niceStep(raw) {
   return c[c.length - 1];
 }
 
+// ---- Heart-rate zones ----
+// Five zones as a share of maximum heart rate. Max comes from the person's own number, else 208 − 0.7 × age.
+const ZONES = [
+  [1, 'Zone 1', 'Very easy', 'Easy breathing. You could chat for hours.', 0.5, 0.6],
+  [2, 'Zone 2', 'Easy', 'You can still talk in full sentences, breathing a little deeper.', 0.6, 0.7],
+  [3, 'Zone 3', 'Steady', 'Short sentences only.', 0.7, 0.8],
+  [4, 'Zone 4', 'Hard', 'A few words at a time.', 0.8, 0.9],
+  [5, 'Zone 5', 'All-out', 'Too out of breath to talk.', 0.9, 1.0],
+];
+function maxHrFor(age, own) { if (own >= 120 && own <= 230) return Math.round(own); return age >= 10 && age <= 100 ? Math.round(208 - 0.7 * age) : null; }
+function zoneRange(z, max) { const Z = ZONES[z - 1]; return Z && max ? [Math.round(max * Z[4]), Math.round(max * Z[5])] : null; }
+function zoneOf(bpm, max) { if (!(bpm > 0) || !max) return 0; const p = bpm / max; return p < 0.5 ? 0 : p < 0.6 ? 1 : p < 0.7 ? 2 : p < 0.8 ? 3 : p < 0.9 ? 4 : 5; }
+// Heart-rate samples [{ t: ms, bpm }] between start and end (ms). Each sample counts until the next one, at most 60 s.
+function hrSummary(samples, start, end, max) {
+  const xs = (samples || []).filter(x => x && x.bpm > 0 && x.t >= start && x.t <= end).sort((a, b) => a.t - b.t);
+  if (!xs.length) return null;
+  const zones = [0, 0, 0, 0, 0, 0];
+  xs.forEach((x, i) => { const nt = i + 1 < xs.length ? xs[i + 1].t : Math.min(end, x.t + 5000); zones[zoneOf(x.bpm, max)] += Math.min(60000, Math.max(0, nt - x.t)) / 1000; });
+  return { n: xs.length, avg: Math.round(avg(xs.map(x => x.bpm))), max: Math.max.apply(null, xs.map(x => x.bpm)), zones: zones.map(v => Math.round(v)) };
+}
+
+// ---- Plan builder ----
+// A plan from a few answers: goal, days a week, where you train, minutes per workout, and cardio.
+// Each day is a list of movement slots in priority order; each slot has an exercise for every setup.
+const SLOT_EX = {
+  squat: { gym: ['Barbell back squat', 'barbell'], db: ['Goblet squat', 'db', { oneDb: true }], kb: ['Kettlebell goblet squat', 'kb'], bw: ['Bodyweight squat', 'bw'] },
+  hinge: { gym: ['Romanian deadlift', 'barbell'], db: ['Dumbbell Romanian deadlift', 'db'], kb: ['Kettlebell swing', 'kb'], bw: ['Single-leg hip hinge', 'bw', { each: true }] },
+  hpush: { gym: ['Dumbbell bench press', 'db'], db: ['Dumbbell floor press', 'db'], kb: ['Kettlebell floor press', 'kb', { each: true }], bw: ['Push-up', 'bw'] },
+  ipush: { gym: ['Incline dumbbell press', 'db'], db: ['Incline dumbbell press', 'db'], kb: ['Kettlebell floor press', 'kb', { each: true }], bw: ['Decline push-up', 'bw'] },
+  vpush: { gym: ['Seated dumbbell shoulder press', 'db'], db: ['Seated dumbbell shoulder press', 'db'], kb: ['Kettlebell overhead press', 'kb', { each: true }], bw: ['Pike push-up', 'bw'] },
+  hpull: { gym: ['Chest-supported row', 'machine'], db: ['One-arm dumbbell row', 'db', { each: true, oneDb: true }], kb: ['Kettlebell row', 'kb', { each: true }], bw: ['Band row', 'band'] },
+  vpull: { gym: ['Lat pulldown', 'cable'], db: ['Dumbbell pullover', 'db', { oneDb: true, iso: true }], kb: ['Kettlebell pullover', 'kb', { iso: true }], bw: ['Band pulldown', 'band'] },
+  lunge: { gym: ['Bulgarian split squat', 'db', { each: true }], db: ['Bulgarian split squat', 'db', { each: true }], kb: ['Kettlebell reverse lunge', 'kb', { each: true }], bw: ['Reverse lunge', 'bw', { each: true }] },
+  quad: { gym: ['Leg extension', 'machine'], db: ['Dumbbell step-up', 'db', { each: true }], kb: ['Kettlebell step-up', 'kb', { each: true }], bw: ['Split squat', 'bw', { each: true }] },
+  ham: { gym: ['Lying leg curl', 'machine'], db: ['Single-leg Romanian deadlift', 'db', { each: true }], kb: ['Single-leg kettlebell deadlift', 'kb', { each: true }], bw: ['Glute bridge', 'bw'] },
+  glute: { gym: ['Hip thrust', 'barbell'], db: ['Dumbbell hip thrust', 'db'], kb: ['Kettlebell hip thrust', 'kb'], bw: ['Single-leg glute bridge', 'bw', { each: true }] },
+  calf: { gym: ['Standing calf raise', 'machine'], db: ['Single-leg calf raise', 'bw', { each: true }], kb: ['Single-leg calf raise', 'bw', { each: true }], bw: ['Single-leg calf raise', 'bw', { each: true }] },
+  lateral: { gym: ['Cable lateral raise', 'cable', { each: true }], db: ['Dumbbell lateral raise', 'db'], kb: ['Kettlebell halo', 'kb'], bw: ['Band lateral raise', 'band'] },
+  rear: { gym: ['Face pull', 'cable'], db: ['Rear-delt dumbbell fly', 'db'], kb: ['Kettlebell high pull', 'kb'], bw: ['Band pull-apart', 'band'] },
+  fly: { gym: ['Cable fly', 'cable'], db: ['Dumbbell fly', 'db'], kb: ['Push-up', 'bw'], bw: ['Wide push-up', 'bw'] },
+  bi: { gym: ['Dumbbell curl', 'db'], db: ['Hammer curl', 'db'], kb: ['Kettlebell curl', 'kb'], bw: ['Band curl', 'band'] },
+  tri: { gym: ['Rope pushdown', 'cable'], db: ['Dumbbell overhead triceps extension', 'db', { oneDb: true }], kb: ['Kettlebell overhead triceps extension', 'kb'], bw: ['Bench dip', 'bw'] },
+  core: { gym: ['Cable crunch', 'cable'], db: ['Dead bug', 'bw', { each: true }], kb: ['Kettlebell Russian twist', 'kb'], bw: ['Dead bug', 'bw', { each: true }] },
+  plank: { gym: ['Plank', 'time'], db: ['Plank', 'time'], kb: ['Plank', 'time'], bw: ['Plank', 'time'] },
+  carry: { gym: ['Farmer carry', 'carry'], db: ['Farmer carry', 'carry'], kb: ['Kettlebell farmer carry', 'carry'], bw: ['Side plank', 'time', { each: true }] },
+};
+const COMPOUND = ['squat', 'hinge', 'hpush', 'ipush', 'vpush', 'hpull', 'vpull'];
+const DAY_T = {
+  FA: ['Full body A', 'Squat, press', ['squat', 'hpush', 'hpull', 'ham', 'lateral', 'core', 'bi']],
+  FB: ['Full body B', 'Hinge, pull', ['hinge', 'vpush', 'vpull', 'lunge', 'rear', 'tri', 'plank']],
+  FC: ['Full body C', 'Single leg, incline', ['lunge', 'ipush', 'hpull', 'glute', 'lateral', 'bi', 'carry']],
+  UA: ['Upper A', 'Press, row', ['hpush', 'hpull', 'vpush', 'vpull', 'lateral', 'tri', 'bi']],
+  LA: ['Lower A', 'Squat', ['squat', 'ham', 'lunge', 'calf', 'core', 'quad', 'plank']],
+  UB: ['Upper B', 'Incline, pull', ['ipush', 'vpull', 'hpull', 'lateral', 'rear', 'bi', 'tri']],
+  LB: ['Lower B', 'Hinge, glutes', ['hinge', 'glute', 'quad', 'ham', 'calf', 'carry', 'core']],
+  PU: ['Push', 'Chest, shoulders', ['hpush', 'vpush', 'fly', 'lateral', 'tri', 'core', 'plank']],
+  PL: ['Pull', 'Back, biceps', ['vpull', 'hpull', 'rear', 'bi', 'lateral', 'carry', 'core']],
+  PU2: ['Push B', 'Shoulders, incline', ['vpush', 'ipush', 'lateral', 'fly', 'tri', 'plank', 'core']],
+  PL2: ['Pull B', 'Row, rear delts', ['hpull', 'vpull', 'rear', 'bi', 'lateral', 'core', 'carry']],
+};
+const SPLITS = { 2: ['FA', 'FB'], 3: ['FA', 'FB', 'FC'], 4: ['UA', 'LA', 'UB', 'LB'], 5: ['UA', 'LA', 'PU', 'PL', 'LB'], 6: ['PU', 'PL', 'LA', 'PU2', 'PL2', 'LB'] };
+// Sets and reps by goal: [sets, from, to] for the day's main lifts and for everything else.
+const GOAL_REPS = {
+  recomp: { main: [3, 5, 8], other: [3, 8, 12] },
+  muscle: { main: [3, 6, 10], other: [3, 10, 15] },
+  strength: { main: [4, 3, 6], other: [3, 6, 10] },
+  endurance: { main: [3, 10, 15], other: [2, 12, 20], rest: 60 },
+  health: { main: [3, 8, 12], other: [2, 10, 15] },
+};
+const BUILD_GOALS = [
+  ['recomp', 'Lose fat, keep muscle', 'lose'], ['muscle', 'Build muscle', 'gain'], ['strength', 'Get stronger', 'maintain'],
+  ['endurance', 'Fitness and endurance', 'maintain'], ['health', 'General health', 'maintain'],
+];
+const BUILD_WHERE = [['gym', 'Full gym'], ['db', 'Home: dumbbells'], ['kb', 'Home: kettlebells'], ['bw', 'Bodyweight and bands']];
+const BUILD_CARDIO = [['none', 'No cardio'], ['z2', 'Zone 2'], ['hiit', 'HIIT'], ['mix', 'Both']];
+function slugOf(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+function cardioEx(kind, where, goal) {
+  if (kind === 'hiit') {
+    if (where === 'gym') return { name: 'Bike sprints', load: 'hiit', on: 30, off: 60, lo: 6, hi: 10 };
+    if (where === 'kb') return { name: 'Kettlebell swing intervals', load: 'hiit', on: 20, off: 40, lo: 8, hi: 12 };
+    return { name: 'Bodyweight intervals', load: 'hiit', on: 20, off: 40, lo: 8, hi: 12, note: 'Burpees, mountain climbers or high knees.' };
+  }
+  const long = goal === 'endurance';
+  return { name: where === 'gym' ? 'Incline treadmill walk' : 'Brisk walk', load: 'cardio', zone: 2, lo: long ? 25 : 15, hi: long ? 40 : 25 };
+}
+// o: { goal, days, where, mins, cardio }
+function buildPlan(o) {
+  o = o || {};
+  const goal = GOAL_REPS[o.goal] ? o.goal : 'recomp', nd = clampN(o.days || 3, 2, 6), where = SLOT_EX.squat[o.where] ? o.where : 'gym';
+  const mins = [30, 45, 60, 75].indexOf(o.mins) !== -1 ? o.mins : 60, cardio = o.cardio || 'none';
+  const reps = GOAL_REPS[goal], keys = SPLITS[nd], used = {};
+  // Which days get cardio: HIIT on up to 2 non-leg days, Zone 2 on every other day (every day for endurance).
+  const legDay = k => /^L/.test(k);
+  const hiitDays = [], z2Days = [];
+  if (cardio === 'hiit' || cardio === 'mix') keys.forEach((k, i) => { if (!legDay(k) && hiitDays.length < (cardio === 'mix' ? 1 : 2)) hiitDays.push(i); });
+  if (cardio === 'z2' || cardio === 'mix') keys.forEach((k, i) => { if (hiitDays.indexOf(i) === -1 && (goal === 'endurance' || i % 2 === 1 || nd <= 2)) z2Days.push(i); });
+  const days = keys.map((k, di) => {
+    const t = DAY_T[k], extra = hiitDays.indexOf(di) !== -1 ? 'hiit' : z2Days.indexOf(di) !== -1 ? 'z2' : null;
+    let count = { 30: 4, 45: 5, 60: 6, 75: 7 }[mins];
+    if (extra && mins <= 45) count -= 1;
+    const ex = t[2].slice(0, count).map((slot, si) => {
+      const pick = SLOT_EX[slot][where], load = pick[1], W = TYPES[load].weighted;
+      const xtra = Object.assign({}, pick[2] || {}), iso = !!xtra.iso; delete xtra.iso;
+      const isMain = W && !iso && (si === 0 || (si === 1 && COMPOUND.indexOf(slot) !== -1));
+      const sr = isMain ? reps.main : reps.other;
+      let lo = sr[1], hi = sr[2];
+      if (load === 'time') { lo = 30; hi = 60; } else if (load === 'carry') { lo = 30; hi = 40; }
+      else if (load === 'bw' || load === 'band') { lo = Math.max(lo, 8); hi = Math.max(hi, 15); }
+      else if (load === 'kb' && slot === 'hinge') { lo = Math.max(lo, 10); hi = Math.max(hi, 15); }
+      const base = 'p-' + slugOf(pick[0]); used[base] = (used[base] || 0) + 1;
+      const e = mk(used[base] > 1 ? base + '-' + used[base] : base, pick[0], sr[0], lo, hi, load, isMain ? 'main' : 'straight', xtra);
+      if (reps.rest && !isMain) e.rest = reps.rest;
+      return e;
+    });
+    if (extra) {
+      const c = cardioEx(extra, where, goal), id = 'p-' + slugOf(c.name); used[id] = (used[id] || 0) + 1;
+      const e = mk(used[id] > 1 ? id + '-' + used[id] : id, c.name, 1, c.lo, c.hi, c.load, 'straight');
+      if (c.on) { e.on = c.on; e.off = c.off; }
+      if (c.zone) e.zone = c.zone;
+      if (c.note) e.note = c.note;
+      ex.push(e);
+    }
+    return { key: 'p' + k, name: t[0], focus: t[1] + (extra === 'hiit' ? ' + HIIT' : extra === 'z2' ? ' + Zone 2' : ''), ex: ex };
+  });
+  return days;
+}
+function buildSummary(o) {
+  const days = buildPlan(o), hiit = days.filter(d => d.ex.some(e => e.load === 'hiit')).length, z2 = days.filter(d => d.ex.some(e => e.zone)).length;
+  return days.length + ' days: ' + days.map(d => d.name).join(', ') + '. About ' + (o.mins || 60) + ' min each'
+    + (hiit || z2 ? ', with ' + [hiit ? hiit + ' HIIT finisher' + (hiit > 1 ? 's' : '') : '', z2 ? z2 + ' Zone 2 walk' + (z2 > 1 ? 's' : '') : ''].filter(Boolean).join(' and ') : '') + '.';
+}
+
 if (typeof module !== 'undefined') module.exports = {
   planSession, autoBackoff, cycleStart, backoffWeight, parseDrop, START, END, PLAN, EXERCISES, TEMPLATES, TYPES, OWNER_GOAL, indexRoutine, parseDate, convert, toKg, fromKg, defaultStep, pickDay, doneInWeek, weekStart,
   addDays, daysBetween, weekOf, totalWeeks, isDeload, roundTo, fmtKg, e1rm,
   setRange, plannedSets, historyFor, suggest, platesPerSide, sessionMetric, trendStatus, weighIns,
   rollingAvg, paceCheck, bodyAdvice, planWeight, niceStep, fmtDate, dow, MUSCLES, muscleOf, guessMuscle, groupTrend,
+  BELLS, snapBell, nextBell, ZONES, maxHrFor, zoneRange, zoneOf, hrSummary, buildPlan, buildSummary, SPLITS, BUILD_GOALS, BUILD_WHERE, BUILD_CARDIO, SLOT_EX,
   weekRange, cycleEnd, EQUIP, altLoads, variantId, baseIdOf, variantName, makeVariant, bestsIn, oneDb, est, loadFor, repsAt, tuneFor, lightIn, fatigueFlag,
 };
 

@@ -65,4 +65,63 @@ wu=E.warmupSets(Object.assign({},sq),40,'kg',2.5); ok(wu.length===2&&wu[0].w===2
 wu=E.warmupSets({name:'Machine chest press',load:'machine',kind:'main'},60,'kg',2.5); ok(wu.length===2&&wu[0].w===30&&wu[1].w===45,'machine main: 50% and 75%',{tag:'',text:'',sets:wu});
 ok(E.warmupSets({name:'Curl',load:'db',kind:'straight'},12,'kg',2).length===0,'no warm-ups for accessories');
 E.setBodyKg(78);
+
+// ---- 1.5.0: kettlebells snap to real bells ----
+{
+const kb={id:'kbs',name:'Kettlebell goblet squat',load:'kb',kind:'straight',sets:3,lo:8,hi:12,step:4};
+const ko=x=>o(Object.assign({step:4,fine:2},x||{}));
+let q=E.planSession(kb,[H('2026-12-21',[[16,12],[16,12],[16,12]])],ko()); ok(q.sets.every(s=>s.w===20)&&q.tag==='up','kettlebell: all sets at top of range -> next bell (16 -> 20)',q);
+q=E.planSession(kb,[H('2026-12-21',[[24,12],[24,12],[24,12]])],ko({step:2})); ok(q.sets.every(s=>s.w===26),'kettlebell: a 2 kg jump from 24 lands on 26',q);
+q=E.planSession(kb,[H('2026-12-21',[[28,12],[28,12],[28,12]])],ko({step:2})); ok(q.sets.every(s=>s.w===32),'kettlebell: above 28 the next bell is 32, even with a 2 kg jump',q);
+q=E.planSession(kb,[H('2026-12-21',[[16,10],[16,9],[16,8]])],ko()); ok(q.sets.every(s=>s.w===16),'kettlebell: in range -> same bell',q);
+q=E.planSession(kb,[H('2026-12-21',[[20,10],[20,10],[20,10]])],ko({deload:true})); ok(q.sets.every(s=>[16,18].indexOf(s.w)!==-1),'kettlebell deload: a lighter real bell',q);
+ok(E.snapBell(17,'kg',-1)===16&&E.snapBell(17,'kg',1)===18&&E.snapBell(30,'kg',1)===32&&E.snapBell(33,'lb',-1)===30,'snapBell finds real bells in kg and lb');
+E.setBodyKg(80); q=E.planSession(Object.assign({},kb,{name:'Kettlebell swing'}),[],ko()); ok(q.sets[0].w===16&&q.label==='Starting guess','first kettlebell swing: 16 kg guess at 80 kg body weight',q); E.setBodyKg(78);
+}
+// ---- 1.5.0: bands and intervals ----
+{
+const band={id:'br',name:'Band row',load:'band',kind:'straight',sets:3,lo:12,hi:20,step:0};
+let q=E.planSession(band,[H('2026-12-21',[[0,20],[0,20],[0,20]])],o({step:0,fine:1})); ok(q.tag==='up'&&/stronger band/.test(q.text),'band: every set at top -> stronger band',q);
+const hi={id:'bs',name:'Bike sprints',load:'hiit',kind:'straight',sets:1,lo:6,hi:10,on:30,off:60,step:0};
+q=E.planSession(hi,[],o({step:0})); ok(q.sets.length===1&&q.sets[0].r===6&&/30 s hard, 60 s easy/.test(q.text),'HIIT first time: bottom of the range, with work and easy times',q);
+q=E.planSession(hi,[H('2026-12-21',[[null,7]])],o({step:0})); ok(q.sets[0].r===8&&q.label==='One more round','HIIT: one more round than last time',q);
+q=E.planSession(hi,[H('2026-12-21',[[null,10]])],o({step:0})); ok(q.sets[0].r===10&&/harder/.test(q.text),'HIIT: at the top -> push harder, not more rounds',q);
+q=E.planSession(hi,[H('2026-12-21',[[null,8]])],o({step:0,deload:true})); ok(q.sets[0].r===5&&q.tag==='deload','HIIT deload: about half the rounds',q);
+ok(E.sessionMetric(hi,[{r:9,done:true}]).value===9,'HIIT progress is rounds');
+ok(E.guessMuscle(hi)==='cardio','HIIT counts as cardio');
+}
+// ---- 1.5.0: heart-rate zones ----
+{
+ok(E.maxHrFor(40)===180&&E.maxHrFor(null,190)===190&&E.maxHrFor(null)===null,'max heart rate: 208 - 0.7 × age, or your own number');
+const z2=E.zoneRange(2,180); ok(z2[0]===108&&z2[1]===126,'Zone 2 at max 180 is 108–126 bpm');
+ok(E.zoneOf(120,180)===2&&E.zoneOf(170,180)===5&&E.zoneOf(80,180)===0,'zoneOf puts beats into zones');
+const t0=1e12, xs=[]; for(let i=0;i<=600;i+=5) xs.push({t:t0+i*1000,bpm:i<300?115:150});
+const sm=E.hrSummary(xs,t0,t0+600000,180); ok(sm&&Math.abs(sm.zones[2]-300)<=5&&Math.abs(sm.zones[4]-300)<=10&&sm.max===150,'hrSummary: 5 min in Zone 2, 5 in Zone 4',{tag:'',text:JSON.stringify(sm),sets:[]});
+ok(E.hrSummary([],t0,t0+1000,180)===null,'hrSummary: no samples -> nothing');
+}
+// ---- 1.5.0: plan builder ----
+{
+let bad=[];
+['recomp','muscle','strength','endurance','health'].forEach(g=>[2,3,4,5,6].forEach(d=>['gym','db','kb','bw'].forEach(w=>[30,45,60,75].forEach(m=>['none','z2','hiit','mix'].forEach(c=>{
+  const days=E.buildPlan({goal:g,days:d,where:w,mins:m,cardio:c});
+  const ids={}; const why=[];
+  if(days.length!==d) why.push('days');
+  days.forEach(dy=>{ const names={}; dy.ex.forEach(e=>{ if(ids[e.id]) why.push('dup id '+e.id); ids[e.id]=1; if(names[e.name]) why.push('same exercise twice in '+dy.name+': '+e.name); names[e.name]=1;
+    if(!E.TYPES[e.load]) why.push('type '+e.load); if(!(e.lo<=e.hi)) why.push('range '+e.name);
+    if(w!=='gym'&&['barbell','machine','cable'].indexOf(e.load)!==-1) why.push('gym kit at home: '+e.name);
+    if(w==='bw'&&['db','kb','carry'].indexOf(e.load)!==-1) why.push('weights in a bodyweight plan: '+e.name);
+    if(w==='db'&&e.load==='kb') why.push('kettlebell in a dumbbell plan'); if(w==='kb'&&e.load==='db') why.push('dumbbell in a kettlebell plan'); });
+    const lift=dy.ex.filter(e=>e.load!=='cardio'&&e.load!=='hiit').length; if(lift<3) why.push('too few lifts '+dy.name); });
+  if(c==='none'&&days.some(dy=>dy.ex.some(e=>e.load==='cardio'||e.load==='hiit'))) why.push('cardio when none asked');
+  if((c==='hiit'||c==='mix')&&!days.some(dy=>dy.ex.some(e=>e.load==='hiit'))) why.push('no HIIT');
+  if((c==='z2'||c==='mix')&&!days.some(dy=>dy.ex.some(e=>e.zone===2))) why.push('no Zone 2');
+  if(why.length) bad.push(g+'/'+d+'/'+w+'/'+m+'/'+c+': '+why.join(', '));
+})))));
+ok(!bad.length,'plan builder: all 1,600 combinations give valid plans ('+(bad.slice(0,3).join(' | ')||'none bad')+')');
+const st=E.buildPlan({goal:'strength',days:3,where:'gym',mins:60,cardio:'none'}); ok(st[0].ex[0].kind==='main'&&st[0].ex[0].lo===3&&st[0].ex[0].sets===4,'strength plans: main lifts 4 × 3–6');
+const en=E.buildPlan({goal:'endurance',days:4,where:'gym',mins:60,cardio:'none'}); ok(en[0].ex.filter(e=>e.kind!=='main').every(e=>e.rest===60),'endurance plans: 60 s rest on accessories');
+const t30=E.buildPlan({goal:'recomp',days:4,where:'gym',mins:30,cardio:'none'}), t75=E.buildPlan({goal:'recomp',days:4,where:'gym',mins:75,cardio:'none'}); ok(t30[0].ex.length===4&&t75[0].ex.length===7,'30 min = 4 exercises, 75 min = 7');
+const a=E.buildPlan({goal:'recomp',days:4,where:'gym',mins:60,cardio:'none'}), b=E.buildPlan({goal:'muscle',days:4,where:'gym',mins:60,cardio:'z2'}); ok(a[0].ex[0].id===b[0].ex[0].id,'rebuilding keeps exercise ids, so history carries over');
+ok(/^4 days: Upper A, Lower A, Upper B, Lower B\. About 60 min each, with 2 Zone 2 walks\.$/.test(E.buildSummary({goal:'recomp',days:4,where:'gym',mins:60,cardio:'z2'})),'summary line reads well');
+}
 console.log(fails ? fails + ' FAILED' : 'ALL PASS'); process.exit(fails ? 1 : 0);

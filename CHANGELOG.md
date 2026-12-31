@@ -14,9 +14,38 @@ The full list of builds (date, commit, result, download link) is in [`releases/R
 
 ---
 
+## 1.5.0 (your plan, your kit, your cardio)
+
+Build pending · added on 31 Dec at your request after 1.4.0. Includes everything in 1.4.0 and 1.3.0, so it can go to Play on its own. After this, back to bug fixes only.
+
+**Plan builder**
+- **Sign-up builds a plan for you:** pick a goal (lose fat and keep muscle, build muscle, get stronger, fitness and endurance, or general health), 2–6 days a week, where you train (full gym, home with dumbbells, home with kettlebells, or bodyweight and bands), 30–75 minutes, and cardio (none, Zone 2, HIIT or both). A preview shows every day and exercise before you start. The ready-made plans are still there.
+- Sets and reps follow the goal: strength 4 × 3–6 on main lifts, muscle 6–10 and 10–15, endurance 10–20 with 60 s rests, and so on. Time decides the number of exercises (4 at 30 min, 7 at 75 min).
+- **Change my plan** on the Plan tab: answer the same questions any time and get new days. Exercises in both plans carry on from your history; the rest stays under Progress.
+
+**Exercise library: 86 → 159**
+- **Kettlebells** (23): swings, goblet and front squats, clean and press, snatch, Turkish get-up, windmill, rows, carries and more. Weights land on real bell sizes (16 → 20 kg, 28 → 32 kg) instead of adding 2.5 kg, and − / + moves 2 kg.
+- **Resistance bands** (11), **more bodyweight moves** (19, including wall sit, dead hang, Nordic curl, inverted row), **cardio** (running, cycling, swimming, ski erg, jump rope) and **8 interval workouts**.
+
+**Cardio**
+- **HIIT interval timer:** Start intervals on any HIIT exercise. Get ready, then work and easy rounds with a big countdown, colour per phase, a beep and buzz at every switch, Pause, +1 round and Finish. The lock screen counts down to the end and an alert marks each switch, so it works with the screen off. Finish logs the rounds you did. Next time asks for one more round.
+- **Heart-rate zones:** add your age (or your max heart rate) under Profile to see Zones 1–5 in bpm. Zone 2 cardio and HIIT cards show what to aim for: in bpm when known, always in effort ("you can still talk in full sentences").
+- **Heart rate from Health Connect (optional):** connect it under Profile → Heart-rate zones. After a cardio or interval exercise, the card shows your average, highest and minutes in the target zone from your watch or band. Without it, zones go by effort.
+
+**Achievements** (were badges)
+- **44** in five groups: Consistency, Strength, Volume, Explorer and Body, with bronze, silver and gold levels. New ones include 250 workouts, a half-year streak, a big month, first pull-up and 10 pull-ups, squat or bench your body weight, deadlift 1.5×, 250 and 500 tonnes, 500 and 1,000 sets, cardio minutes, 10 supersets, trying 10 and 25 exercises, first kettlebell, HIIT and Zone 2 sessions, a whole-body week, 100 weigh-ins and reaching your body-fat goal.
+- Updating from 1.4.0 records anything you already qualify for quietly, with no flood of pop-ups.
+
+**Play Store**
+- New Health Connect permission: **read heart rate** (declare it before uploading).
+- The privacy policy now covers heart rate and age.
+
+**Testing**
+- 59 engine tests (every one of the 1,600 plan-builder combinations is checked) and 83 screen tests.
+
 ## 1.4.0 (feels good, brings you back)
 
-Build 31 · ready to upload to closed testing. Includes everything in 1.3.0, which was never uploaded on its own. Last version with new features: from here on, bug fixes only.
+Build 31 · ready to upload to closed testing. Includes everything in 1.3.0, which was never uploaded on its own. 1.5.0 includes all of 1.4.0.
 
 **Motion** (all of it is skipped when the phone's "Remove animations" setting is on)
 - Tabs rise in, and their cards fade up one after another

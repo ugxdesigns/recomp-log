@@ -39,6 +39,33 @@ const LIBRARY = [
   ['Pallof press', 'cable', 'core', 0, 3, 10, 12, { each: true }], ['Farmer carry', 'carry', 'core', 0, 3, 30, 40],
   ['Incline treadmill walk', 'cardio', 'cardio', 0, 1, 10, 20], ['Exercise bike', 'cardio', 'cardio', 0, 1, 10, 20], ['Rowing machine', 'cardio', 'cardio', 0, 1, 8, 15],
   ['Stair climber', 'cardio', 'cardio', 0, 1, 8, 15], ['Elliptical', 'cardio', 'cardio', 0, 1, 10, 20],
+  // 1.5.0: kettlebells
+  ['Kettlebell swing', 'kb', 'hams', 0, 3, 12, 20], ['Kettlebell goblet squat', 'kb', 'quads', 1, 3, 8, 12], ['Kettlebell front squat', 'kb', 'quads', 1, 3, 6, 10],
+  ['Kettlebell deadlift', 'kb', 'hams', 1, 3, 8, 12], ['Single-leg kettlebell deadlift', 'kb', 'hams', 0, 3, 8, 12, { each: true }],
+  ['Kettlebell clean and press', 'kb', 'shoulders', 0, 3, 5, 8, { each: true }], ['Kettlebell overhead press', 'kb', 'shoulders', 0, 3, 6, 10, { each: true }],
+  ['Kettlebell snatch', 'kb', 'shoulders', 0, 3, 5, 10, { each: true }], ['Kettlebell high pull', 'kb', 'shoulders', 0, 3, 10, 15], ['Kettlebell halo', 'kb', 'shoulders', 0, 3, 8, 12],
+  ['Kettlebell floor press', 'kb', 'chest', 0, 3, 8, 12, { each: true }], ['Kettlebell pullover', 'kb', 'back', 0, 3, 10, 15], ['Kettlebell row', 'kb', 'back', 0, 3, 8, 12, { each: true }],
+  ['Kettlebell reverse lunge', 'kb', 'quads', 0, 3, 8, 12, { each: true }], ['Kettlebell step-up', 'kb', 'quads', 0, 3, 8, 12, { each: true }], ['Kettlebell hip thrust', 'kb', 'hams', 0, 3, 10, 15],
+  ['Kettlebell curl', 'kb', 'arms', 0, 3, 10, 12], ['Kettlebell overhead triceps extension', 'kb', 'arms', 0, 3, 10, 12],
+  ['Turkish get-up', 'kb', 'core', 0, 3, 1, 3, { each: true }], ['Kettlebell windmill', 'kb', 'core', 0, 3, 5, 8, { each: true }], ['Kettlebell Russian twist', 'kb', 'core', 0, 3, 10, 20],
+  ['Kettlebell farmer carry', 'carry', 'core', 0, 3, 30, 40], ['Kettlebell suitcase carry', 'carry', 'core', 0, 3, 20, 30, { each: true }],
+  // Resistance bands
+  ['Band row', 'band', 'back', 0, 3, 12, 20], ['Band pulldown', 'band', 'back', 0, 3, 12, 20], ['Band pull-apart', 'band', 'shoulders', 0, 3, 15, 25], ['Band face pull', 'band', 'shoulders', 0, 3, 15, 20],
+  ['Band lateral raise', 'band', 'shoulders', 0, 3, 12, 20], ['Band chest press', 'band', 'chest', 0, 3, 12, 20], ['Band curl', 'band', 'arms', 0, 3, 12, 20], ['Band triceps pushdown', 'band', 'arms', 0, 3, 12, 20],
+  ['Band good morning', 'band', 'hams', 0, 3, 12, 20], ['Banded glute bridge', 'band', 'hams', 0, 3, 15, 25], ['Banded lateral walk', 'band', 'hams', 0, 3, 10, 20, { each: true }],
+  // More bodyweight and dumbbell moves
+  ['Bodyweight squat', 'bw', 'quads', 0, 3, 12, 25], ['Reverse lunge', 'bw', 'quads', 0, 3, 8, 15, { each: true }], ['Split squat', 'bw', 'quads', 0, 3, 8, 15, { each: true }],
+  ['Glute bridge', 'bw', 'hams', 0, 3, 12, 20], ['Single-leg glute bridge', 'bw', 'hams', 0, 3, 8, 15, { each: true }], ['Single-leg hip hinge', 'bw', 'hams', 0, 3, 8, 12, { each: true }], ['Nordic curl', 'bw', 'hams', 0, 3, 3, 8],
+  ['Pike push-up', 'bw', 'shoulders', 0, 3, 6, 12], ['Decline push-up', 'bw', 'chest', 0, 3, 8, 15], ['Wide push-up', 'bw', 'chest', 0, 3, 8, 20], ['Bench dip', 'bw', 'arms', 0, 3, 8, 15], ['Inverted row', 'bw', 'back', 0, 3, 8, 15],
+  ['Bird dog', 'bw', 'core', 0, 3, 8, 12, { each: true }], ['Bicycle crunch', 'bw', 'core', 0, 3, 12, 20, { each: true }], ['Russian twist', 'bw', 'core', 0, 3, 12, 20],
+  ['Hollow hold', 'time', 'core', 0, 3, 20, 40], ['Wall sit', 'time', 'quads', 0, 3, 30, 60], ['Dead hang', 'time', 'back', 0, 3, 20, 45], ['Copenhagen plank', 'time', 'core', 0, 3, 15, 30, { each: true }], ['Bear crawl', 'time', 'core', 0, 3, 20, 40],
+  ['Dumbbell floor press', 'db', 'chest', 1, 3, 8, 12], ['Dumbbell step-up', 'db', 'quads', 0, 3, 8, 12, { each: true }], ['Single-leg Romanian deadlift', 'db', 'hams', 0, 3, 8, 12, { each: true }], ['Dumbbell hip thrust', 'db', 'hams', 0, 3, 10, 15],
+  // Cardio: steady (Zone 2) and intervals
+  ['Brisk walk', 'cardio', 'cardio', 0, 1, 20, 40, { zone: 2 }], ['Running', 'cardio', 'cardio', 0, 1, 20, 40, { zone: 2 }], ['Treadmill run', 'cardio', 'cardio', 0, 1, 15, 30, { zone: 2 }],
+  ['Cycling', 'cardio', 'cardio', 0, 1, 30, 60, { zone: 2 }], ['Swimming', 'cardio', 'cardio', 0, 1, 20, 40, { zone: 2 }], ['Ski erg', 'cardio', 'cardio', 0, 1, 10, 20, { zone: 2 }], ['Jump rope', 'cardio', 'cardio', 0, 1, 5, 15],
+  ['Bike sprints', 'hiit', 'cardio', 0, 1, 6, 10, { on: 30, off: 60 }], ['Rower sprints', 'hiit', 'cardio', 0, 1, 6, 10, { on: 30, off: 60 }], ['Treadmill sprints', 'hiit', 'cardio', 0, 1, 6, 10, { on: 20, off: 60 }],
+  ['Kettlebell swing intervals', 'hiit', 'cardio', 0, 1, 8, 12, { on: 20, off: 40 }], ['Bodyweight intervals', 'hiit', 'cardio', 0, 1, 8, 12, { on: 20, off: 40, note: 'Burpees, mountain climbers or high knees.' }],
+  ['Tabata', 'hiit', 'cardio', 0, 1, 6, 8, { on: 20, off: 10 }], ['Jump rope intervals', 'hiit', 'cardio', 0, 1, 8, 12, { on: 30, off: 30 }], ['Battle ropes', 'hiit', 'cardio', 0, 1, 6, 10, { on: 20, off: 40 }],
 ];
 // Keeps a removed exercise (and its history) findable under Progress.
 function retire(r, ex) { if (hasHistory(ex.id)) { r.retired = r.retired || []; if (!r.retired.some(x => x.id === ex.id)) r.retired.push(Object.assign({}, ex)); } }
@@ -61,7 +88,7 @@ function renderLibList() {
   // Your own entry goes last when the list has matches, first when it doesn't.
   list.innerHTML = (rows.length ? '' : custom)
     + (rows.length ? rows.map(e => { const i = LIBRARY.indexOf(e); const have = inDay.indexOf(e[0].toLowerCase()) !== -1;
-      return '<button type="button" class="lib-row" data-lib="' + i + '"><b>' + esc(e[0]) + (have ? ' <span class="lib-have">in this day</span>' : '') + '</b><small>' + esc(TYPES[e[1]].label) + ' · ' + esc(MUSCLE_LABEL[e[2]]) + ' · ' + e[4] + ' × ' + e[5] + '–' + e[6] + (e[1] === 'time' ? ' s' : e[1] === 'carry' ? ' m' : e[1] === 'cardio' ? ' min' : '') + (e[3] ? ' · main lift' : '') + '</small></button>'; }).join('')
+      return '<button type="button" class="lib-row" data-lib="' + i + '"><b>' + esc(e[0]) + (have ? ' <span class="lib-have">in this day</span>' : '') + '</b><small>' + esc(TYPES[e[1]].label) + ' · ' + esc(MUSCLE_LABEL[e[2]]) + ' · ' + (e[1] === 'hiit' ? e[5] + '–' + e[6] + ' rounds · ' + e[7].on + ' s on, ' + e[7].off + ' s off' : e[4] + ' × ' + e[5] + '–' + e[6] + (e[1] === 'time' ? ' s' : e[1] === 'carry' ? ' m' : e[1] === 'cardio' ? ' min' : '')) + (e[7] && e[7].zone ? ' · Zone ' + e[7].zone : '') + (e[3] ? ' · main lift' : '') + '</small></button>'; }).join('')
       + custom
       : '<p class="muted small" style="margin:8px 2px">Nothing matches. Add it as your own with the button above.</p>');
 }
@@ -146,6 +173,7 @@ function bindPlanEditor() {
         else if (f === 'sets') ex.sets = toInt(t.value, 1, 10, ex.sets);
         else if (f === 'lo') { ex.lo = toInt(t.value, 1, 600, ex.lo); if (ex.hi < ex.lo) ex.hi = ex.lo; }
         else if (f === 'hi') { ex.hi = toInt(t.value, 1, 600, ex.hi); if (ex.hi < ex.lo) ex.hi = ex.lo; }
+        else if (f === 'on' || f === 'off') ex[f] = toInt(t.value, 5, 600, ex[f] || (f === 'on' ? 30 : 60));
         else if (f === 'rest') { const v = parseInt(t.value, 10); if (isNaN(v) || v <= 0) delete ex.rest; else ex.rest = Math.min(900, v); }
       });
     }
@@ -186,6 +214,7 @@ function bindPlanEditor() {
       const ex = r.days[di].ex[ei]; const k = t.value; ex.load = k; ex.step = TYPES[k].step;
       if (!TYPES[k].weighted) ex.kind = 'straight';
       if (k === 'cardio') { ex.sets = 1; ex.lo = 20; ex.hi = 30; ex.each = false; }
+      else if (k === 'hiit') { ex.sets = 1; ex.lo = 6; ex.hi = 10; ex.each = false; ex.on = ex.on || 30; ex.off = ex.off || 60; delete ex.ss; }
       else if (k === 'time') { ex.lo = 30; ex.hi = 60; }
       else if (k === 'carry') { ex.lo = 30; ex.hi = 40; }
       else if (ex.lo > 30) { ex.lo = 8; ex.hi = 12; }
@@ -194,6 +223,7 @@ function bindPlanEditor() {
     else if (f === 'each') mutateRoutine(r => { r.days[di].ex[ei].each = t.checked; }, true);
     else if (f === 'oneDb') mutateRoutine(r => { r.days[di].ex[ei].oneDb = t.checked; }, true);
     else if (f === 'plate') mutateRoutine(r => { r.days[di].ex[ei].plate = t.checked; }, true);
+    else if (f === 'zone') mutateRoutine(r => { const ex = r.days[di].ex[ei]; if (+t.value) ex.zone = +t.value; else delete ex.zone; }, true);
     else if (f === 'group') mutateRoutine(r => { const ex = r.days[di].ex[ei]; if (t.value) ex.group = t.value; else delete ex.group; }, true);
     else if (f === 'sets' || f === 'lo' || f === 'hi') renderPlan();
   });

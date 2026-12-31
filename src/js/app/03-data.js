@@ -53,6 +53,7 @@ function baseFor(ex) {
 function fineStep(ex) {
   if (ex.load === 'cardio') return 0.1;
   const unit = unitFor(ex);
+  if (ex.load === 'kb') return unit === 'lb' ? 5 : 2;
   if (unit === 'lb') return 5;
   if (plateLoaded(ex)) return 2.5;
   return ex.step > 0 && ex.step < 2.5 ? ex.step : 2.5;
@@ -71,6 +72,8 @@ function inUnit(ex, sets, unit, step) {
   });
 }
 function fmtSet(ex, s) {
+  if (ex.load === 'hiit') return s.r + ' round' + (s.r === 1 ? '' : 's');
+  if (ex.load === 'band') return s.r + ' reps';
   if (ex.load === 'cardio') return (s.w ? fmtKg(s.w) + ' km · ' : '') + s.r + ' min';
   if (ex.load === 'time') return (s.w ? '+' + fmtKg(s.w) + ' × ' : '') + s.r + ' s';
   if (ex.load === 'carry') return fmtKg(s.w) + ' × ' + s.r + ' m';
@@ -78,7 +81,9 @@ function fmtSet(ex, s) {
   return fmtKg(s.w) + ' × ' + s.r;
 }
 function repWord(ex) { return REP_WORD[ex.load] || 'Reps'; }
-function repSuffix(ex) { return ex.load === 'carry' ? ' m' : ex.load === 'time' ? ' s' : ex.load === 'cardio' ? ' min' : ''; }
+function repSuffix(ex) { return ex.load === 'carry' ? ' m' : ex.load === 'time' ? ' s' : ex.load === 'cardio' ? ' min' : ex.load === 'hiit' ? ' rounds' : ''; }
+// Logged by reps or rounds only: no weight column.
+function noWeight(ex) { return ex.load === 'band' || ex.load === 'hiit'; }
 function typeLabel(ex) { return oneDb(ex) ? 'One dumbbell' : (TYPES[ex.load] || {}).label || ex.load; }
 
 // ---------- sync status ----------

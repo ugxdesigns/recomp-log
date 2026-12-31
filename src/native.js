@@ -145,6 +145,37 @@
       }
       if (!active) scheduleEnd();
     },
+    // Intervals: the lock screen counts down to the end of the session, and an alert marks every switch
+    // between work and easy (so it works with the screen off). phases: [{ at: ms, title, body }].
+    intervalStart: async function (end, label, phases) {
+      if (RT) {
+        RT.keepAwake({ on: true }).catch(noop);
+        if (await canNotify(true)) RT.start({ end: end, title: 'Intervals', text: label || '' }).catch(noop);
+      }
+      await window.NativeApp.intervalAlerts(phases || []);
+    },
+    intervalAlerts: async function (phases) {
+      if (!LN) return;
+      try {
+        var pend = await LN.getPending();
+        var old = ((pend && pend.notifications) || []).filter(function (n) { return n.id >= 7100 && n.id < 7300; }).map(function (n) { return { id: n.id }; });
+        if (old.length) await LN.cancel({ notifications: old });
+      } catch (e) {}
+      var list = (phases || []).filter(function (p) { return p.at > Date.now() + 800; }).slice(0, 190);
+      if (!list.length || !(await canNotify(false))) return;
+      await makeChannel();
+      var exact = await exactOk();
+      try {
+        await LN.schedule({ notifications: list.map(function (p, i) { return {
+          id: 7100 + i, title: p.title, body: p.body || '', channelId: 'rest_done', smallIcon: 'ic_stat_timer', autoCancel: true,
+          schedule: { at: new Date(p.at), allowWhileIdle: true }, isExactNotification: exact,
+        }; }) });
+      } catch (e) {}
+    },
+    intervalStop: function () {
+      if (RT) { RT.stop().catch(noop); RT.keepAwake({ on: false }).catch(noop); }
+      return window.NativeApp.intervalAlerts([]);
+    },
     restStop: function () {
       rest = null;
       if (RT) { RT.stop().catch(noop); RT.keepAwake({ on: false }).catch(noop); }
@@ -206,6 +237,26 @@
       var end = new Date().toISOString();
       var rd = function (t) { return HEALTH.readSamples({ dataType: t, startDate: sinceIso, endDate: end, limit: 500 }).then(function (r) { return (r && r.samples) || []; }, function () { return []; }); };
       return Promise.all([rd('weight'), rd('bodyFat')]).then(function (x) { return { weight: x[0], bodyFat: x[1] }; });
+    },
+    // Heart rate: asked for separately, so weigh-ins keep working if someone allows only those.
+    healthHrConnect: function () {
+      if (!HEALTH) return Promise.resolve(false);
+      return HEALTH.requestAuthorization({ read: ['heartRate'], write: [] }).then(function (r) {
+        return ((r && r.readAuthorized) || []).indexOf('heartRate') !== -1;
+      }, function () { return false; });
+    },
+    healthHrCheck: function () {
+      if (!HEALTH) return Promise.resolve(false);
+      return HEALTH.checkAuthorization({ read: ['heartRate'], write: [] }).then(function (r) {
+        return ((r && r.readAuthorized) || []).indexOf('heartRate') !== -1;
+      }, function () { return false; });
+    },
+    // Heart-rate samples between two times (ms) as [{ t: ms, bpm }].
+    healthHr: function (startMs, endMs) {
+      if (!HEALTH) return Promise.resolve([]);
+      return HEALTH.readSamples({ dataType: 'heartRate', startDate: new Date(startMs).toISOString(), endDate: new Date(endMs).toISOString(), limit: 5000 }).then(function (r) {
+        return ((r && r.samples) || []).map(function (x) { return { t: Date.parse(x.startDate || x.endDate), bpm: +x.value }; }).filter(function (x) { return x.t > 0 && x.bpm > 0; });
+      }, function () { return []; });
     },
     healthSettings: function () { if (HEALTH && HEALTH.openHealthConnectSettings) HEALTH.openHealthConnectSettings().catch(noop); },
     // Weekly reminders. list: [{ id, title, body, weekday (1 = Sunday … 7 = Saturday), hour, minute }].
