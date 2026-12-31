@@ -16,7 +16,7 @@ The full list of builds (date, commit, result, download link) is in [`releases/R
 
 ## 1.5.0 (your plan, your kit, your cardio)
 
-Build 33 · ready to upload to closed testing. Added on 31 Dec at your request after 1.4.0. Includes everything in 1.4.0 and 1.3.0, so it can go to Play on its own. After this, back to bug fixes only.
+Build 35 · ready to upload to closed testing. Added on 31 Dec at your request after 1.4.0. Includes everything in 1.4.0 and 1.3.0, so it can go to Play on its own. After this, back to bug fixes only.
 
 **Plan builder**
 - **Sign-up builds a plan for you:** pick a goal (lose fat and keep muscle, build muscle, get stronger, fitness and endurance, or general health), 2–6 days a week, where you train (full gym, home with dumbbells, home with kettlebells, or bodyweight and bands), 30–75 minutes, and cardio (none, Zone 2, HIIT or both). A preview shows every day and exercise before you start. The ready-made plans are still there.

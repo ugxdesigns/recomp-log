@@ -10,7 +10,7 @@ This folder records every version and every build of Recomp Log. Each entry give
 
 | Version | Build to use | Branch | Play Store | Release notes |
 |---|---|---|---|---|
-| **1.5.0** (your plan, your kit, your cardio) | **33** | `release/1.5.0` (after release) | Not uploaded yet | [release-notes-1.5.0.txt](../store/listing/release-notes-1.5.0.txt) |
+| **1.5.0** (your plan, your kit, your cardio) | **35** | `release/1.5.0` (after release) | Not uploaded yet | [release-notes-1.5.0.txt](../store/listing/release-notes-1.5.0.txt) |
 | **1.4.0** (feels good, brings you back) | 31 | — | Not uploaded; 1.5.0 includes all of it | [release-notes-1.4.0.txt](../store/listing/release-notes-1.4.0.txt) |
 | **1.3.0** (smoother start, smarter workouts) | 30 | — | Not uploaded; 1.4.0 includes all of it | [release-notes-1.3.0.txt](../store/listing/release-notes-1.3.0.txt) |
 | **1.2.0** (easier for new users) | 20 | `release/1.2.0` (after release) | Not uploaded yet | [release-notes-1.2.0.txt](../store/listing/release-notes-1.2.0.txt) |
@@ -25,7 +25,9 @@ The build number is the GitHub Actions run number. Play uses it as the version c
 
 | Build | Date | Version | Commit | Result | What it was | Status |
 |---|---|---|---|---|---|---|
-| 33 | 31 Dec 2026 | 1.5.0 | `fa2f8ae` | ✅ | Change my plan: equal-size buttons | **use for 1.5.0** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52993891968) |
+| 35 | 31 Dec 2026 | 1.5.0 | `fc7673b` | ✅ | Options drawer: sections with headings and lines, superset list | **use for 1.5.0** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52997187925) |
+| 34 | 31 Dec 2026 | 1.5.0 | `08f9345` | ✅ | Plan questions: gaps between sections fixed, even rows | step · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52996113557) |
+| 33 | 31 Dec 2026 | 1.5.0 | `fa2f8ae` | ✅ | Change my plan: equal-size buttons | step · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52993891968) |
 | 32 | 31 Dec 2026 | 1.5.0 | `f2e2e71` | ✅ | Plan builder, 159 exercises (kettlebells, bands, cardio), HIIT timer, heart-rate zones, 44 achievements | step · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52990673465) |
 | 31 | 31 Dec 2026 | 1.4.0 | `cd7686e` | ✅ | Motion, badges with pop-up, celebrations, streak and welcome-back nudges | **use for 1.4.0** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52971469172) |
 | 30 | 31 Dec 2026 | 1.3.0 | `9f3a182` | ✅ | System back button works on every screen | **use for 1.3.0** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/52970135809) |
