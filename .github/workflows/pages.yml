@@ -1,0 +1,53 @@
+name: Publish privacy pages
+
+# Publishes the privacy policy and account-deletion pages at https://ugxdesigns.github.io/recomp-log/.
+# Kept apart from the Android build so a GitHub Pages hiccup never marks an app build as failed.
+# Runs only when those pages (or what they're built from) change, or from the Actions tab.
+on:
+  push:
+    branches: [main]
+    paths:
+      - src/privacy.html
+      - src/delete-account.html
+      - scripts/build.mjs
+      - app.config.json
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy2.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Build the pages
+        run: |
+          npm ci --ignore-scripts
+          node scripts/build.mjs
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs
+      # GitHub sometimes can't find the just-uploaded files for a few seconds; try again once.
+      - id: deploy
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+      - name: Wait before retrying
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 45
+      - id: deploy2
+        if: steps.deploy.outcome == 'failure'
+        uses: actions/deploy-pages@v5

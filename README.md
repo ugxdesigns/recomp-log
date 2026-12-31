@@ -11,7 +11,7 @@ GitHub Actions builds the signed files for Google Play, so nothing needs to be i
 |---|---|
 | `src/index.html` | The whole app (screens, suggestions engine, charts). |
 | `src/native.js` | Bridge to Android: lock-screen rest timer, keep-screen-on, backup sharing. |
-| `src/privacy.html` | Privacy policy (shown in the app and published to GitHub Pages). |
+| `src/privacy.html` | Privacy policy (shown in the app and published to GitHub Pages by `.github/workflows/pages.yml`, only when it changes). |
 | `android/app/src/main/java/com/recomplog/app/RestTimerPlugin.java` | The lock-screen countdown notification. |
 | `app.config.json` | Contact email, version name and number. |
 | `.github/workflows/build-android.yml` | Cloud build: makes the `.aab` for Play and an `.apk` to install directly. |

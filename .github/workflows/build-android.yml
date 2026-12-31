@@ -11,14 +11,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
@@ -76,32 +76,8 @@ jobs:
             "$V" "${{ github.run_number }}" "${{ github.sha }}" "${{ github.ref_name }}" "$(date -u +'%Y-%m-%d %H:%M UTC')" \
             "${{ github.server_url }}" "${{ github.repository }}" "${{ github.run_id }}" > out/BUILD-INFO.txt
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: recomp-log-${{ env.APP_VERSION }}-build${{ github.run_number }}
           path: out/
           retention-days: 90
-
-  # Publishes docs/ (the privacy policy) at https://<your-username>.github.io/<repo>/privacy.html
-  privacy-page:
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - name: Build the privacy page
-        run: |
-          npm ci --ignore-scripts
-          node scripts/build.mjs
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: docs
-      - uses: actions/deploy-pages@v4
