@@ -121,13 +121,10 @@
   }
 
   // The lock-screen countdown. Its outcome is kept for the "Test lock-screen timer" button to report.
-  function watchOn() { try { return localStorage.getItem('recomp-watch') !== '0'; } catch (e) { return true; } }
-  // +15 s / Skip tapped on the notification (phone lock screen or watch).
-  if (RT) { try { RT.addListener('restAction', function (e) { try { if (window.NativeApp.onRestAction) window.NativeApp.onRestAction(e && e.action); } catch (x) {} }); } catch (e) {} }
   function postCountdown() {
     if (!RT) { window.NativeApp.countdown = 'unavailable'; return Promise.resolve(); }
     if (!rest) return Promise.resolve();
-    return RT.start({ end: rest.end, title: 'Rest', text: rest.next ? 'Next: ' + rest.next : '', watch: watchOn() })
+    return RT.start({ end: rest.end, title: 'Rest', text: rest.next ? 'Next: ' + rest.next : '' })
       .then(function (r) { window.NativeApp.countdown = r && r.shown ? 'shown' : (r && r.reason === 'ended' ? 'error: end time not read' : 'not-allowed'); })
       .catch(function (e) { window.NativeApp.countdown = 'error: ' + ((e && e.message) || e); });
   }
@@ -153,7 +150,7 @@
     intervalStart: async function (end, label, phases) {
       if (RT) {
         RT.keepAwake({ on: true }).catch(noop);
-        if (await canNotify(true)) RT.start({ end: end, title: 'Intervals', text: label || '', watch: watchOn(), actions: false }).catch(noop);
+        if (await canNotify(true)) RT.start({ end: end, title: 'Intervals', text: label || '' }).catch(noop);
       }
       await window.NativeApp.intervalAlerts(phases || []);
     },

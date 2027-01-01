@@ -16,7 +16,7 @@ The full list of builds (date, commit, result, download link) is in [`releases/R
 
 ## 1.7.0 (test build: how to, bring your history, quicker start)
 
-Build 43 · for testing on your phone only, not for Play until after production. Includes everything in 1.6.0.
+Build 44 · for testing on your phone only, not for Play until after production. Includes everything in 1.6.0.
 
 - **Form tips (“How to”):** 2–3 short cues for all 164 exercises (e.g. lat pulldown: thighs under the pads, pull to your upper chest, let the bar rise all the way). Custom exercises get cues by movement (anything with “squat”, “row”, “curl”…).
   - Not shown to everyone: Profile → Form tips: **Open on new** (cues open the first time you do an exercise), **Button only** (default: a small How to button, closed) or **Off**. Sign-up sets it from your experience.
@@ -30,7 +30,7 @@ Build 43 · for testing on your phone only, not for Play until after production.
   - **Progress has three tabs at the top: Lifts · Body · Achievements.** Body (weigh-in form, trend, body fat, waist) moved here from its own tab; Achievements moved here from Profile; the “Last week” recap moved here from Today. Old links to Body still work.
   - **Quick weigh-in on Today:** type your weight and Save, one line. After that it shows “Weighed in today” with a link to the trend. It also replaces the old “No weigh-in for 7 days” banner, and “Add your weight” jumps to it.
   - **Profile grouped under headings:** You (name, numbers, goal and dates, heart-rate zones) · Workouts (warm-up, form tips, reminders) · Appearance (light or dark, colour) · Your data (backup, export and import) · Help (how it works, feedback, troubleshooting).
-- 163 screen tests (sign-up, form tips, export, Strong and Hevy imports, new layout, tap to open, finishers, goal card, Health Connect card, watch buttons added).
+- 159 screen tests (sign-up, form tips, export, Strong and Hevy imports, new layout, tap to open, finishers, goal card, Health Connect card added).
 - **Fixes after build 40:** the top bar now covers the full width when you scroll, with a thin line under it (the Today card used to show at the sides); “How Recomp Log works” is readable again (it had picked up the How to button’s layout and was split into narrow columns); text that still said “under Body” now points to Today or Progress → Body.
 - **Fixes after build 41:**
   - **Tapping a closed exercise card opens it** (it didn’t in the list: the tap thought the card was already open). The whole closed card is tappable now, not just its name.
@@ -39,8 +39,6 @@ Build 43 · for testing on your phone only, not for Play until after production.
   - **Goal and dates in one place:** it moved from Profile to Progress → Body, next to the goal numbers and weight trend. Your name is edited from the Profile card (Edit).
 - **Fixes after build 42:**
   - **Health Connect in one place:** Profile → Your data → Health Connect, with two rows: **Weigh-ins** (weight and body fat from a scale) and **Heart rate** (from a watch or band), each with its own Connect or Stop, and one “Manage access in Health Connect” link. It used to be split: weigh-ins under Progress → Body and heart rate under Profile → heart-rate zones. The zones card now only holds age and max heart rate.
-- **Rest timer on your watch (new):** the rest countdown can show on a paired watch (Galaxy Watch, Pixel Watch, any Wear OS watch), with **+15 s** and **Skip** buttons that work from the watch and from the phone’s lock screen. “Rest done, go” already buzzed on the watch. Profile → Workouts → Rest timer on your watch: **On** (default) or **Off**. Android only passes a notification to a watch if it can be swiped away, so with it on the countdown can be swiped away on the phone; Off keeps it pinned on the phone only. The HIIT timer shows on the watch too, without the buttons.
-  - The watch has to be allowed to show Recomp Log notifications (Galaxy Wearable → Watch settings → Notifications, or the Pixel Watch app → Notifications).
 - **When releasing 1.7.0:** change the privacy policy’s Health Connect path from “Body → Health Connect” to “Profile → Your data → Health Connect”, and mention heart rate is there too.
 
 ## 1.6.0 (warm up, make it yours)

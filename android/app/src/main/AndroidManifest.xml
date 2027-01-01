@@ -21,9 +21,6 @@
             </intent-filter>
         </activity>
 
-        <!-- +15 s and Skip on the rest notification (phone lock screen and watch) -->
-        <receiver android:name=".RestActionReceiver" android:exported="false" />
-
         <!-- Home-screen widget: today's workout -->
         <receiver
             android:name=".TodayWidgetProvider"

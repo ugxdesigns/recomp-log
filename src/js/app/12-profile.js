@@ -37,7 +37,6 @@ function renderProfile() {
     + '<h3 class="pgroup">Workouts</h3>'
     + warmCardHtml()
     + tipsCardHtml()
-    + watchCardHtml()
     + remCardHtml()
     + '<h3 class="pgroup">Appearance</h3>'
     + '<div class="card"><div class="set-line"><div><b>Light or dark</b><small>Auto follows your phone</small></div><div class="seg" role="group" aria-label="Theme">'
