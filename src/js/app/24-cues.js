@@ -205,7 +205,7 @@ function howToRow(ex, c, lastTxt) {
   const has = tipsPref() !== 'off' && !!cuesFor(ex), open = has && cuesOpen(ex, c);
   if (!has) return lastTxt ? '<div class="last num">' + esc(lastTxt) + '</div>' : '';
   return '<div class="last-row">' + (lastTxt ? '<div class="last num">' + esc(lastTxt) + '</div>' : '<span></span>')
-    + '<button type="button" class="howto" data-howto="' + esc(ex.id) + '" aria-expanded="' + open + '" aria-controls="cues-' + esc(ex.id) + '"><span aria-hidden="true">?</span> How to</button></div>'
+    + '<button type="button" class="howto-btn" data-howto="' + esc(ex.id) + '" aria-expanded="' + open + '" aria-controls="cues-' + esc(ex.id) + '"><span aria-hidden="true">?</span> How to</button></div>'
     + (open ? cuesHtml(ex) : '');
 }
 function bindCues() {

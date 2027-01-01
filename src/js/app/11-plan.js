@@ -104,7 +104,7 @@ function introSteps() {
     + '<li><b>Start your workout.</b> You get one exercise at a time with the weight and reps to aim for.</li>'
     + '<li><b>Tap ✓ after each set.</b> Did something different? Change the numbers first. The rest timer starts on its own.</li>'
     + '<li><b>Rate the workout at the end.</b> Next time’s suggestions adjust to how it felt.</li>'
-    + '<li><b>Weigh in a few mornings a week</b> under Body, so you can see if you’re on pace.</li></ol>';
+    + '<li><b>Weigh in a few mornings a week</b> on the Today screen. Your trend is under Progress → Body.</li></ol>';
 }
 function howToHtml() {
   return '<details class="card acc" id="howto" data-acc="howto"' + (ui.howOpen ? ' open' : '') + '><summary><span><b>How Recomp Log works</b><small>The basics, and how the weights and reps are worked out</small></span></summary><div class="howto small">'

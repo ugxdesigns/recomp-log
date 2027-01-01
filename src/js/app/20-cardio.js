@@ -80,7 +80,7 @@ function bindZones() {
   document.addEventListener('click', async e => {
     const f = e.target.closest('[data-hrfetch]'); if (f) { f.disabled = true; f.textContent = 'Checking…'; fetchHr(f.dataset.hrfetch); return; }
     const b = e.target.closest('[data-hrs]'); if (!b) return;
-    if (b.dataset.hrs === 'off') { hrFlag(false); hrUi.status = 'Stopped. To remove the access fully, use Manage in Health Connect on the Body tab.'; ui.zonesOpen = true; renderZonesCard(); return; }
+    if (b.dataset.hrs === 'off') { hrFlag(false); hrUi.status = 'Stopped. To remove the access fully, use Manage in Health Connect under Progress → Body.'; ui.zonesOpen = true; renderZonesCard(); return; }
     hrUi.busy = true; hrUi.status = ''; renderZonesCard();
     const av = await NA.healthAvailable();
     if (!(av && av.available)) { hrUi.busy = false; hrUi.status = 'Health Connect isn’t available on this phone. On Android 13 or older, install it from the Play Store.'; renderZonesCard(); return; }

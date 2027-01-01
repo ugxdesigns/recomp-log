@@ -8,6 +8,8 @@ function renderProgressPane() {
   else { renderRecap(); renderProgress(); }
 }
 function bindLayout() {
+  const topEl = $('#top'), onScroll = () => topEl.classList.toggle('scrolled', window.scrollY > 4);
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
   const tabs = $('.ptabs');
   tabs.addEventListener('click', e => { const b = e.target.closest('[data-ptab]'); if (!b) return; ui.ptab = b.dataset.ptab; renderProgressPane(); window.scrollTo(0, 0); });
   tabs.addEventListener('keydown', e => {

@@ -97,7 +97,7 @@ async function applyReminders(ask) {
   const hm = t => { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); return m ? [+m[1], +m[2]] : [8, 0]; };
   const next = R.days.length && state.profile ? dayPlan(pickDay(state.sessions, todayIso(), R.days, G.start)) : null;
   if (r.train.on) { const t = hm(r.train.time); r.train.days.forEach(d => list.push({ id: 3000 + d, title: 'Training day', body: next ? 'Up next: ' + (next.name || 'your workout') + '. Open Recomp Log to start.' : 'Open Recomp Log to start your workout.', weekday: d, hour: t[0], minute: t[1] })); }
-  if (r.weigh.on) { const t = hm(r.weigh.time); r.weigh.days.forEach(d => list.push({ id: 3010 + d, title: 'Weigh-in', body: 'Step on the scale before breakfast and log it under Body.', weekday: d, hour: t[0], minute: t[1] })); }
+  if (r.weigh.on) { const t = hm(r.weigh.time); r.weigh.days.forEach(d => list.push({ id: 3010 + d, title: 'Weigh-in', body: 'Step on the scale before breakfast and log it on Today.', weekday: d, hour: t[0], minute: t[1] })); }
   try { return await NA.setReminders(list, !!ask); } catch (e) { return 'error'; }
 }
 function remRowHtml(k, title, sub) {

@@ -977,9 +977,9 @@ body.iv-open { overflow: hidden; }
 /* 1.7.0: How to */
 .last-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; }
 .last-row .last { margin: 0; min-width: 0; }
-.howto { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface); color: var(--accent); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
-.howto span { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--accent-wash); font-size: 12px; font-weight: 700; }
-.howto[aria-expanded="true"] { background: var(--accent-wash); border-color: transparent; }
+.howto-btn { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface); color: var(--accent); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.howto-btn span { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--accent-wash); font-size: 12px; font-weight: 700; }
+.howto-btn[aria-expanded="true"] { background: var(--accent-wash); border-color: transparent; }
 .cues { margin: 8px 0 4px; padding: 10px 14px; border-radius: 12px; background: var(--accent-wash); font-size: 14.5px; }
 .cues b { display: block; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
 .cues ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
@@ -1031,3 +1031,7 @@ details[data-acc="xfer"] .filebtn { display: flex; align-items: center; justify-
 .qw .status-line:empty { display: none; }
 .qw.done { grid-template-columns: auto 1fr auto; }
 .qw-ic { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: color-mix(in srgb, var(--good) 18%, var(--surface)); color: var(--good); }
+
+/* The top bar covers the full width when content scrolls under it, with a thin line once scrolled */
+.top { box-shadow: 0 0 0 100vmax var(--bg); clip-path: inset(0 -100vmax); transition: border-color .15s; border-bottom: 1px solid transparent; }
+.top.scrolled { border-bottom-color: var(--line); }

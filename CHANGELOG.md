@@ -31,6 +31,8 @@ Build 40 · for testing on your phone only, not for Play until after production.
   - **Quick weigh-in on Today:** type your weight and Save, one line. After that it shows “Weighed in today” with a link to the trend. It also replaces the old “No weigh-in for 7 days” banner, and “Add your weight” jumps to it.
   - **Profile grouped under headings:** You (name, numbers, goal and dates, heart-rate zones) · Workouts (warm-up, form tips, reminders) · Appearance (light or dark, colour) · Your data (backup, export and import) · Help (how it works, feedback, troubleshooting).
 - 143 screen tests (sign-up, form tips, export, Strong and Hevy imports, new layout added).
+- **Fixes after build 40:** the top bar now covers the full width when you scroll, with a thin line under it (the Today card used to show at the sides); “How Recomp Log works” is readable again (it had picked up the How to button’s layout and was split into narrow columns); text that still said “under Body” now points to Today or Progress → Body.
+- **When releasing 1.7.0:** change the privacy policy’s Health Connect path from “Body → Health Connect” to “Progress → Body → Health Connect”.
 
 ## 1.6.0 (warm up, make it yours)
 
