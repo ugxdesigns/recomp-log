@@ -27,7 +27,7 @@ The build number is the GitHub Actions run number. Play uses it as the version c
 
 | Build | Date | Version | Commit | Result | What it was | Status |
 |---|---|---|---|---|---|---|
-| 43 | 1 Jan 2027 | 1.7.0 | (this commit) | ⏳ | Health Connect in one card (Profile → Your data); rest timer on your watch with +15 s and Skip | **test only, don’t upload** |
+| 43 | 1 Jan 2027 | 1.7.0 | `fce6981` | ✅ | Health Connect in one card (Profile → Your data); rest timer on your watch with +15 s and Skip | **test only, don’t upload** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/53174215335) |
 | 42 | 1 Jan 2027 | 1.7.0 | `15119ea` | ✅ | Fixes: tap to open closed cards, finishers as real exercises, warm-up matches the day, goal in Progress → Body | **test only, don’t upload** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/53173465664) |
 | 41 | 1 Jan 2027 | 1.7.0 | `173da02` | ✅ | Fixes: full-width top bar, How Recomp Log works layout | **test only, don’t upload** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/53165130774) |
 | 40 | 1 Jan 2027 | 1.7.0 | `915e575` | ✅ | Test build + new layout: 4 tabs, Progress = Lifts/Body/Achievements, quick weigh-in, grouped Profile | test only · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/53163510194) |
