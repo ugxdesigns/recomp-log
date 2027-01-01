@@ -111,11 +111,11 @@
     a: { ankle: [140, 277], sh: 92, th: 92, tor: -84, ft: 0, ua: 96, fa: -40 }, b: { ankle: [140, 277], sh: 92, th: 92, tor: -84, ft: 0, ua: 96, fa: 86 },
     at: [{ cable: [194, 26] }, { w: 'grip' }], mus: { primary: ['triceps'] }, grip: { k: 'rope' },
     cues: ['Elbows pinned to your sides', 'Push down to straight arms', 'Spread the rope at the bottom', 'Let it up to chest height'] };
-  M['overhead cable triceps extension'] = { view: 'side', props: [FLOOR, ['pulley', { x: 40, y: 40 }]],
-    a: { hip: [165, 168], foot: [176, 277], kb: -1, foot2: [110, 277], kb2: -1, ft2: 0, tor: -62, ua: -55, fa: 160 },
-    b: { hip: [165, 168], foot: [176, 277], kb: -1, foot2: [110, 277], kb2: -1, ft2: 0, tor: -62, ua: -55, fa: -55 },
-    at: [{ cable: [46, 42] }, { w: 'grip' }], mus: { primary: ['triceps'] }, grip: { k: 'rope' },
-    cues: ['Face away, lean forward', 'Elbows by your head', 'Straighten your arms fully', 'Bend back to a stretch'] };
+  M['overhead cable triceps extension'] = { view: 'side', props: [FLOOR, ['pulley', { x: 40, y: 60 }]], vb: '0 -20 300 310',
+    a: { hip: [160, 170], foot: [180, 277], kb: -1, foot2: [112, 277], kb2: -1, ft2: 0, tor: -72, neck: 22, ua: -78, fa: 168 },
+    b: { hip: [160, 170], foot: [180, 277], kb: -1, foot2: [112, 277], kb2: -1, ft2: 0, tor: -72, neck: 22, ua: -78, fa: -62 },
+    at: [{ cable: [46, 62] }, { w: 'grip' }], mus: { primary: ['triceps'] }, grip: { k: 'rope' },
+    cues: ['Face away, split stance, slight lean', 'Elbows up by your ears', 'Straighten forward and up', 'Bend back behind your head'] };
   M['skull crusher'] = { view: 'side', props: [FLOOR, BENCH],
     a: L({ ua: -80, fa: -86 }), b: L({ ua: -80, fa: 58 }), at: [{ w: 'bar', plate: 14 }],
     mus: { primary: ['triceps'] }, grip: { k: 'over', w: 'narrow' },

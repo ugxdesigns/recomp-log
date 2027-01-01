@@ -10,7 +10,7 @@ This folder records every version and every build of Recomp Log. Each entry give
 
 | Version | Build to use | Branch | Play Store | Release notes |
 |---|---|---|---|---|
-| **1.7.0** (test build) | **47** | — | Test build for your phone only; not for Play until after production | — |
+| **1.7.0** (test build) | **48** | — | Test build for your phone only; not for Play until after production | — |
 | **1.6.0** (warm up, make it yours) | **38** | `release/1.6.0` (after release) | Uploaded to closed testing, in review (1 Jan 2027) | [release-notes-1.6.0.txt](../store/listing/release-notes-1.6.0.txt) |
 | **1.5.0** (your plan, your kit, your cardio) | 36 | `release/1.5.0` (after release) | ✅ Approved in closed testing, with the Health Connect declaration (weight, body fat, heart rate) | [release-notes-1.5.0.txt](../store/listing/release-notes-1.5.0.txt) |
 | **1.4.0** (feels good, brings you back) | 31 | — | Not uploaded; 1.5.0 includes all of it | [release-notes-1.4.0.txt](../store/listing/release-notes-1.4.0.txt) |
@@ -27,6 +27,7 @@ The build number is the GitHub Actions run number. Play uses it as the version c
 
 | Build | Date | Version | Commit | Result | What it was | Status |
 |---|---|---|---|---|---|---|
+| 48 | 1 Jan 2027 | 1.7.0 | (this commit) | ⏳ | Figures for every exercise name (plan names, custom names, equipment swaps); overhead cable extension fixed | **test only, don’t upload** |
 | 47 | 1 Jan 2027 | 1.7.0 | `1e57dab` | ✅ | How-to figures for all 159 exercises; button pairs the same size | **test only, don’t upload** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/53208874429) |
 | 46 | 1 Jan 2027 | 1.7.0 | `36d5057` | ✅ | How to overlay with moving figures and grip close-ups (first 40 exercises) | **test only, don’t upload** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/53205634312) |
 | 45 | 1 Jan 2027 | 1.7.0 | `8da7cfc` | ✅ | Warm-up waits for Start, supersets A1→B1→A2, comeback ramp, energy feedback, fewer and on-time alerts | **test only, don’t upload** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/53198152894) |

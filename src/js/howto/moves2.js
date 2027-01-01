@@ -27,6 +27,11 @@
     a: sit({ tor: -104, hand: [120, 132], uaLen: 28, eb: 1 }), b: sit({ tor: -104, hand: [188, 86], eb: 1 }), at: [{ w: 'grip' }],
     mus: { primary: ['chest', 'frontDelt'], secondary: ['triceps'] }, grip: { k: 'over', w: 'wide' },
     cues: ['Back on the pad', 'Press up and out', 'Squeeze your chest', 'Lower under control'] });
+  add('low-to-high cable fly', { view: 'front', props: [FLOOR, ['pulley', { x: 30, y: 272 }], ['pulley', { x: 270, y: 272 }]],
+    a: { hip: [150, 170], uaL: 130, faL: 128 }, b: { hip: [150, 170], hL: [144, 108] },
+    at: [{ cable: [32, 266], to: 'HL' }, { cable: [268, 266], to: 'HR' }, { w: 'grip', at: 'HL' }, { w: 'grip', at: 'HR' }],
+    mus: { primary: ['chest'], secondary: ['frontDelt'] }, grip: { k: 'neutral' },
+    cues: ['Handles low, soft elbows', 'Sweep up and in', 'Hands meet at chest height', 'Lower slowly to a stretch'] });
   add('pec deck', { view: 'front', props: [FLOOR, ['rect', { x: 128, y: 112, w: 44, h: 96, r: 8 }], ['rect', { x: 102, y: 208, w: 96, h: 9 }]],
     a: frontSeat({ eL: [86, 134], faL: -90 }), b: frontSeat({ eL: [140, 150], faL: -94 }), at: [{ w: 'grip', at: 'HL' }, { w: 'grip', at: 'HR' }],
     mus: { primary: ['chest'], secondary: ['frontDelt'] }, grip: { k: 'neutral' },
@@ -58,6 +63,8 @@
   add('kettlebell pullover', V('dumbbell pullover', { at: [{ w: 'kb' }], grip: { k: 'kbHorns' } }));
 
   // ---------- Back ----------
+  add('neutral-grip pull-up', V('pull-up', { a: Object.assign({}, M['pull-up'].a, { uaL: -100, faL: -100 }), b: Object.assign({}, M['pull-up'].b, { uaL: -185, faL: -78 }),
+    grip: { k: 'neutral', w: 'shoulder' }, mus: { primary: ['lats'], secondary: ['biceps'] }, cues: ['Palms facing each other', 'Pull your elbows down', 'Chin over the handles', 'Lower all the way'] }));
   add('assisted pull-up', V('chin-up', { a: Object.assign({}, M['chin-up'].a, { th: 95, sh: 180, ft: 180 }), b: Object.assign({}, M['chin-up'].b, { th: 95, sh: 180, ft: 180 }),
     at: [{ padN: 0, seg: ['K', 'A'], t: 0.12, r: 9 }], grip: { k: 'over', w: 'wide' }, mus: { primary: ['lats'], secondary: ['biceps'] },
     cues: ['Knees on the pad', 'Pull your elbows down', 'Chin over the bar', 'Lower all the way'] }));
@@ -212,7 +219,7 @@
     a: { ankle: [150, 277], sh: 100, th: 52, tor: -25, ft: 0, hand: [140, 230], eb: -1 }, b: S({ hand: [232, 104], eb: -1 }),
     at: [{ w: 'kb', off: [0, -4] }], mus: { primary: ['glutes', 'hams'], secondary: ['lowerBack', 'abs'] }, grip: { k: 'kbTwo' }, tempo: [0.2, 0.6, 0.3, 0.7, 0.1],
     cues: ['Hike the bell back', 'Snap your hips forward', 'Bell floats to chest height', 'Let it swing back, hinge'] });
-  add('kettlebell swing intervals', M['kettlebell swing']);
+  add('kettlebell swing intervals', Object.assign({}, M['kettlebell swing']));
   add('cable pull-through', { view: 'side', props: [FLOOR, ['pulley', { x: 22, y: 272 }]],
     a: { ankle: [150, 277], sh: 98, th: 55, tor: -14, ft: 0, hand: [128, 232], eb: -1 }, b: S({ hand: [152, 176], eb: -1 }),
     at: [{ cable: [26, 270] }, { w: 'grip' }], mus: { primary: ['glutes', 'hams'], secondary: ['lowerBack'] }, grip: { k: 'rope' },
@@ -359,7 +366,7 @@
   add('jump rope', walk({ a: { hip: [150, 167], tor: -90, th: 90, sh: 90, ft: 0, ua: 100, fa: 40 }, b: { hip: [150, 156], tor: -90, th: 90, sh: 90, ft: 60, ua: 100, fa: 40 },
     props: [FLOOR, ['ellipse', { cx: 166, cy: 150, rx: 26, ry: 136, dash: '5 5' }]], mus: { primary: ['calves'], secondary: ['quads'] }, tempo: [0.05, 0.2, 0.05, 0.2, 0.05],
     cues: ['Elbows in, turn from the wrists', 'Small hops, on your toes', 'Soft landings', 'Steady rhythm'] }));
-  add('jump rope intervals', M['jump rope']);
+  add('jump rope intervals', Object.assign({}, M['jump rope']));
   add('swimming', { view: 'side', props: [['water', { y: 196 }]], grip: null, mus: { primary: ['lats', 'frontDelt'], secondary: ['abs', 'glutes'] }, tempo: [0, 0.8, 0, 0.8, 0],
     a: { hip: [120, 206], tor: -2, th: 178, sh: 178, ft: 180, th2: 184, sh2: 182, ft2: 180, hand: [284, 200], eb: 1, hand2: [150, 220] },
     b: { hip: [120, 206], tor: -2, th: 184, sh: 182, ft: 180, th2: 178, sh2: 178, ft2: 180, hand: [150, 220], eb: 1, hand2: [284, 200] },

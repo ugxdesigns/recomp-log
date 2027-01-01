@@ -1,7 +1,7 @@
 // Builds a self-contained preview page of the how-to figures (for review before they go into the app).
 // node scripts/build-howto-preview.mjs  ->  .dev/howto-preview.html
 import fs from 'fs';
-const js = ['figure', 'moves', 'moves2', 'grips'].map(f => fs.readFileSync('src/js/howto/' + f + '.js', 'utf8')).join('\n');
+const js = ['figure', 'moves', 'moves2', 'resolve', 'grips'].map(f => fs.readFileSync('src/js/howto/' + f + '.js', 'utf8')).join('\n');
 const html = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Recomp Log · How-to figures</title>

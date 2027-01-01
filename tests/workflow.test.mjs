@@ -600,8 +600,12 @@ try {
     ok(/^Rest \d+:\d\d$/.test((await pg.textContent('#ht-rest')) || ''), 'the rest timer shows in the overlay', await pg.textContent('#ht-rest'));
     await pg.click('.ht-x'); await wait(pg, 300);
     // An exercise without a figure: tips only
-    const noFig = await pg.evaluate(() => { const R0 = JSON.parse(localStorage.getItem('recomp-profile-v1')).profile.routine; for (const d of R0.days) for (const e of d.ex) if (!window.HowToMoves[e.name.toLowerCase()]) return e.name; return null; });
-    if (noFig) ok(true, 'there is an exercise without a figure: ' + noFig);
+    // Every exercise in the plan (built-in plan names like “Flat dumbbell press” too) gets a figure.
+    const noFig = await pg.evaluate(() => { const R0 = JSON.parse(localStorage.getItem('recomp-profile-v1')).profile.routine, out = []; for (const d of R0.days) for (const e of d.ex) if (!window.HowToResolve.resolve(e)) out.push(e.name); return out; });
+    ok(!noFig.length, 'every exercise in the plan has a how-to figure', noFig.join(', '));
+    const cards = await pg.locator('#log-cards .card[data-card]').count(); let shown = 0;
+    for (let i = 0; i < cards; i++) { const c = pg.locator('#log-cards .card[data-card]').nth(i); if (!(await c.locator('.howto-btn').count())) { await c.click({ position: { x: 30, y: 20 } }); await wait(pg, 200); } const b = c.locator('.howto-btn'); if (!(await b.count())) continue; await b.click(); await wait(pg, 350); if (await pg.locator('#ht-fig').isVisible() && (await pg.locator('#ht-svg line').count()) > 8) shown++; await pg.click('.ht-x'); await wait(pg, 250); }
+    ok(shown === cards, 'every card’s How to shows a moving figure', shown + ' of ' + cards);
     ok(!pg.errors.length, 'no page errors in the how-to overlay', pg.errors.join(' | '));
     await pg.context().close();
   }

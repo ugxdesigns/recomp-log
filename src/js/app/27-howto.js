@@ -1,12 +1,7 @@
 // ---------- How-to overlay: moving figure, grip close-up and the short tips ----------
 // Opens from an exercise's How to button as a sheet over the workout; closes by ×, tapping outside, swipe down or back.
 const HT = { stop: null, id: null, slide: 1, iv: 0 };
-function moveFor(ex) {
-  const M = window.HowToMoves; if (!M || !ex) return null;
-  const ks = [cueKey(ex.name), cueKey(ex.baseName)].filter(Boolean);
-  for (const k of ks) { if (M[k]) return M[k]; const k2 = k.replace(/^db /, 'dumbbell '); if (M[k2]) return M[k2]; }
-  return null;
-}
+function moveFor(ex) { return window.HowToResolve && ex ? window.HowToResolve.resolve(ex) : null; }
 function htDark() { const t = document.documentElement.getAttribute('data-theme'); return t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches); }
 function htOpts() { const cs = getComputedStyle(document.documentElement); return { accent: cs.getPropertyValue('--accent').trim() || null, bg: cs.getPropertyValue('--surface').trim() || null, dark: htDark() }; }
 function htSlide(n) {
