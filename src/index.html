@@ -57,8 +57,8 @@
         </div>
       </div>
       <div id="done-card"></div>
-      <div id="recap-card"></div>
       <div id="nudge-card"></div>
+      <div id="qw-card"></div>
       <div id="intro-card"></div>
       <div class="focusbar" id="focusbar" hidden>
         <button type="button" class="fx-btn" id="fx-prev" aria-label="Previous exercise"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -83,11 +83,17 @@
   </section>
 
   <section class="view" id="view-progress" aria-labelledby="tab-progress">
-    <div class="stack" id="progress-root"></div>
-  </section>
-
-  <section class="view" id="view-body" aria-labelledby="tab-body">
-    <div class="stack">
+    <div class="ptabs" role="tablist" aria-label="Progress">
+      <button type="button" role="tab" id="ptab-lifts" data-ptab="lifts" aria-selected="true" aria-controls="pane-lifts">Lifts</button>
+      <button type="button" role="tab" id="ptab-body" data-ptab="body" aria-selected="false" aria-controls="pane-body">Body</button>
+      <button type="button" role="tab" id="ptab-ach" data-ptab="ach" aria-selected="false" aria-controls="pane-ach">Achievements</button>
+    </div>
+    <div class="ppane" id="pane-lifts" role="tabpanel" aria-labelledby="ptab-lifts">
+      <div id="recap-card"></div>
+      <div class="stack" id="progress-root"></div>
+    </div>
+    <div class="ppane" id="pane-body" role="tabpanel" aria-labelledby="ptab-body" hidden>
+      <div class="stack">
       <div class="card">
         <div class="section-h"><h2>Weigh-in</h2><span class="muted small">Mornings, after the bathroom, before food</span></div>
         <form class="form" id="body-form" novalidate>
@@ -102,9 +108,14 @@
       <div id="health-card"></div>
       <div id="body-root" class="stack"></div>
     </div>
+    </div>
+    <div class="ppane" id="pane-ach" role="tabpanel" aria-labelledby="ptab-ach" hidden>
+      <div class="stack" id="ach-root"></div>
+    </div>
   </section>
+
 </div>
-<nav class="bnav" id="bnav" role="tablist" aria-label="Main"><button type="button" role="tab" id="tab-progress" data-view="progress" aria-selected="false"><span class="bi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg></span><span class="bl">Progress</span></button><button type="button" role="tab" id="tab-body" data-view="body" aria-selected="false"><span class="bi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14l-1.5 12h-11zM9 7a3 3 0 0 1 6 0M12 12v3"/></svg></span><span class="bl">Body</span></button><button type="button" role="tab" class="primary" id="tab-log" data-view="log" aria-selected="true"><span class="bi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></svg></span><span class="bl">Today</span></button><button type="button" role="tab" id="tab-plan" data-view="plan" aria-selected="false"><span class="bi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></span><span class="bl">Plan</span></button><button type="button" role="tab" id="tab-profile" data-view="profile" aria-selected="false"><span class="bi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span><span class="bl">Profile</span></button></nav>
+<nav class="bnav" id="bnav" role="tablist" aria-label="Main"><button type="button" role="tab" id="tab-log" data-view="log" aria-selected="true"><span class="bi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M9 15l2 2 4-4"/></svg></span><span class="bl">Today</span></button><button type="button" role="tab" id="tab-progress" data-view="progress" aria-selected="false"><span class="bi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5.5-5.5 4 4L21 7"/><path d="M15 7h6v6"/></svg></span><span class="bl">Progress</span></button><button type="button" role="tab" id="tab-plan" data-view="plan" aria-selected="false"><span class="bi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg></span><span class="bl">Plan</span></button><button type="button" role="tab" id="tab-profile" data-view="profile" aria-selected="false"><span class="bi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span><span class="bl">Profile</span></button></nav>
 <div class="sheet" id="day-sheet" hidden>
   <div class="sheet-back" data-sheet-close></div>
   <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-h">

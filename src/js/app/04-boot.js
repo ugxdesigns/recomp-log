@@ -66,8 +66,7 @@ function dataChanged() {
   if (state.view === 'setup' || state.view === 'loading') { render(); return; }
   if (!state.dayManual && !editingLog()) state.day = pickDay(state.sessions, state.date, R.days, G.start);
   if (state.view === 'log') { if (editingLog()) logStale = true; else renderLog(false); }
-  else if (state.view === 'progress') renderProgress();
-  else if (state.view === 'body') renderBody();
+  else if (state.view === 'progress') renderProgressPane();
   else if (state.view === 'plan' && !editingIn('#plan-root')) renderPlan();
   else if (state.view === 'profile' && !editingIn('#profile-root')) renderProfile();
 }

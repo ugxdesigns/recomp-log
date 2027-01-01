@@ -64,7 +64,7 @@ async function healthSync(manual) {
       next[d] = cur;
       save(state.mode === 'remote' ? bodyPath(d) : 'local/body', cur, 0);
     });
-    if (added || bfAdded) { state.body = next; renderHeader(); if (state.view === 'body') renderBody(); }
+    if (added || bfAdded) { state.body = next; renderHeader(); if (bodyShown()) renderBody(); }
     hc.status = added || bfAdded ? 'Brought in ' + (added ? added + ' weigh-in' + (added === 1 ? '' : 's') : '') + (added && bfAdded ? ' and ' : '') + (bfAdded ? bfAdded + ' body-fat reading' + (bfAdded === 1 ? '' : 's') : '') + '.' : (manual ? 'Nothing new in Health Connect.' : '');
   } catch (e) {
     hc.status = 'Couldn’t read Health Connect. Try again in a moment.';

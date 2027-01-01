@@ -68,11 +68,7 @@ function onBodySubmit(e) {
   const wcm = waist == null ? null : (waistU() === 'in' ? waist * 2.54 : waist);
   if (wcm != null && (wcm < 40 || wcm > 200)) { status.textContent = 'That waist measurement looks off. Enter it in ' + waistU() + '.'; return; }
   if (waist != null) prev.waist = +(waistU() === 'in' ? waist * 2.54 : waist).toFixed(1);
-  prev.updatedAt = new Date().toISOString();
-  state.body = Object.assign({}, state.body); state.body[date] = prev;
-  save(state.mode === 'remote' ? bodyPath(date) : 'local/body', prev, 0);
-  // Skipped the weight at sign-up? The first weigh-in becomes the starting weight.
-  if (prev && prev.weight > 0 && state.profile && state.profile.goal && state.profile.goal.startWeight == null) { const p = clone(state.profile); p.goal.startWeight = prev.weight; saveProfile(p, 0); }
+  storeBody(date, prev);
   status.textContent = 'Saved ' + fmtDate(date, true) + (w != null ? ': ' + fmtKg(w) + ' ' + u : '') + '.';
   $('#b-weight').value = ''; $('#b-bf').value = ''; $('#b-waist').value = '';
   renderHeader(); renderBody();
@@ -92,4 +88,13 @@ function onBodyClick(e) {
   state.body = Object.assign({}, state.body); delete state.body[d];
   save(state.mode === 'remote' ? bodyPath(d) : 'local/body', null, 0);
   renderHeader(); renderBody();
+}
+
+// Save one day's body entry (weigh-in form, or the quick weigh-in on Today).
+function storeBody(date, prev) {
+  prev.updatedAt = new Date().toISOString();
+  state.body = Object.assign({}, state.body); state.body[date] = prev;
+  save(state.mode === 'remote' ? bodyPath(date) : 'local/body', prev, 0);
+  // Skipped the weight at sign-up? The first weigh-in becomes the starting weight.
+  if (prev && prev.weight > 0 && state.profile && state.profile.goal && state.profile.goal.startWeight == null) { const p = clone(state.profile); p.goal.startWeight = prev.weight; saveProfile(p, 0); }
 }

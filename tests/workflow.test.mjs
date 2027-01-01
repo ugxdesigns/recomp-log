@@ -55,7 +55,7 @@ try {
     await opts(pg); await pg.click('#log-cards .cur [data-skip]'); await wait(pg, 350);
     const fourth = await curName(pg);
     ok(fourth !== third && (await prog(pg)).some(c => c.includes('skip')), 'Skip moves on and marks it skipped');
-    await pg.click('#fx-close'); await wait(pg); await pg.click('#tab-body'); await wait(pg); await pg.click('#tab-log'); await wait(pg, 300);
+    await pg.click('#fx-close'); await wait(pg); await pg.click('#tab-progress'); await wait(pg); await pg.click('#tab-log'); await wait(pg, 300);
     await pg.click('#start-btn'); await wait(pg);
     ok((await curName(pg)) === fourth, 'Resume returns to the same exercise', await curName(pg));
     await pg.click('#fx-after [data-fx="wrap"]'); await wait(pg, 350);
@@ -150,8 +150,8 @@ try {
     ok((await pg.locator('.badge-pop').count()) === 1, 'a newly earned badge pops up');
     await pg.keyboard.press('Escape'); await wait(pg, 400);
     ok((await pg.locator('.badge-pop').count()) === 0, 'back closes the badge pop-up');
-    await pg.click('#tab-profile'); await wait(pg); await pg.click('details[data-acc="badges"] > summary'); await wait(pg);
-    ok((await pg.locator('.badge.on').count()) >= 5 && (await pg.locator('.badge:not(.on)').count()) >= 1, 'Profile shows earned and locked badges');
+    await pg.click('#tab-progress'); await wait(pg); await pg.click('#ptab-ach'); await wait(pg);
+    ok((await pg.locator('#pane-ach .badge.on').count()) >= 5 && (await pg.locator('#pane-ach .badge:not(.on)').count()) >= 1, 'Progress → Achievements shows earned and locked ones');
     ok(!pg.errors.length, 'no page errors with badges', pg.errors.join(' | '));
     await pg.context().close();
   }
@@ -322,7 +322,7 @@ try {
     const pg = await fresh();
     await pg.evaluate(() => localStorage.removeItem('recomp-badges-v')); await pg.reload(); await wait(pg, 1500);
     ok((await pg.locator('.badge-pop').count()) === 0, 'updating from 1.4.0 records the new achievements quietly');
-    await pg.click('#tab-profile'); await wait(pg); await pg.click('details[data-acc="badges"] > summary'); await wait(pg);
+    await pg.click('#tab-progress'); await wait(pg); await pg.click('#ptab-ach'); await wait(pg);
     const heads = await pg.$$eval('.ach-h span', xs => xs.map(x => x.textContent));
     ok(heads.join(',') === 'Consistency,Strength,Volume,Explorer,Body', 'achievements are in 5 groups', heads.join(','));
     ok((await pg.locator('details[data-acc="badges"] .badge').count()) === 44 && (await pg.textContent('details[data-acc="badges"] summary')).includes('Achievements'), '44 achievements, called Achievements');
@@ -441,6 +441,35 @@ try {
     ok((await pg.locator('details[data-acc="xfer"] [role="alert"]').count()) === 1, 'a file it can’t read says so');
     await pg.click('#tab-progress'); await wait(pg);
     ok(!pg.errors.length, 'no page errors with export and import', pg.errors.join(' | '));
+    await pg.context().close();
+  }
+  // ---- 1.7.0: layout: 4 tabs, Progress = Lifts · Body · Achievements, quick weigh-in, grouped Profile ----
+  {
+    const pg = await fresh();
+    const tabs = await pg.$$eval('#bnav [role="tab"]:not([hidden])', xs => xs.map(x => x.textContent.trim()));
+    ok(tabs.join(',') === 'Today,Progress,Plan,Profile', 'the menu has 4 tabs: Today, Progress, Plan, Profile', tabs.join(','));
+    await pg.click('#tab-progress'); await wait(pg);
+    ok((await pg.$$eval('.ptabs [role="tab"]', xs => xs.map(x => x.textContent))).join(',') === 'Lifts,Body,Achievements' && !(await pg.locator('#pane-lifts').isHidden()), 'Progress opens on Lifts, with Body and Achievements beside it');
+    await pg.click('#ptab-body'); await wait(pg);
+    ok(!(await pg.locator('#pane-body').isHidden()) && await pg.locator('#pane-lifts').isHidden() && (await pg.locator('#body-root .tile').count()) >= 3, 'Body shows the weigh-in form and trend');
+    await pg.fill('#b-weight', '80.2'); await pg.click('#b-save'); await wait(pg, 400);
+    ok((await pg.textContent('#b-status')).includes('80.2'), 'weighing in from Progress → Body still works');
+    await pg.focus('#ptab-body'); await pg.keyboard.press('ArrowRight'); await wait(pg);
+    ok(!(await pg.locator('#pane-ach').isHidden()) && (await pg.evaluate(() => document.activeElement.id)) === 'ptab-ach', 'arrow keys move between the Progress tabs');
+    await pg.goto(APP_URL.replace(/#.*$/, '') + '#body'); await wait(pg, 700);
+    ok(!(await pg.locator('#pane-body').isHidden()) && (await pg.getAttribute('#tab-progress', 'aria-selected')) === 'true', 'old links to Body open Progress → Body');
+    await pg.click('#tab-log'); await wait(pg);
+    ok((await pg.locator('#qw-form').count()) === 1 || (await pg.locator('.qw.done').count()) === 1, 'Today has a weigh-in card');
+    await pg.evaluate(() => { const m = JSON.parse(localStorage.getItem('recomp-profile-v1')); const t = new Date(); const k = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); delete m.body[k]; localStorage.setItem('recomp-profile-v1', JSON.stringify(m)); });
+    await pg.reload(); await wait(pg, 700);
+    await pg.fill('#qw-in', '79.6'); await pg.click('#qw-form button[type="submit"]'); await wait(pg, 400);
+    ok((await pg.textContent('.qw.done')).includes('79.6'), 'the quick weigh-in saves and confirms');
+    ok((await pg.locator('#view-log #recap-card').count()) === 0, 'the weekly recap moved off Today');
+    await pg.click('#tab-profile'); await wait(pg);
+    const groups = await pg.$$eval('.pgroup', xs => xs.map(x => x.textContent));
+    ok(groups.join(',') === 'You,Workouts,Appearance,Your data,Help', 'Profile is grouped: You, Workouts, Appearance, Your data, Help', groups.join(','));
+    ok((await pg.locator('#profile-root details[data-acc="badges"]').count()) === 0, 'achievements are no longer in Profile');
+    ok(!pg.errors.length, 'no page errors with the new layout', pg.errors.join(' | '));
     await pg.context().close();
   }
   // ---- Dark mode renders ----

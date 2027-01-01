@@ -25,7 +25,12 @@ Build 39 · for testing on your phone only, not for Play until after production.
   - **Bring in workouts** from a **Strong** or **Hevy** export, or a Recomp Log CSV. Shows what it found first (workouts, dates, how each exercise matches: yours, from the library, or new) and asks kg or lb when the file doesn’t say. Warm-up sets and rest timers are left out; days you already logged are skipped, so importing twice adds nothing. Imported workouts show in Progress, in each exercise’s history, and feed your suggestions.
 - **Shorter sign-up in three steps:** 1) goal and lifting experience, 2) your plan (with a ready-made plan tucked under “Or pick a ready-made plan”), 3) name, kg or lb and weight, all optional. Goal weight and dates are set later in Profile; Today asks for your weight if you skipped it, and your first weigh-in becomes the starting weight.
 - **History opens for past and imported exercises too**, with the year on older workouts.
-- 131 screen tests (sign-up, form tips, export, Strong and Hevy imports added).
+- **New layout:**
+  - **Menu: 4 even tabs, Today first:** Today · Progress · Plan · Profile, with matching outline icons (calendar with a tick, rising line, clipboard, person). No more floating button in the middle.
+  - **Progress has three tabs at the top: Lifts · Body · Achievements.** Body (weigh-in form, trend, body fat, waist, Health Connect) moved here from its own tab; Achievements moved here from Profile; the “Last week” recap moved here from Today. Old links to Body still work.
+  - **Quick weigh-in on Today:** type your weight and Save, one line. After that it shows “Weighed in today” with a link to the trend. It also replaces the old “No weigh-in for 7 days” banner, and “Add your weight” jumps to it.
+  - **Profile grouped under headings:** You (name, numbers, goal and dates, heart-rate zones) · Workouts (warm-up, form tips, reminders) · Appearance (light or dark, colour) · Your data (backup, export and import) · Help (how it works, feedback, troubleshooting).
+- 143 screen tests (sign-up, form tips, export, Strong and Hevy imports, new layout added).
 
 ## 1.6.0 (warm up, make it yours)
 

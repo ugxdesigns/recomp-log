@@ -1,5 +1,6 @@
 // ---------- shell ----------
-const VIEWS = ['log', 'progress', 'body', 'plan', 'profile'];
+const VIEWS = ['log', 'progress', 'plan', 'profile'];
+const HASHES = VIEWS.concat(['body', 'achievements']);
 const TITLES = { log: 'Today', progress: 'Progress', body: 'Body', plan: 'Plan', profile: 'Profile' };
 function bindShell() {
   document.querySelectorAll('.bnav button').forEach(b => b.addEventListener('click', () => { if (b.dataset.view === state.view) { window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' }); return; } if (ui.focus) { ui.focus = false; } location.hash = '#' + b.dataset.view; setView(b.dataset.view); window.scrollTo(0, 0); }));
@@ -42,7 +43,7 @@ function bindShell() {
   bindPlanEditor();
   bindLibrary();
   bindHistory();
-  bindTimer(); bindLightDay(); bindRate(); bindApp(); bindAuth(); bindZones(); bindIntervals(); bindPlanBuilder(); bindWarmup(); bindColours(); bindCues(); bindTransfer();
+  bindTimer(); bindLightDay(); bindRate(); bindApp(); bindAuth(); bindZones(); bindIntervals(); bindPlanBuilder(); bindWarmup(); bindColours(); bindCues(); bindTransfer(); bindLayout();
   const topEl = $('#top');
   window.addEventListener('scroll', () => {
     const y = window.scrollY, on = topEl.classList.contains('scrolled');
@@ -55,16 +56,16 @@ function bindShell() {
     const wasToday = !state.dateManual && state.date === state.today;
     state.today = t; $('#b-date').value = t;
     if (wasToday) { state.date = t; state.dayManual = false; if (state.role) state.day = pickDay(state.sessions, state.date, R.days, G.start); }
-    renderHeader(); if (state.view === 'log' && !editingLog()) renderLog(true); else if (state.view === 'progress') renderProgress();
+    renderHeader(); if (state.view === 'log' && !editingLog()) renderLog(true); else if (state.view === 'progress') renderProgressPane();
   };
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { rollDay(); if (timer.end) tick(); } });
   setInterval(rollDay, 60000);
   let rt = null;
-  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (state.view === 'progress') renderProgress(); if (state.view === 'body') renderBody(); }, 150); });
+  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (state.view === 'progress') renderProgressPane(); }, 150); });
 }
-function hashView() { const h = (location.hash || '').replace('#', ''); return VIEWS.indexOf(h) !== -1 ? h : 'log'; }
+function hashView() { const h = (location.hash || '').replace('#', ''); return HASHES.indexOf(h) !== -1 ? h : 'log'; }
 function go(v) { location.hash = '#' + v; setView(v); }
-function showSection(id) { ['loading', 'welcome', 'setup', 'log', 'progress', 'body', 'plan', 'profile'].forEach(n => $('#view-' + n).classList.toggle('on', n === id)); }
+function showSection(id) { ['loading', 'welcome', 'setup', 'log', 'progress', 'plan', 'profile'].forEach(n => $('#view-' + n).classList.toggle('on', n === id)); }
 function setView(v) {
   $('#top').classList.toggle('off', state.mode === 'welcome');
   const nonav = state.mode === 'welcome' || !allLoaded() || !state.role || needsSetup();
@@ -73,6 +74,8 @@ function setView(v) {
   if (!allLoaded() || !state.role) { state.view = 'loading'; showSection('loading'); $('#top').classList.add('bare'); return; }
   if (needsSetup()) { state.view = 'setup'; showSection('setup'); $('#top').classList.add('bare'); $('#brand').textContent = 'Recomp Log'; $('#week-pill').hidden = true; renderSetup(); return; }
   $('#top').classList.remove('bare');
+  // Body and Achievements live inside Progress now.
+  if (v === 'body' || v === 'achievements') { ui.ptab = v === 'body' ? 'body' : 'ach'; v = 'progress'; }
   if (v !== 'log' && ui.focus) ui.focus = false;
   const changed = state.view !== v;
   state.view = v;
@@ -81,7 +84,7 @@ function setView(v) {
   if (changed) { const rootEl = $('#' + v + '-root'); if (rootEl) { rootEl.classList.remove('stagger'); void rootEl.offsetWidth; rootEl.classList.add('stagger'); clearTimeout(rootEl._st); rootEl._st = setTimeout(() => rootEl.classList.remove('stagger'), 800); } }
   setTitle(v);
   VIEWS.forEach(n => $('#tab-' + n).setAttribute('aria-selected', String(n === v)));
-  if (v === 'log') renderLog(true); else if (v === 'progress') renderProgress(); else if (v === 'body') renderBody(); else if (v === 'profile') renderProfile(); else renderPlan();
+  if (v === 'log') renderLog(true); else if (v === 'progress') renderProgressPane(); else if (v === 'profile') renderProfile(); else renderPlan();
   applyFocus();
 }
 function setTitle(v) {

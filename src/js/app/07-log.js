@@ -278,7 +278,7 @@ function renderLog(force) {
   if (dp.note) banners.push('<div class="banner">' + esc(dp.note) + '</div>');
   if (G.direction !== 'maintain' && state.date === todayIso()) {
     const ws = weighIns(state.body), lw = ws[ws.length - 1], ago = lw ? daysBetween(lw.date, state.date) : null;
-    if (ago != null && ago >= 7) banners.push('<div class="lightbar"><span>No weigh-in for ' + ago + ' days. The 2-week food check needs about 4 a week.</span><button type="button" class="btn ghost" data-go="body">Log weight</button></div>');
+    // A week without a weigh-in: the weigh-in card below says so (no separate banner).
   }
   if (!deload && (dp.ex || []).length) {
     const ld = lightDay(), sess = state.sessions[sessKey()], nNormal = ld ? ((sess && sess.normal) || []).filter(id => (dp.ex || []).some(e => e.id === id)).length : 0;
@@ -297,7 +297,7 @@ function renderLog(force) {
 }
 function bindLightDay() {
   $('#log-banners').addEventListener('click', e => {
-    if (e.target.closest('[data-go="body"]')) { go('body'); return; }
+    if (e.target.closest('[data-go="body"]')) { const q = $('#qw-in'); if (q && state.view === 'log') { q.scrollIntoView({ block: 'center' }); q.focus(); } else go('body'); return; }
     const b = e.target.closest('[data-lightday]'); if (!b || state.readonly) return;
     const on = b.dataset.lightday === '1';
     updateSession(sess => { sess.lightDay = on; if (!on) delete sess.normal; });

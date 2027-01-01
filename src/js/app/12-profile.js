@@ -31,19 +31,22 @@ function renderProfile() {
   const logged = Object.keys(state.sessions).filter(k => hasLogged(state.sessions[k])).length;
   const ws = weighIns(state.body);
   const th = themePref();
-  root.innerHTML = '<div class="card prof-head"><span class="av big">' + esc(initial) + '</span><div><h2>' + esc(nm || 'Your profile') + '</h2><div class="muted small">'
+  root.innerHTML = '<h3 class="pgroup first">You</h3><div class="card prof-head"><span class="av big">' + esc(initial) + '</span><div><h2>' + esc(nm || 'Your profile') + '</h2><div class="muted small">'
     + (signedIn() ? esc(u.email) + '<br><span class="ok-dot">●</span> Synced to your account' : 'Saved on this phone only · <button type="button" class="linklike" data-acc-open>Sign in to back up</button>') + '</div></div></div>'
     + '<div class="stat-row"><div class="stat"><b class="num">' + logged + '</b><span>workouts</span></div><div class="stat"><b class="num">' + ws.length + '</b><span>weigh-ins</span></div><div class="stat"><b class="num">' + R.days.length + '</b><span>training days</span></div></div>'
     + goalCardHtml()
     + zonesCardHtml()
-    + '<div class="card"><div class="set-line"><div><b>Appearance</b><small>Dark mode can follow your phone</small></div><div class="seg" role="group" aria-label="Theme">'
-    + [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']].map(o => '<button type="button" data-theme-set="' + o[0] + '" aria-pressed="' + (th === o[0]) + '">' + o[1] + '</button>').join('') + '</div></div>' + accentRowHtml() + '</div>'
+    + '<h3 class="pgroup">Workouts</h3>'
     + warmCardHtml()
     + tipsCardHtml()
-    + transferCardHtml()
-    + appCard()
-    + badgesCardHtml()
     + remCardHtml()
+    + '<h3 class="pgroup">Appearance</h3>'
+    + '<div class="card"><div class="set-line"><div><b>Light or dark</b><small>Auto follows your phone</small></div><div class="seg" role="group" aria-label="Theme">'
+    + [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']].map(o => '<button type="button" data-theme-set="' + o[0] + '" aria-pressed="' + (th === o[0]) + '">' + o[1] + '</button>').join('') + '</div></div>' + accentRowHtml() + '</div>'
+    + '<h3 class="pgroup">Your data</h3>'
+    + appCard()
+    + transferCardHtml()
+    + '<h3 class="pgroup">Help</h3>'
     + howToHtml()
     + helpCard();
   if (ui.helpOpen) updateAlertStatus();

@@ -179,7 +179,7 @@ function showBadge(list) {
   el.addEventListener('click', e => {
     const a = e.target.closest('[data-bp]'); if (!a && e.target !== el) return;
     close();
-    if (a && a.dataset.bp === 'all') { ui.badgesOpen = true; go('profile'); setTimeout(() => { const c = document.querySelector('details[data-acc="badges"]'); if (c) c.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' }); }, 120); }
+    if (a && a.dataset.bp === 'all') { go('achievements'); }
   });
   ui.badgePop = close;
 }

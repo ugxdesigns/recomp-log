@@ -158,8 +158,7 @@ function renderToday(info) {
     + (sk.weeks >= 2 ? '<span class="wd-streak" title="Weeks in a row with your workout goal met">🔥 ' + sk.weeks + ' wk</span>' : '');
   $('#week-dots').setAttribute('aria-hidden', 'false'); $('#week-dots').setAttribute('role', 'img');
   $('#week-dots').setAttribute('aria-label', 'This week: ' + nDone + ' of ' + goal + ' workouts' + (sk.weeks >= 2 ? ', ' + sk.weeks + '-week streak' : ''));
-  renderRecap();
-  renderNudge();
+  renderNudge(); renderQuickWeigh();
   updateWidget(info);
   // New badges show once you're out of the workout (never in the middle of a set).
   clearTimeout(ui.badgeT); if (!ui.focus) ui.badgeT = setTimeout(checkBadges, 700);
