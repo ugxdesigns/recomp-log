@@ -93,6 +93,7 @@ function setTitle(v) {
   $('#week-pill').hidden = true;
 }
 function render() {
+  migrateFinishers();
   applyRole(); refreshBodyKg();
   renderHeader(); renderNotice();
   $('#tab-plan').hidden = !state.role; $('#tab-profile').hidden = !state.role;

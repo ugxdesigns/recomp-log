@@ -8,6 +8,12 @@ const GOAL_WEIGHT = 75;
 const GOAL_BF = 15;
 const OWNER_GOAL = { start: START, end: END, baseline: SCAN_DATE, startWeight: START_WEIGHT, goalWeight: GOAL_WEIGHT, goalBf: GOAL_BF, direction: 'lose', deloadEvery: 6, bodyUnit: 'kg' };
 
+// Day finishers, as real exercises (they used to be notes, so they couldn't be logged or timed).
+const FINISHERS = {
+  pull: { id: 'bike-row-intervals', name: 'Bike or rower intervals', sets: 1, lo: 5, hi: 8, kind: 'straight', load: 'hiit', step: 0, on: 30, off: 60, note: 'On the bike or rower: 30 s hard, 60 s easy.' },
+  push: { id: 'incline-walk', name: 'Incline treadmill walk', sets: 1, lo: 8, hi: 12, kind: 'straight', load: 'cardio', step: 0.5, zone: 2, note: 'Incline 10–12%, without holding the rails.' },
+};
+const OLD_FINISHER_NOTES = { 'Finish with 8 min on the bike or rower: 30 s hard, 60 s easy, 5 rounds.': 'pull', 'Finish with an 8 min incline walk at 10–12%, without holding the rails.': 'push' };
 const PLAN = [
   { key: 'd1', name: 'Upper', focus: 'Strength', ex: [
     { id: 'incline-db-press', name: 'Incline dumbbell press', sets: 3, lo: 6, hi: 8, kind: 'main', load: 'db', step: 2.5 },
@@ -26,7 +32,7 @@ const PLAN = [
     { id: 'hanging-raise', name: 'Hanging knee or leg raise', sets: 3, lo: 10, hi: 15, kind: 'straight', load: 'bw', step: 0,
       hardText: 'All sets hit 15. Make it harder: straighter legs, a slower lowering, or a light dumbbell between your feet.' },
   ] },
-  { key: 'd3', name: 'Pull', focus: 'Back, biceps', note: 'Finish with 8 min on the bike or rower: 30 s hard, 60 s easy, 5 rounds.', ex: [
+  { key: 'd3', name: 'Pull', focus: 'Back, biceps', ex: [
     { id: 'lat-pulldown', name: 'Lat pulldown', sets: 3, lo: 8, hi: 10, kind: 'main', load: 'cable', step: 2.5 },
     { id: 'sa-cable-row', name: 'Single-arm cable row', sets: 3, lo: 10, hi: 12, kind: 'straight', load: 'cable', step: 2.5, each: true },
     { id: 'straight-arm-pulldown', name: 'Straight-arm pulldown', sets: 2, lo: 12, hi: 15, kind: 'straight', load: 'cable', step: 2.5 },
@@ -34,14 +40,16 @@ const PLAN = [
     { id: 'db-lateral', name: 'DB lateral raise (light)', sets: 3, lo: 15, hi: 20, kind: 'straight', load: 'db', step: 1 },
     { id: 'incline-curl', name: 'Incline DB curl', sets: 3, lo: 10, hi: 12, kind: 'straight', load: 'db', step: 1 },
     { id: 'hammer-curl', name: 'Hammer curl', sets: 3, lo: 10, hi: 12, kind: 'straight', load: 'db', step: 1 },
+    FINISHERS.pull,
   ] },
-  { key: 'd4', name: 'Push', focus: 'Chest, delts', note: 'Finish with an 8 min incline walk at 10–12%, without holding the rails.', ex: [
+  { key: 'd4', name: 'Push', focus: 'Chest, delts', ex: [
     { id: 'flat-db-press', name: 'Flat dumbbell press', sets: 3, lo: 6, hi: 10, kind: 'main', load: 'db', step: 2.5 },
     { id: 'machine-incline', name: 'Machine incline press', sets: 3, lo: 8, hi: 12, kind: 'straight', load: 'machine', step: 2.5 },
     { id: 'cable-fly', name: 'Low-to-high cable fly', sets: 2, lo: 12, hi: 15, kind: 'straight', load: 'cable', step: 2.5 },
     { id: 'lateral-raise', name: 'Machine or DB lateral raise', sets: 4, lo: 12, hi: 20, kind: 'straight', load: 'db', step: 1 },
     { id: 'oh-triceps', name: 'Overhead cable triceps ext.', sets: 3, lo: 10, hi: 12, kind: 'straight', load: 'cable', step: 2.5 },
     { id: 'cable-crunch', name: 'Cable crunch', sets: 3, lo: 10, hi: 15, kind: 'straight', load: 'cable', step: 2.5 },
+    FINISHERS.push,
   ] },
   { key: 'd5', name: 'Lower B', focus: 'Hinge, glutes', ex: [
     { id: 'rdl', name: 'Romanian deadlift', sets: 3, lo: 6, hi: 8, kind: 'main', load: 'barbell', step: 2.5 },
@@ -1085,7 +1093,7 @@ if (typeof module !== 'undefined') module.exports = {
   addDays, daysBetween, weekOf, totalWeeks, isDeload, roundTo, fmtKg, e1rm,
   setRange, plannedSets, historyFor, suggest, platesPerSide, sessionMetric, trendStatus, weighIns,
   rollingAvg, paceCheck, bodyAdvice, planWeight, niceStep, fmtDate, dow, MUSCLES, muscleOf, guessMuscle, groupTrend,
-  BELLS, snapBell, nextBell, ZONES, maxHrFor, zoneRange, zoneOf, hrSummary, buildPlan, buildSummary, SPLITS, BUILD_GOALS, BUILD_WHERE, BUILD_CARDIO, SLOT_EX,
+  FINISHERS, OLD_FINISHER_NOTES, BELLS, snapBell, nextBell, ZONES, maxHrFor, zoneRange, zoneOf, hrSummary, buildPlan, buildSummary, SPLITS, BUILD_GOALS, BUILD_WHERE, BUILD_CARDIO, SLOT_EX,
   weekRange, cycleEnd, EQUIP, altLoads, variantId, baseIdOf, variantName, makeVariant, bestsIn, oneDb, est, loadFor, repsAt, tuneFor, lightIn, fatigueFlag,
 };
 

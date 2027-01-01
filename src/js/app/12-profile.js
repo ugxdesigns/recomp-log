@@ -4,7 +4,6 @@ function goalCardHtml() {
   const wv = kg => kg == null ? '' : String(Math.round(fromKg(kg, u) * 100) / 100);
   const goalCard = '<details class="card acc" data-acc="goal"' + (ui.goalOpen ? ' open' : '') + '><summary><span><b>Goal and dates</b><small>' + esc(goalSummary()) + '</small></span></summary>'
     + '<form id="goal-form" class="stack" novalidate style="margin-top:12px"><div class="form2">'
-    + '<label for="g-name">Name<input id="g-name" type="text" maxlength="30" value="' + esc(m.name || '') + '"></label>'
     + '<label for="g-dir">Goal<select id="g-dir">' + [['lose', 'Lose fat'], ['gain', 'Build muscle'], ['maintain', 'Maintain and get stronger']].map(o => '<option value="' + o[0] + '"' + ((g.direction || 'lose') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label>'
     + '<label for="g-bu">Body weight unit<select id="g-bu"><option value="kg"' + (u === 'kg' ? ' selected' : '') + '>kg</option><option value="lb"' + (u === 'lb' ? ' selected' : '') + '>lb</option></select></label>'
     + '<label for="g-sd">Start date<input id="g-sd" type="date" value="' + esc(g.startDate || '') + '"></label>'
@@ -31,10 +30,9 @@ function renderProfile() {
   const logged = Object.keys(state.sessions).filter(k => hasLogged(state.sessions[k])).length;
   const ws = weighIns(state.body);
   const th = themePref();
-  root.innerHTML = '<h3 class="pgroup first">You</h3><div class="card prof-head"><span class="av big">' + esc(initial) + '</span><div><h2>' + esc(nm || 'Your profile') + '</h2><div class="muted small">'
+  root.innerHTML = '<h3 class="pgroup first">You</h3><div class="card prof-head"><span class="av big">' + esc(initial) + '</span><div class="ph-main">' + (ui.nameEdit ? '<form id="pn-form" class="pn-form"><label class="sr-only" for="pn-in">Your name</label><input id="pn-in" class="in" type="text" maxlength="30" autocomplete="nickname" value="' + esc(state.profile.name || '') + '" placeholder="Your name"><button class="btn" type="submit">Save</button><button class="btn sec" type="button" data-name-cancel>Cancel</button></form>' : '<div class="ph-name"><h2>' + esc(nm || 'Your profile') + '</h2>' + (state.readonly ? '' : '<button type="button" class="linklike small" data-name-edit>' + (state.profile.name ? 'Edit' : 'Add your name') + '</button>') + '</div>') + '<div class="muted small">'
     + (signedIn() ? esc(u.email) + '<br><span class="ok-dot">●</span> Synced to your account' : 'Saved on this phone only · <button type="button" class="linklike" data-acc-open>Sign in to back up</button>') + '</div></div></div>'
     + '<div class="stat-row"><div class="stat"><b class="num">' + logged + '</b><span>workouts</span></div><div class="stat"><b class="num">' + ws.length + '</b><span>weigh-ins</span></div><div class="stat"><b class="num">' + R.days.length + '</b><span>training days</span></div></div>'
-    + goalCardHtml()
     + zonesCardHtml()
     + '<h3 class="pgroup">Workouts</h3>'
     + warmCardHtml()
@@ -52,11 +50,22 @@ function renderProfile() {
   if (ui.helpOpen) updateAlertStatus();
 }
 function bindProfile() {
+  document.addEventListener('toggle', e => { const d = e.target; if (d.matches && d.matches('details[data-acc="goal"]')) ui.goalOpen = d.open; }, true);
+  // Name: an Edit button on the profile card.
+  document.addEventListener('click', e => {
+    if (e.target.closest('[data-name-edit]')) { ui.nameEdit = true; renderProfile(); const i = $('#pn-in'); if (i) { i.focus(); i.select(); } return; }
+    if (e.target.closest('[data-name-cancel]')) { ui.nameEdit = false; renderProfile(); }
+  });
+  document.addEventListener('submit', e => {
+    if (e.target.id !== 'pn-form') return; e.preventDefault();
+    if (state.readonly) return;
+    const p = clone(state.profile); p.name = ($('#pn-in').value || '').trim().slice(0, 30); saveProfile(p, 0);
+    ui.nameEdit = false; renderProfile(); setTitle(state.view);
+  });
   $('#profile-root').addEventListener('click', e => { if (e.target.closest('[data-acc-open]')) { ui.appOpen = true; renderProfile(); const d = $('#profile-root details[data-acc="app"]'); if (d) d.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' }); } });
   const root = $('#profile-root');
   root.addEventListener('toggle', e => {
     const d = e.target;
-    if (d.matches && d.matches('details[data-acc="goal"]')) ui.goalOpen = d.open;
     if (d.matches && d.matches('details[data-acc="howto"]')) ui.howOpen = d.open;
   }, true);
   root.addEventListener('click', e => {
@@ -64,7 +73,7 @@ function bindProfile() {
     if (t) { setTheme(t.dataset.themeSet); renderProfile(); return; }
     if (e.target.closest('[data-tips="reset"]')) { tipsReset(); flashNotice('The guide and tips will show again on Today.'); }
   });
-  root.addEventListener('submit', e => {
+  document.addEventListener('submit', e => {
     if (e.target.id !== 'goal-form') return;
     e.preventDefault();
     const st = $('#g-status');
@@ -74,7 +83,7 @@ function bindProfile() {
     if (sw == null || toKg(sw, nu) < 30 || toKg(sw, nu) > 250) { st.textContent = 'Enter a starting weight in ' + nu + '.'; return; }
     if (!sd || !td || td <= sd) { st.textContent = 'The target date must come after the start date.'; return; }
     const goal = { direction: dir, startWeight: +toKg(sw, nu).toFixed(4), targetWeight: dir === 'maintain' || tw == null ? null : +toKg(tw, nu).toFixed(4), startDate: sd, targetDate: td, targetBf: bf || null };
-    saveGoal(goal, nu, $('#g-deload').checked ? 6 : 0, ($('#g-name').value || '').trim().slice(0, 30));
+    saveGoal(goal, nu, $('#g-deload').checked ? 6 : 0, (state.profile && state.profile.name) || '');
     state.dayManual = false;
     st.textContent = 'Saved.';
     renderHeader(); setTitle(state.view);

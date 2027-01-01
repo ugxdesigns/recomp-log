@@ -1035,3 +1035,11 @@ details[data-acc="xfer"] .filebtn { display: flex; align-items: center; justify-
 /* The top bar covers the full width when content scrolls under it, with a thin line once scrolled */
 .top { box-shadow: 0 0 0 100vmax var(--bg); clip-path: inset(0 -100vmax); transition: border-color .15s; border-bottom: 1px solid transparent; }
 .top.scrolled { border-bottom-color: var(--line); }
+
+.ph-main { min-width: 0; flex: 1; }
+.ph-name { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.pn-form { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }
+.pn-form .in { flex: 1 1 140px; height: 40px; min-width: 0; }
+.pn-form .btn { height: 40px; }
+
+#log-cards .card.ex:not(:has(.sets)) { cursor: pointer; }

@@ -30,8 +30,13 @@ Build 41 · for testing on your phone only, not for Play until after production.
   - **Progress has three tabs at the top: Lifts · Body · Achievements.** Body (weigh-in form, trend, body fat, waist, Health Connect) moved here from its own tab; Achievements moved here from Profile; the “Last week” recap moved here from Today. Old links to Body still work.
   - **Quick weigh-in on Today:** type your weight and Save, one line. After that it shows “Weighed in today” with a link to the trend. It also replaces the old “No weigh-in for 7 days” banner, and “Add your weight” jumps to it.
   - **Profile grouped under headings:** You (name, numbers, goal and dates, heart-rate zones) · Workouts (warm-up, form tips, reminders) · Appearance (light or dark, colour) · Your data (backup, export and import) · Help (how it works, feedback, troubleshooting).
-- 143 screen tests (sign-up, form tips, export, Strong and Hevy imports, new layout added).
+- 154 screen tests (sign-up, form tips, export, Strong and Hevy imports, new layout, tap to open, finishers, goal card added).
 - **Fixes after build 40:** the top bar now covers the full width when you scroll, with a thin line under it (the Today card used to show at the sides); “How Recomp Log works” is readable again (it had picked up the How to button’s layout and was split into narrow columns); text that still said “under Body” now points to Today or Progress → Body.
+- **Fixes after build 41:**
+  - **Tapping a closed exercise card opens it** (it didn’t in the list: the tap thought the card was already open). The whole closed card is tappable now, not just its name.
+  - **Finishers are real exercises:** the Pull day’s “Finish with 8 min on the bike or rower” and the Push day’s “8 min incline walk” were only notes, so they couldn’t be logged or timed. They’re now **Bike or rower intervals** (HIIT timer, 5–8 rounds, 30 s on, 60 s off) and **Incline treadmill walk** (Zone 2, 8–12 min) at the end of those days. Existing plans are updated once, automatically.
+  - **The warm-up matches the day:** its easy cardio uses the same machine as the day’s finisher (Pull day: easy bike or rower; Push day: easy treadmill walk), and at home it’s marching on the spot or easy jumping jacks instead of a machine.
+  - **Goal and dates in one place:** it moved from Profile to Progress → Body, next to the goal numbers and weight trend. Your name is edited from the Profile card (Edit).
 - **When releasing 1.7.0:** change the privacy policy’s Health Connect path from “Body → Health Connect” to “Progress → Body → Health Connect”.
 
 ## 1.6.0 (warm up, make it yours)

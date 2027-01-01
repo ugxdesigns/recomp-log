@@ -35,7 +35,7 @@ function renderBody() {
   const rowsHtml = all.slice().reverse().map(e => '<tr><td class="num nw">' + fmtDate(e.date) + '</td><td class="num">' + (e.weight ? fmt1(showW(e.weight)) : '—') + '</td><td class="num">' + (e.weight ? fmt1(showW(rollingAvg(ws, e.date, 7))) : '—') + '</td><td class="num">' + (e.bf ? fmtKg(e.bf) + '%' : '—') + '</td><td class="num">' + (e.waist ? wShow(e.waist) : '—') + '</td><td><button type="button" class="btn ghost" data-del="' + esc(e.date) + '">Delete</button></td></tr>').join('');
   const table = all.length ? '<div class="card"><div class="section-h"><h2>Entries</h2></div><div class="tablebox"><table><thead><tr><th>Date</th><th>' + u + '</th><th>7-day avg</th><th>Body fat</th><th>Waist ' + wu + '</th><th></th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div></div>' : '';
   const hasPlan = startW && (G.direction === 'maintain' || G.goalWeight != null);
-  root.innerHTML = tiles + check
+  root.innerHTML = goalCardHtml() + tiles + check
     + '<div class="card"><div class="section-h"><h2>Weight vs plan</h2></div><div class="legend"><span><i class="key-dot bg-s1"></i>Weigh-in</span><span><i class="key-line bg-s1"></i>7-day average</span>' + (hasPlan ? '<span><i class="key-line bg-s2"></i>' + (G.direction === 'maintain' ? 'Maintenance weight' : 'Plan pace') + '</span>' : '') + '</div><div class="chart" id="b-chart"></div></div>'
     + table;
   const xMin = ws.length && ws[0].date < G.baseline ? ws[0].date : G.baseline;

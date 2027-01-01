@@ -472,6 +472,41 @@ try {
     ok(!pg.errors.length, 'no page errors with the new layout', pg.errors.join(' | '));
     await pg.context().close();
   }
+  // ---- 1.7.0 fixes: tap to open, finishers as exercises, warm-up matches the day, goal in one place ----
+  {
+    const pg = await fresh();
+    const exp = n => pg.getAttribute('#log-cards .card.ex:nth-of-type(' + n + ') .ex-head', 'aria-expanded');
+    const heads = pg.locator('#log-cards .card.ex .ex-head');
+    ok((await heads.nth(1).getAttribute('aria-expanded')) === 'false', 'cards in the list start closed');
+    await heads.nth(1).click(); await wait(pg);
+    ok((await pg.locator('#log-cards .card.ex .ex-head').nth(1).getAttribute('aria-expanded')) === 'true', 'one tap on a closed card opens it');
+    await pg.locator('#log-cards .card.ex .ex-sum').first().click(); await wait(pg);
+    ok((await pg.locator('#log-cards .card.ex .ex-head').nth(0).getAttribute('aria-expanded')) === 'true', 'tapping the line under the name opens it too');
+    await pg.locator('#log-cards .card.ex .ex-head').nth(1).click(); await wait(pg);
+    ok((await pg.locator('#log-cards .card.ex .ex-head').nth(1).getAttribute('aria-expanded')) === 'false', 'tapping an open card’s name closes it');
+    // A plan from before 1.7.0: finisher as a note
+    await pg.evaluate(() => { const m = JSON.parse(localStorage.getItem('recomp-profile-v1')); const d = m.profile.routine.days.find(x => x.key === 'd3'); d.ex = d.ex.filter(e => e.load !== 'hiit'); d.note = 'Finish with 8 min on the bike or rower: 30 s hard, 60 s easy, 5 rounds.'; const p = m.profile.routine.days.find(x => x.key === 'd4'); p.ex = p.ex.filter(e => e.load !== 'cardio'); p.note = 'Finish with an 8 min incline walk at 10–12%, without holding the rails.'; localStorage.setItem('recomp-profile-v1', JSON.stringify(m)); localStorage.setItem('recomp-warmup', 'full'); });
+    await pg.reload(); await wait(pg, 800);
+    const mig = await pg.evaluate(() => { const m = JSON.parse(localStorage.getItem('recomp-profile-v1')); const d = m.profile.routine.days.find(x => x.key === 'd3'), p = m.profile.routine.days.find(x => x.key === 'd4'); return [d.note || '', d.ex.slice(-1)[0].name + ':' + d.ex.slice(-1)[0].load, p.note || '', p.ex.slice(-1)[0].name + ':' + p.ex.slice(-1)[0].load].join('|'); });
+    ok(mig === '|Bike or rower intervals:hiit||Incline treadmill walk:cardio', 'finishers written as notes become real exercises you can log', mig);
+    await pg.click('#day-change'); await wait(pg, 300);
+    const pull = pg.locator('#day-buttons button', { hasText: 'Pull' }).first();
+    if (await pull.count()) { await pull.click(); await wait(pg, 300); await pg.click('#day-sheet .sheet-head [data-sheet-close]').catch(() => {}); await wait(pg, 300); }
+    await pg.click('#start-btn'); await wait(pg, 500);
+    ok((await pg.textContent('#wu-phase')) === 'Easy bike or rower', 'Pull day’s warm-up starts on the same machine as its finisher', await pg.textContent('#wu-phase'));
+    await pg.click('#wu [data-wu="skip"]'); await wait(pg, 300); await pg.click('#fx-close'); await wait(pg);
+    await pg.click('#tab-profile'); await wait(pg);
+    ok((await pg.locator('#profile-root details[data-acc="goal"]').count()) === 0, 'Goal and dates is no longer in Profile');
+    await pg.click('[data-name-edit]'); await wait(pg); await pg.fill('#pn-in', 'Sam'); await pg.click('#pn-form button[type="submit"]'); await wait(pg, 300);
+    ok((await pg.textContent('.prof-head h2')) === 'Sam', 'the name is edited from the Profile card');
+    await pg.click('#tab-progress'); await wait(pg); await pg.click('#ptab-body'); await wait(pg);
+    ok((await pg.locator('#pane-body details[data-acc="goal"]').count()) === 1, 'Goal and dates lives in Progress → Body');
+    await pg.click('#pane-body details[data-acc="goal"] > summary'); await wait(pg);
+    await pg.fill('#g-tw', '77'); await pg.click('#goal-form button[type="submit"]'); await wait(pg, 300);
+    ok((await pg.textContent('#g-status')) === 'Saved.', 'and it still saves');
+    ok(!pg.errors.length, 'no page errors in these fixes', pg.errors.join(' | '));
+    await pg.context().close();
+  }
   // ---- Dark mode renders ----
   {
     const pg = await fresh({ dark: true });

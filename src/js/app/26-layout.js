@@ -48,3 +48,20 @@ function renderQuickWeigh() {
     + '<label class="qw-in"><span class="sr-only">Weight in ' + u + '</span><input id="qw-in" class="in" type="text" inputmode="decimal" placeholder="' + (last ? show(last.weight) : (u === 'lb' ? '170' : '75')) + '"><span class="unit">' + u + '</span></label>'
     + '<button class="btn" type="submit">Save</button><p class="status-line small" id="qw-status" aria-live="polite"></p></form>';
 }
+
+// Plans made before 1.7.0 had the Pull and Push finishers as notes. Turn them into real exercises once.
+function migrateFinishers() {
+  if (!state.profile || state.readonly || !state.profile.routine || !state.profile.routine.days) return;
+  const days = state.profile.routine.days;
+  if (!days.some(d => d && OLD_FINISHER_NOTES[d.note])) return;
+  const p = clone(state.profile), used = {};
+  p.routine.days.forEach(d => (d.ex || []).forEach(e => { used[e.id] = 1; }));
+  p.routine.days.forEach(d => {
+    const k = d && OLD_FINISHER_NOTES[d.note]; if (!k) return;
+    delete d.note;
+    if ((d.ex || []).some(e => e.load === 'hiit' || e.load === 'cardio')) return;
+    const f = clone(FINISHERS[k]); let id = f.id, n = 2; while (used[id]) id = f.id + '-' + n++;
+    f.id = id; used[id] = 1; d.ex = (d.ex || []).concat([f]);
+  });
+  saveProfile(p, 0);
+}

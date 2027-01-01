@@ -34,9 +34,21 @@ function warmKind(day) {
   if (!lo && !up) return null;
   return lo >= up * 2 ? 'lower' : up >= lo * 2 ? 'upper' : 'full';
 }
-function warmSteps(kind, mode) {
+// The warm-up's easy cardio matches the day and what you have: the same machine as the day's cardio, or no machine at home.
+function warmCardio(day) {
+  const where = state.profile && state.profile.routine && state.profile.routine.build && state.profile.routine.build.where;
+  const c = (day && day.ex || []).find(e => e.load === 'hiit' || e.load === 'cardio'), nm = c ? String(c.name || '').toLowerCase() + ' ' + String(c.note || '').toLowerCase() : '';
+  if (where && where !== 'gym') return ['March on the spot or easy jumping jacks', 'Easy pace. Get warm and breathing a bit deeper, not out of breath.'];
+  if (/bike|rower|row\b/.test(nm)) return ['Easy bike or rower', 'The same machine as your finisher, at an easy pace. Get warm, not out of breath.'];
+  if (/treadmill|walk|run/.test(nm)) return ['Easy treadmill walk', 'Flat or a slight incline, easy pace. Get warm, not out of breath.'];
+  if (/ski/.test(nm)) return ['Easy ski erg', 'Easy pace. Get warm, not out of breath.'];
+  if (/rope/.test(nm)) return ['Easy jump rope', 'Easy skips. Get warm, not out of breath.'];
+  return null;
+}
+function warmSteps(kind, mode, day) {
   const P = WU_PLANS[kind]; if (!P) return [];
-  return P[mode === 'short' ? 'short' : 'full'].map((k, i) => { const m = WU_MOVES[k]; return { name: m[0], len: mode === 'short' && i === 0 ? 60 : m[1], how: m[2] }; });
+  const cc = warmCardio(day);
+  return P[mode === 'short' ? 'short' : 'full'].map((k, i) => { const m = WU_MOVES[k]; return { name: i === 0 && cc ? cc[0] : m[0], len: mode === 'short' && i === 0 ? 60 : m[1], how: i === 0 && cc ? cc[1] : m[2] }; });
 }
 function warmTotal(steps) { return steps.reduce((a, s) => a + s.len, 0); }
 const wu = { on: false, steps: [], i: 0, start: 0, paused: 0, t: null, last: -1, kind: '' };
@@ -51,7 +63,7 @@ function maybeWarmup() {
 }
 function openWarmup(kind, mode) {
   hideTimer();
-  Object.assign(wu, { on: true, kind: kind, steps: warmSteps(kind, mode), i: 0, start: Date.now(), paused: 0, last: -1 });
+  Object.assign(wu, { on: true, kind: kind, steps: warmSteps(kind, mode, R.days.find(d => d.key === state.day)), i: 0, start: Date.now(), paused: 0, last: -1 });
   try { const AC = window.AudioContext || window.webkitAudioContext; if (AC) { timer.audio = timer.audio || new AC(); if (timer.audio.state === 'suspended') timer.audio.resume(); } } catch (e) {}
   $('#wu-name').textContent = 'Warm-up · ' + WU_PLANS[kind].label;
   const el = $('#wu'); el.hidden = false; document.body.classList.add('iv-open');
@@ -117,7 +129,7 @@ function warmRowHtml() {
   if (warmPref() === 'off' || state.readonly) return '';
   const day = R.days.find(d => d.key === state.day), kind = warmKind(day); if (!kind) return '';
   const sess = state.sessions[sessKey()], st = sess && sess.warmDone, mode = warmPref();
-  const mins = Math.round(warmTotal(warmSteps(kind, mode)) / 60);
+  const mins = Math.round(warmTotal(warmSteps(kind, mode, day)) / 60);
   if (st === true && ui.focus) return '';
   return '<div class="card wu-row' + (st === true ? ' done' : '') + '"><span class="wu-ic" aria-hidden="true">' + (st === true ? '✓' : '0') + '</span><div><b>Warm-up · ' + WU_PLANS[kind].label + '</b><small>'
     + (st === true ? 'Done' : st === 'skipped' ? 'Skipped · ' + mins + ' min' : mins + ' min, before your first exercise') + '</small></div>'

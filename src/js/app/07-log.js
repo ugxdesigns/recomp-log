@@ -410,10 +410,12 @@ function bindLog() {
   cards.addEventListener('click', e => {
     const card = e.target.closest('[data-card]'); if (!card) return;
     const ex = R.ex[card.dataset.card]; if (!ex) return;
-    const tog = e.target.closest('[data-toggle]');
+    let tog = e.target.closest('[data-toggle]');
+    // A closed card opens from a tap anywhere on it, not just its name.
+    if (!tog && !e.target.closest('button, input, a, label') && !card.querySelector('.sets')) tog = card.querySelector('[data-toggle]');
     if (tog) {
-      const c = cardCtx(ex, isDeload(state.date, G));
-      const cur = ui.expanded[ex.id] != null ? ui.expanded[ex.id] : !c.complete;
+      // Flip what the card shows now (the list starts closed; the workout screen starts open).
+      const cur = tog.getAttribute('aria-expanded') === 'true';
       ui.expanded[ex.id] = !cur; renderLog(true); return;
     }
     const ub = e.target.closest('button[data-unit]');
