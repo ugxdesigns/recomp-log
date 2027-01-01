@@ -5,3 +5,4 @@ docs/
 *.keystore
 signing-secrets*.txt
 .DS_Store
+.dev/
