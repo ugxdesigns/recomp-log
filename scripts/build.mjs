@@ -25,7 +25,9 @@ const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 const appFiles = fs.readdirSync(path.join(root, 'src/js/app')).filter(f => f.endsWith('.js')).sort();
 const appJs = "(function () {\n'use strict';\n" + appFiles.map(f => '// ==== ' + f + ' ====\n' + read('src/js/app/' + f)).join('\n') + '\ninit();\n})();';
 let html = read('src/index.html');
-for (const [mark, body] of [['/*@STYLES*/', read('src/css/app.css')], ['/*@ENGINE*/', read('src/js/engine.js')], ['/*@APP*/', appJs]]) {
+// How-to figures (src/js/howto): drawn in code, shared as window.HowToFigure / HowToMoves / HowToGrip.
+const howtoJs = ['figure', 'moves', 'grips'].map(f => read('src/js/howto/' + f + '.js')).join('\n');
+for (const [mark, body] of [['/*@STYLES*/', read('src/css/app.css')], ['/*@HOWTO*/', howtoJs], ['/*@ENGINE*/', read('src/js/engine.js')], ['/*@APP*/', appJs]]) {
   if (!html.includes(mark)) throw new Error('Missing ' + mark + ' in src/index.html');
   html = html.replace(mark, () => body);
 }

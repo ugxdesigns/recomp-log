@@ -40,7 +40,8 @@
     j.S = add(j.P, dir(p.tor), LEN.tor);
     j.Hd = add(j.S, dir(p.tor + (p.neck || 0)), LEN.head);
     const ual = p.uaLen || LEN.ua;   // shorter when the upper arm points out of the picture (pressing from the side)
-    if (p.hand) { const r = ik(j.S, p.hand, ual, LEN.fa, p.eb || 1); j.E = r[0]; j.H = r[1]; }
+    if (p.hand && p.faVert) { j.H = p.hand; j.E = [p.hand[0], p.hand[1] + LEN.fa]; }   // forearm straight under the hand (pulldowns)
+    else if (p.hand) { const r = ik(j.S, p.hand, ual, LEN.fa, p.eb || 1); j.E = r[0]; j.H = r[1]; }
     else { j.E = add(j.S, dir(p.ua), ual); j.H = add(j.E, dir(p.fa), LEN.fa); }
     if (p.foot2) { const r = ik(j.P, p.foot2, LEN.th, LEN.sh, p.kb2 || -1); j.K2 = r[0]; j.A2 = r[1]; j.T2 = add(j.A2, dir(p.ft2 == null ? 0 : p.ft2), LEN.ft); }
     else if (p.th2 != null) { j.K2 = add(j.P, dir(p.th2), LEN.th); j.A2 = add(j.K2, dir(p.sh2), LEN.sh); j.T2 = add(j.A2, dir(p.ft2 == null ? 0 : p.ft2), LEN.ft); }
@@ -72,7 +73,7 @@
     return {
       ac: o.accent || (dark ? '#7ea4ff' : '#1f56c3'),
       ink: dark ? '#e8e8e8' : '#2b2f36', ghost: dark ? '#3b3b3b' : '#dcdcdc',
-      eq: dark ? '#767676' : '#9d9d9d', pad: dark ? '#4a4a4a' : '#cfcfcf', bg: dark ? '#1f1f1f' : '#ffffff',
+      eq: dark ? '#767676' : '#9d9d9d', pad: dark ? '#4a4a4a' : '#cfcfcf', bg: o.bg || (dark ? '#1f1f1f' : '#ffffff'),
     };
   }
   function mk(svg) {

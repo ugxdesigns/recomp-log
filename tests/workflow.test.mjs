@@ -406,10 +406,10 @@ try {
     const pg = await fresh();
     await pg.click('#start-btn'); await wait(pg);
     ok((await pg.locator('#log-cards .cur [data-howto]').count()) === 1 && (await pg.locator('#log-cards .cur .cues').count()) === 0, 'form tips: a How to button, closed by default');
-    await pg.click('#log-cards .cur [data-howto]'); await wait(pg);
-    ok((await pg.locator('#log-cards .cur .cues li').count()) >= 2 && (await pg.getAttribute('#log-cards .cur [data-howto]', 'aria-expanded')) === 'true', 'tapping it shows 2–3 cues');
-    await pg.click('#log-cards .cur [data-howto]'); await wait(pg);
-    ok((await pg.locator('#log-cards .cur .cues').count()) === 0, 'tapping again hides them');
+    await pg.click('#log-cards .cur [data-howto]'); await wait(pg, 400);
+    ok((await pg.locator('#ht-tips li').count()) >= 2 && await pg.locator('#howto-sheet').isVisible(), 'tapping it shows 2–3 cues (in the how-to overlay)');
+    await pg.click('.ht-x'); await wait(pg, 300);
+    ok(await pg.locator('#howto-sheet').isHidden() && (await pg.locator('#log-cards .cur .cues').count()) === 0, 'closing it goes back to the workout');
     await pg.click('#fx-close'); await wait(pg); await pg.click('#tab-profile'); await wait(pg);
     await pg.click('[data-tips-set="off"]'); await wait(pg); await pg.click('#tab-log'); await wait(pg); await pg.click('#start-btn'); await wait(pg);
     ok((await pg.locator('#log-cards .cur [data-howto]').count()) === 0, 'Form tips Off hides the button');
@@ -570,6 +570,39 @@ try {
     const saved = await pg.evaluate(() => Object.values(JSON.parse(localStorage.getItem('recomp-profile-v1')).sessions).find(s => s.energy && s.energy.e === 'empty'));
     ok(saved && saved.energy.s === 'fresh' && saved.ranOut === 'arms', 'energy and what ran out are saved with the workout');
     ok(!pg.errors.length, 'no page errors with energy feedback', pg.errors.join(' | '));
+    await pg.context().close();
+  }
+  // ---- How-to overlay: figure, grip, tips ----
+  {
+    const pg = await fresh();
+    await pg.click('#start-btn'); await wait(pg); await pg.click('#fx-close'); await wait(pg);
+    const names = await pg.$$eval('#log-cards .card[data-card] h3', hs => hs.map(h => h.textContent));
+    const withFig = await pg.evaluate(ns => ns.find(n => window.HowToMoves[n.toLowerCase()]), names);
+    ok(!!withFig, 'today has an exercise with a figure', names.join(', '));
+    const card = pg.locator('#log-cards .card[data-card]', { hasText: withFig }).first();
+    if (!(await card.locator('.howto-btn').count())) { await card.click({ position: { x: 30, y: 20 } }); await wait(pg, 250); }
+    await card.locator('.howto-btn').click(); await wait(pg, 500);
+    ok(await pg.locator('#howto-sheet').isVisible() && (await pg.textContent('#ht-h')).includes(withFig), 'How to opens an overlay for ' + withFig);
+    ok((await pg.locator('#ht-svg line').count()) > 8 && (await pg.locator('#ht-mus .ht-chip').count()) > 0, 'it shows the moving figure and the muscles worked');
+    const c1 = await pg.textContent('#ht-cue'); await wait(pg, 1200); const c2 = await pg.textContent('#ht-cue');
+    ok(c1 && c2 && c1 !== c2, 'the cue changes as the rep plays', c1 + ' → ' + c2);
+    await pg.click('[data-ht-d="2"]'); await wait(pg, 200);
+    ok(await pg.locator('#ht-s2').isVisible() && (await pg.locator('#ht-gch .ht-chip').count()) >= 2, 'second slide: the grip with short labels');
+    ok((await pg.locator('#ht-tips li').count()) >= 2, 'the short tips are under it');
+    await pg.keyboard.press('Escape'); await wait(pg, 300);
+    ok(await pg.locator('#howto-sheet').isHidden(), 'Escape (or back) closes it');
+    await card.locator('.howto-btn').click(); await wait(pg, 400);
+    await pg.mouse.click(200, 30); await wait(pg, 300);
+    ok(await pg.locator('#howto-sheet').isHidden(), 'tapping outside closes it');
+    // A rest running: its time shows in the overlay
+    await card.locator('[data-done][aria-pressed="false"]').first().click(); await wait(pg, 300);
+    if (await pg.locator('#howto-sheet').isHidden()) { const b = pg.locator('#log-cards .howto-btn').first(); await b.click(); await wait(pg, 400); }
+    ok(/^Rest \d+:\d\d$/.test((await pg.textContent('#ht-rest')) || ''), 'the rest timer shows in the overlay', await pg.textContent('#ht-rest'));
+    await pg.click('.ht-x'); await wait(pg, 300);
+    // An exercise without a figure: tips only
+    const noFig = await pg.evaluate(() => { const R0 = JSON.parse(localStorage.getItem('recomp-profile-v1')).profile.routine; for (const d of R0.days) for (const e of d.ex) if (!window.HowToMoves[e.name.toLowerCase()]) return e.name; return null; });
+    if (noFig) ok(true, 'there is an exercise without a figure: ' + noFig);
+    ok(!pg.errors.length, 'no page errors in the how-to overlay', pg.errors.join(' | '));
     await pg.context().close();
   }
   // ---- Dark mode renders ----

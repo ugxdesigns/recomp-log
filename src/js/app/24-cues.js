@@ -202,19 +202,19 @@ function tipsCardHtml() {
     + [['new', 'Open on new'], ['button', 'Button only'], ['off', 'Off']].map(o => '<button type="button" data-tips-set="' + o[0] + '" aria-pressed="' + (p === o[0]) + '">' + o[1] + '</button>').join('') + '</div></div></div>';
 }
 function howToRow(ex, c, lastTxt) {
-  const has = tipsPref() !== 'off' && !!cuesFor(ex), open = has && cuesOpen(ex, c);
+  const has = tipsPref() !== 'off' && !!(cuesFor(ex) || moveFor(ex)), open = has && !!cuesFor(ex) && cuesOpen(ex, c);
   if (!has) return lastTxt ? '<div class="last num">' + esc(lastTxt) + '</div>' : '';
   return '<div class="last-row">' + (lastTxt ? '<div class="last num">' + esc(lastTxt) + '</div>' : '<span></span>')
-    + '<button type="button" class="howto-btn" data-howto="' + esc(ex.id) + '" aria-expanded="' + open + '" aria-controls="cues-' + esc(ex.id) + '"><span aria-hidden="true">?</span> How to</button></div>'
+    + '<button type="button" class="howto-btn" data-howto="' + esc(ex.id) + '" aria-haspopup="dialog"><span aria-hidden="true">?</span> How to</button></div>'
     + (open ? cuesHtml(ex) : '');
 }
 function bindCues() {
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-tips-set]'); if (t) { setTipsPref(t.dataset.tipsSet); ui.cues = {}; renderProfile(); logSig = ''; return; }
     const b = e.target.closest('[data-howto]'); if (!b) return;
+    // Opening it once counts as seen: the tips that opened by themselves on a new exercise fold away.
     const id = b.dataset.howto; ui.cues = ui.cues || {};
-    ui.cues[id] = b.getAttribute('aria-expanded') !== 'true';
-    renderLog(true);
-    const nb = document.querySelector('[data-howto="' + CSS.escape(id) + '"]'); if (nb) nb.focus();
+    if (ui.cues[id] !== false && document.getElementById('cues-' + id)) { ui.cues[id] = false; renderLog(true); }
+    openHowTo(id);
   });
 }

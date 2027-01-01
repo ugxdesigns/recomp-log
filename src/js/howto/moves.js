@@ -50,7 +50,7 @@
     cues: ['Hang, shoulders set', 'Pull your chest to the bar', 'Chin over the bar', 'Lower with control'] };
   M['lat pulldown'] = { view: 'side',
     props: [FLOOR, ['rect', { x: 100, y: 224, w: 64, h: 9 }], ['post', { x0: 132, y0: 233, x1: 132, y1: 282 }], ['roller', { x: 193, y: 199 }], ['pulley', { x: 152, y: 20 }], ['post', { x0: 152, y0: 6, x1: 152, y1: 14, w: 3 }]],
-    a: { hip: [140, 215], tor: -82, th: -2, sh: 95, ft: 0, hand: [150, 62], eb: 1 }, b: { hip: [140, 215], tor: -72, th: -2, sh: 95, ft: 0, hand: [150, 130], eb: 1 },
+    a: { hip: [140, 215], tor: -95, th: -2, sh: 95, ft: 0, hand: [150, 58], faVert: 1 }, b: { hip: [140, 215], tor: -110, th: -2, sh: 95, ft: 0, hand: [131, 141], faVert: 1 },
     at: [{ cable: [152, 26] }, { w: 'grip' }], mus: { primary: ['lats'], secondary: ['biceps', 'rearDelt'] }, grip: { k: 'over', w: 'wide' },
     cues: ['Arms long, chest up', 'Pull to your upper chest', 'Squeeze your shoulder blades', 'Let it rise slowly'] };
   M['seated cable row'] = { view: 'side',
