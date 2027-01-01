@@ -16,7 +16,7 @@ The full list of builds (date, commit, result, download link) is in [`releases/R
 
 ## 1.6.0 (warm up, make it yours)
 
-Build 38 · ready to upload · added on 31 Dec at your request. Includes everything in 1.5.0, so it can go to Play on its own whether or not 1.5.0 was uploaded. After this, back to bug fixes only.
+Build 38 · uploaded to closed testing, in review (1 Jan 2027) · added on 31 Dec at your request. Includes everything in 1.5.0, so it can go to Play on its own whether or not 1.5.0 was uploaded. After this, back to bug fixes only.
 
 - **Warm-up as step 0:** starting today's workout opens a guided warm-up before the first exercise, fitted to the day: lower-body days get leg swings, hip circles, squats, bridges and lunges; upper-body days get arm circles, band pull-aparts, push-ups, open books and scap pulls; full-body days a mix. Each starts with 2 minutes of easy cardio.
   - Each move has its own countdown with a short how-to, Back, Pause, Next and a buzz at every change; alerts on the lock screen work with the screen off. Skip warm-up is always one tap (and the back button skips it).
@@ -35,7 +35,7 @@ Build 38 · ready to upload · added on 31 Dec at your request. Includes everyth
 
 ## 1.5.0 (your plan, your kit, your cardio)
 
-Build 36 · ready to upload to closed testing. Added on 31 Dec at your request after 1.4.0. Includes everything in 1.4.0 and 1.3.0, so it can go to Play on its own. After this, back to bug fixes only.
+Build 36 · ✅ approved in closed testing. Added on 31 Dec at your request after 1.4.0. Includes everything in 1.4.0 and 1.3.0, so it can go to Play on its own. After this, back to bug fixes only.
 
 **Plan builder**
 - **Sign-up builds a plan for you:** pick a goal (lose fat and keep muscle, build muscle, get stronger, fitness and endurance, or general health), 2–6 days a week, where you train (full gym, home with dumbbells, home with kettlebells, or bodyweight and bands), 30–75 minutes, and cardio (none, Zone 2, HIIT or both). A preview shows every day and exercise before you start. The ready-made plans are still there.

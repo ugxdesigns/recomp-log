@@ -10,8 +10,8 @@ This folder records every version and every build of Recomp Log. Each entry give
 
 | Version | Build to use | Branch | Play Store | Release notes |
 |---|---|---|---|---|
-| **1.6.0** (warm up, make it yours) | **38** | `release/1.6.0` (after release) | Not uploaded yet | [release-notes-1.6.0.txt](../store/listing/release-notes-1.6.0.txt) (if 1.5.0 went out) or [-full](../store/listing/release-notes-1.6.0-full.txt) (if not) |
-| **1.5.0** (your plan, your kit, your cardio) | 36 | `release/1.5.0` (after release) | Not uploaded yet | [release-notes-1.5.0.txt](../store/listing/release-notes-1.5.0.txt) |
+| **1.6.0** (warm up, make it yours) | **38** | `release/1.6.0` (after release) | Uploaded to closed testing, in review (1 Jan 2027) | [release-notes-1.6.0.txt](../store/listing/release-notes-1.6.0.txt) |
+| **1.5.0** (your plan, your kit, your cardio) | 36 | `release/1.5.0` (after release) | ✅ Approved in closed testing, with the Health Connect declaration (weight, body fat, heart rate) | [release-notes-1.5.0.txt](../store/listing/release-notes-1.5.0.txt) |
 | **1.4.0** (feels good, brings you back) | 31 | — | Not uploaded; 1.5.0 includes all of it | [release-notes-1.4.0.txt](../store/listing/release-notes-1.4.0.txt) |
 | **1.3.0** (smoother start, smarter workouts) | 30 | — | Not uploaded; 1.4.0 includes all of it | [release-notes-1.3.0.txt](../store/listing/release-notes-1.3.0.txt) |
 | **1.2.0** (easier for new users) | 20 | `release/1.2.0` (after release) | Not uploaded yet | [release-notes-1.2.0.txt](../store/listing/release-notes-1.2.0.txt) |
