@@ -1071,3 +1071,6 @@ details[data-acc="xfer"] .filebtn { display: flex; align-items: center; justify-
 .ht-dots button[aria-selected="true"]::after { background: var(--ink); border-color: var(--ink); }
 .ht-tips { margin: 4px 0 0; padding: 10px 14px 10px 30px; background: var(--accent-wash); border-radius: 12px; font-size: 14.5px; line-height: 1.5; }
 .ht-tips li + li { margin-top: 3px; }
+/* Button pairs: the secondary button is the same size as the main one */
+.ed-actions .btn.ghost { height: 42px; padding: 0 16px; font-size: 15px; color: var(--ink); border-width: 1.5px; }
+.bp-btns .btn.big { height: 52px; }

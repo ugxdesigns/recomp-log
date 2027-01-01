@@ -1,10 +1,10 @@
 // Builds a self-contained preview page of the how-to figures (for review before they go into the app).
 // node scripts/build-howto-preview.mjs  ->  .dev/howto-preview.html
 import fs from 'fs';
-const js = ['figure', 'moves', 'grips'].map(f => fs.readFileSync('src/js/howto/' + f + '.js', 'utf8')).join('\n');
+const js = ['figure', 'moves', 'moves2', 'grips'].map(f => fs.readFileSync('src/js/howto/' + f + '.js', 'utf8')).join('\n');
 const html = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Recomp Log · How-to figures (batch 1)</title>
+<title>Recomp Log · How-to figures</title>
 <style>
 :root{--bg:#f4f5f7;--card:#fff;--ink:#1d2127;--mut:#5d6470;--line:#e3e5e9;--chip:#eef0f3;--ac:#1f56c3}
 :root.dark{--bg:#121316;--card:#1f1f1f;--ink:#ececec;--mut:#a3a8b0;--line:#2f3136;--chip:#2a2c31}
@@ -33,7 +33,7 @@ main{max-width:980px;margin:0 auto;padding:8px 16px 40px}
 h2{font-size:14px;color:var(--mut);font-weight:600;margin:18px 0 8px}
 svg{display:block;width:100%;height:auto}
 </style></head><body>
-<header><h1>How-to figures · batch 1</h1><p class="sub">40 exercises. Tap one to open its card: motion, then grip. Colour follows the app theme.</p>
+<header><h1>How-to figures · all exercises</h1><p class="sub">Every exercise in the library. Tap one to open its card: motion, then grip. Colour follows the app theme.</p>
 <div class="bar" id="sws"></div></header>
 <main>
 <section class="detail" aria-live="polite">
@@ -50,14 +50,14 @@ svg{display:block;width:100%;height:auto}
 const TH={Blue:['#1f56c3','#7ea4ff'],Indigo:['#2c4a78','#a9c0e4'],Burgundy:['#8c1d3a','#f3a0b7'],Orange:['#a94405','#ffa970'],Emerald:['#0f7a55','#62d6a6'],Black:['#1d1d1f','#f2f2f2']};
 let theme='Blue',dark=matchMedia('(prefers-color-scheme: dark)').matches,cur=0,stop=null,slide=1;
 const M=HowToMoves,keys=Object.keys(M),F=HowToFigure,G=HowToGrip;
-const GROUPS=[['Chest',0,6],['Back',6,15],['Shoulders',15,18],['Arms',18,24],['Legs',24,37],['Core',37,40]];
+
 const opts=()=>({accent:TH[theme][dark?1:0],dark});
 const NSv='http://www.w3.org/2000/svg';
-function tiles(){const host=document.getElementById('groups');host.innerHTML='';GROUPS.forEach(([g,a,b])=>{const h=document.createElement('h2');h.textContent=g;host.appendChild(h);const grid=document.createElement('div');grid.className='grid';host.appendChild(grid);keys.slice(a,b).forEach((k,i)=>{const idx=a+i,bt=document.createElement('button');bt.type='button';bt.className='tile';bt.dataset.i=idx;const s=document.createElementNS(NSv,'svg');bt.appendChild(s);grid.appendChild(bt);F.render(s,M[k],1,Object.assign(opts(),{ghosts:false}));const sp=document.createElement('span');sp.textContent=M[k].name;bt.appendChild(sp);const sm=document.createElement('small');sm.textContent=M[k].view==='front'?'Front view':'Side view';bt.appendChild(sm);bt.onclick=()=>{open(idx);window.scrollTo({top:0,behavior:'smooth'})}})})}
+function tiles(){const host=document.getElementById('groups');host.innerHTML='';[['Batch 1',0,40],['Batches 2–4',40,keys.length]].forEach(([g,a,b])=>{const h=document.createElement('h2');h.textContent=g+' ('+(b-a)+')';host.appendChild(h);const grid=document.createElement('div');grid.className='grid';host.appendChild(grid);keys.slice(a,b).forEach((k,i)=>{const idx=a+i,bt=document.createElement('button');bt.type='button';bt.className='tile';bt.dataset.i=idx;const s=document.createElementNS(NSv,'svg');bt.appendChild(s);grid.appendChild(bt);F.render(s,M[k],1,Object.assign(opts(),{ghosts:false}));const sp=document.createElement('span');sp.textContent=M[k].name;bt.appendChild(sp);const sm=document.createElement('small');sm.textContent=M[k].viewName||(M[k].view==='front'?'Front view':'Side view');bt.appendChild(sm);bt.onclick=()=>{open(idx);window.scrollTo({top:0,behavior:'smooth'})}})})}
 function open(i){cur=(i+keys.length)%keys.length;const mv=M[keys[cur]];document.getElementById('name').textContent='How to · '+mv.name;if(stop)stop();
 stop=F.play(document.getElementById('fig'),mv,opts(),c=>{document.getElementById('cue').textContent=c});
 const ac=TH[theme][dark?1:0];document.getElementById('mus').innerHTML=(mv.mus.primary||[]).map(m=>'<span class="chip"><span class="dot" style="background:'+ac+';opacity:.7"></span>'+F.MUSCLE_NAMES[m]+'</span>').join('')+(mv.mus.secondary||[]).map(m=>'<span class="chip"><span class="dot" style="background:'+ac+';opacity:.3"></span>'+F.MUSCLE_NAMES[m]+'</span>').join('');
-const ch=G.draw(document.getElementById('grip'),mv.grip,opts());document.getElementById('gch').innerHTML=ch.map(c=>'<span class="chip">'+c+'</span>').join('');
+document.querySelector('.dots').hidden=!mv.grip;if(!mv.grip&&slide===2)slide=1;if(mv.grip){const ch=G.draw(document.getElementById('grip'),mv.grip,opts());document.getElementById('gch').innerHTML=ch.map(c=>'<span class="chip">'+c+'</span>').join('');}
 document.querySelectorAll('.tile').forEach(t=>t.setAttribute('aria-current',String(+t.dataset.i===cur)));show(slide)}
 function show(n){slide=n;document.getElementById('s1').hidden=n!==1;document.getElementById('s2').hidden=n!==2;document.querySelectorAll('[data-d]').forEach(d=>d.setAttribute('aria-current',String(+d.dataset.d===n)))}
 document.querySelectorAll('[data-d]').forEach(d=>d.onclick=()=>show(+d.dataset.d));

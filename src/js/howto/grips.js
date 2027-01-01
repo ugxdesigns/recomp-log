@@ -8,11 +8,13 @@
     dbForward: ['Palms forward', 'Thumb around'], dbUnder: ['Palms up', 'Thumb around'], dbOver: ['Palms down', 'Thumb around'],
     rope: ['Thumbs up', 'Hold the ends'], goblet: ['Cup the top end', 'Elbows in'], flat: ['Hands flat', 'Under shoulders'],
     forearms: ['Forearms flat', 'Elbows under shoulders'], feet: [], legpad: [],
+    kbHandle: ['Fist round the handle', 'Thumb around'], kbTwo: ['Both hands on the handle', 'Thumbs around'], kbHorns: ['Hands on the horns', 'Bell upside down'], kbRack: ['Handle deep in your palm', 'Wrist straight'],
   };
   function chips(g) {
     const c = (CHIPS[g.k] || []).slice();
-    if (g.k === 'feet') { c.push('Feet ' + (WIDTH[g.w || 'hip'][0]).toLowerCase()); c.push(g.v === 'edge' ? 'Heels off the edge' : 'Toes slightly out'); }
+    if (g.k === 'feet') { c.push('Feet ' + (WIDTH[g.w || 'hip'][0]).toLowerCase()); c.push(g.v === 'edge' ? 'Heels off the edge' : g.v === 'band' ? 'Band stays tight' : 'Toes slightly out'); }
     else if (g.k === 'legpad') { c.push(g.v === 'heel' ? 'Pad above your heels' : 'Pad above your ankles'); c.push('Knee at the pivot'); }
+    else if (g.k === 'flat' && g.w === 'wide') c[1] = 'Wider than shoulders';
     else if (g.w && WIDTH[g.w]) c.push(WIDTH[g.w][0]);
     return c;
   }
@@ -70,6 +72,30 @@
     }
 
     const k = g.k;
+    // Kettlebell: bell, handle, and the hands on it.
+    function bell(cx, cy, up) {
+      if (up) { el('circle', { cx: cx, cy: cy - 30, r: 34, fill: C.eq }); el('path', { d: 'M' + (cx - 30) + ' ' + (cy + 4) + ' Q' + cx + ' ' + (cy + 56) + ' ' + (cx + 30) + ' ' + (cy + 4), fill: 'none', stroke: C.eq, 'stroke-width': 9 }); }
+      else { el('path', { d: 'M' + (cx - 30) + ' ' + (cy + 8) + ' Q' + cx + ' ' + (cy - 44) + ' ' + (cx + 30) + ' ' + (cy + 8), fill: 'none', stroke: C.eq, 'stroke-width': 9 }); el('circle', { cx: cx, cy: cy + 44, r: 36, fill: C.eq }); }
+    }
+    if (k === 'kbHandle' || k === 'kbTwo') {
+      bell(150, 110, false);
+      if (k === 'kbHandle') fist(150, 78, false); else { fist(122, 84, false); fist(178, 84, false); }
+      return chips(g);
+    }
+    if (k === 'kbHorns') {
+      bell(150, 120, true);
+      [-1, 1].forEach(s2 => { el('rect', { x: 150 + s2 * 36 - 18, y: 104, width: 36, height: 48, rx: 14, fill: C.bg, stroke: ink, 'stroke-width': W }); thumb([150 + s2 * 20, 112], [150 + s2 * 30, 136], 11); line([150 + s2 * 38, 152], [150 + s2 * 46, 196], W, ink); });
+      return chips(g);
+    }
+    if (k === 'kbRack') {
+      line([96, 190], [150, 110], 6, ink); line([150, 110], [150, 38], 6, ink);
+      el('circle', { cx: 122, cy: 96, r: 30, fill: C.eq });
+      el('path', { d: 'M136 72 Q150 58 166 74', fill: 'none', stroke: C.eq, 'stroke-width': 8 });
+      el('rect', { x: 136, y: 62, width: 30, height: 40, rx: 12, fill: C.bg, stroke: ink, 'stroke-width': W });
+      thumb([140, 68], [158, 82], 10);
+      line([150, 104], [150, 150], 1.5, C.eq, 1, '3 4');
+      return chips(g);
+    }
     if (k === 'over' || k === 'under') {
       line([30, 52], [190, 52], 14, C.eq);
       (k === 'over' ? backHand : palmHand)(110, 52);
@@ -106,7 +132,7 @@
       el('circle', { cx: 150, cy: 30, r: 11, fill: 'none', stroke: C.ghost, 'stroke-width': W });
       line([108, 52], [192, 52], W, C.ghost);
       [-1, 1].forEach(s => {
-        const x = 150 + s * (k === 'flat' ? 48 : 42);
+        const x = 150 + s * (k === 'flat' ? (g.w === 'wide' ? 72 : 48) : 42);
         line([150 + s * 42, 52], [150 + s * 42, 190], 1.5, C.eq, 1, '3 4');
         if (k === 'flat') {
           el('rect', { x: x - 20, y: 120, width: 40, height: 40, rx: 12, fill: C.bg, stroke: ink, 'stroke-width': W });
@@ -130,6 +156,7 @@
         el('rect', { x: x - 15, y: 80, width: 30, height: 96, rx: 15, fill: C.bg, stroke: ink, 'stroke-width': W }, gg);
         el('circle', { cx: x, cy: 92, r: 5, fill: ac }, gg);
       });
+      if (g.v === 'band') line([150 - half, 160], [150 + half, 160], 5, ac, 0.6);
     } else if (k === 'legpad') {
       const heel = g.v === 'heel';
       el('circle', { cx: 92, cy: 60, r: 7, fill: ac });

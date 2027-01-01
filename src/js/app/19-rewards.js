@@ -172,7 +172,7 @@ function showBadge(list) {
   el.className = 'badge-pop'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Achievement unlocked');
   const b = list[list.length - 1];  // the newest tier first (for example 25 workouts over 10)
   el.innerHTML = '<div class="bp-card"><div class="bp-ic lv' + b.lvl + '" aria-hidden="true">' + b.icon + '</div><p class="bp-eyebrow">Achievement unlocked' + (b.lvl ? ' · ' + LEVEL[b.lvl] : '') + (list.length > 1 ? ' · +' + (list.length - 1) + ' more' : '') + '</p><h3>' + esc(b.name) + '</h3><p class="muted">' + esc(b.how) + '</p>'
-    + '<div class="bp-btns"><button type="button" class="btn" data-bp="ok">Nice</button><button type="button" class="btn ghost" data-bp="all">See all</button></div></div>';
+    + '<div class="bp-btns"><button type="button" class="btn big" data-bp="ok">Nice</button><button type="button" class="btn sec big" data-bp="all">See all</button></div></div>';
   document.body.appendChild(el);
   requestAnimationFrame(() => { el.classList.add('on'); celebrate(el.querySelector('.bp-ic')); });
   const close = () => { el.classList.remove('on'); setTimeout(() => el.remove(), 250); };

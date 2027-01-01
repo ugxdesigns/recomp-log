@@ -37,12 +37,13 @@
     else if (p.foot) { j.P = p.hip; const r = ik(j.P, p.foot, LEN.th, LEN.sh, p.kb || -1); j.K = r[0]; j.A = r[1]; }
     else { j.P = p.hip; j.K = add(j.P, dir(p.th), LEN.th); j.A = add(j.K, dir(p.sh), LEN.sh); }
     j.T = add(j.A, dir(p.ft == null ? 0 : p.ft), LEN.ft);
-    j.S = add(j.P, dir(p.tor), LEN.tor);
-    j.Hd = add(j.S, dir(p.tor + (p.neck || 0)), LEN.head);
+    j.S = add(j.P, dir(p.tor), p.torLen || LEN.tor);
+    j.Hd = add(j.S, dir(p.tor + (p.neck || 0)), p.headLen || LEN.head);
     const ual = p.uaLen || LEN.ua;   // shorter when the upper arm points out of the picture (pressing from the side)
-    if (p.hand && p.faVert) { j.H = p.hand; j.E = [p.hand[0], p.hand[1] + LEN.fa]; }   // forearm straight under the hand (pulldowns)
+    if (p.elbow) { j.E = p.elbow; j.H = p.hand || add(j.E, dir(p.fa), p.faLen || LEN.fa); }
+    else if (p.hand && p.faVert) { j.H = p.hand; j.E = [p.hand[0], p.hand[1] + LEN.fa]; }   // forearm straight under the hand (pulldowns)
     else if (p.hand) { const r = ik(j.S, p.hand, ual, LEN.fa, p.eb || 1); j.E = r[0]; j.H = r[1]; }
-    else { j.E = add(j.S, dir(p.ua), ual); j.H = add(j.E, dir(p.fa), LEN.fa); }
+    else { j.E = add(j.S, dir(p.ua), ual); j.H = add(j.E, dir(p.fa), p.faLen || LEN.fa); }
     if (p.foot2) { const r = ik(j.P, p.foot2, LEN.th, LEN.sh, p.kb2 || -1); j.K2 = r[0]; j.A2 = r[1]; j.T2 = add(j.A2, dir(p.ft2 == null ? 0 : p.ft2), LEN.ft); }
     else if (p.th2 != null) { j.K2 = add(j.P, dir(p.th2), LEN.th); j.A2 = add(j.K2, dir(p.sh2), LEN.sh); j.T2 = add(j.A2, dir(p.ft2 == null ? 0 : p.ft2), LEN.ft); }
     if (p.hand2) { const r = ik(j.S, p.hand2, LEN.ua, LEN.fa, p.eb2 || 1); j.E2 = r[0]; j.H2 = r[1]; }
@@ -51,20 +52,34 @@
     return j;
   }
   // Front view: arms and legs on both sides; torso upright unless p.tor says otherwise.
+  // Front view. tor tilts the whole upper body (side plank, windmill); shoulders and hips turn with it.
+  // Hands (hL, hR) and feet (fL, fR) can be targets (IK); otherwise angles. The right side mirrors the left unless given.
   function frontJoints(p) {
-    const j = {}, P = p.hip, tor = p.tor == null ? -90 : p.tor;
-    const N = add(P, dir(tor), FLEN.tor);
+    const j = {}, P = p.hip, tor = p.tor == null ? -90 : p.tor, cx = P[0];
+    const N = add(P, dir(tor), p.torLen || FLEN.tor);
     j.P = P; j.N = N; j.Hd = add(N, dir(tor), 24);
-    j.SL = [N[0] - FLEN.sw, N[1]]; j.SR = [N[0] + FLEN.sw, N[1]];
-    j.PL = [P[0] - FLEN.hw, P[1]]; j.PR = [P[0] + FLEN.hw, P[1]];
-    j.EL = add(j.SL, dir(p.uaL), FLEN.ua); j.HL = add(j.EL, dir(p.faL), FLEN.fa);
-    const uaR = p.uaR != null ? p.uaR : 180 - p.uaL, faR = p.faR != null ? p.faR : 180 - p.faL;
-    j.ER = add(j.SR, dir(uaR), FLEN.ua); j.HR = add(j.ER, dir(faR), FLEN.fa);
-    const thL = p.thL == null ? 92 : p.thL, shL = p.shL == null ? 91 : p.shL;
-    const thR = p.thR != null ? p.thR : 180 - thL, shR = p.shR != null ? p.shR : 180 - shL;
+    j.SL = add(N, dir(tor - 90), FLEN.sw); j.SR = add(N, dir(tor + 90), FLEN.sw);
+    const ht = p.hipTilt == null ? 0 : p.hipTilt;
+    j.PL = add(P, dir(180 + ht), FLEN.hw); j.PR = add(P, dir(ht), FLEN.hw);
+    const ual = p.uaLen || FLEN.ua, fal = p.faLen || FLEN.fa, mir = q => [2 * cx - q[0], q[1]];
+    const arm = (S, side) => {
+      const h = side === 'L' ? p.hL : (p.hR || (p.hL && !p.noMirror ? mir(p.hL) : null));
+      const e = side === 'L' ? p.eL : (p.eR || (p.eL && !p.noMirror ? mir(p.eL) : null));
+      if (e) return [e, h || add(e, dir(side === 'L' ? p.faL : (p.faR != null ? p.faR : 180 - p.faL)), fal)];
+      if (h) { const r = ik(S, h, ual, fal, side === 'L' ? (p.ebL || 1) : -(p.ebL || 1)); return r; }
+      const ua = side === 'L' ? p.uaL : (p.uaR != null ? p.uaR : 180 - p.uaL), fa = side === 'L' ? p.faL : (p.faR != null ? p.faR : 180 - p.faL);
+      const E = add(S, dir(ua), ual); return [E, add(E, dir(fa), fal)];
+    };
+    let r = arm(j.SL, 'L'); j.EL = r[0]; j.HL = r[1]; r = arm(j.SR, 'R'); j.ER = r[0]; j.HR = r[1];
     const tl = p.thLen || FLEN.th;
-    j.KL = add(j.PL, dir(thL), tl); j.AL = add(j.KL, dir(shL), FLEN.sh);
-    j.KR = add(j.PR, dir(thR), tl); j.AR = add(j.KR, dir(shR), FLEN.sh);
+    const leg = (Pp, side) => {
+      const f = side === 'L' ? p.fL : (p.fR || (p.fL && !p.noMirror ? mir(p.fL) : null));
+      if (f) return ik(Pp, f, tl, FLEN.sh, side === 'L' ? (p.kbL || 1) : -(p.kbL || 1));
+      const th = side === 'L' ? (p.thL == null ? 92 : p.thL) : (p.thR != null ? p.thR : 180 - (p.thL == null ? 92 : p.thL));
+      const sh = side === 'L' ? (p.shL == null ? 91 : p.shL) : (p.shR != null ? p.shR : 180 - (p.shL == null ? 91 : p.shL));
+      const K = add(Pp, dir(th), tl); return [K, add(K, dir(sh), FLEN.sh)];
+    };
+    r = leg(j.PL, 'L'); j.KL = r[0]; j.AL = r[1]; r = leg(j.PR, 'R'); j.KR = r[0]; j.AR = r[1];
     return j;
   }
 
@@ -123,6 +138,12 @@
     quads: j => [['seg', j.PL, j.KL, 0.15, 0.88, 0, 12], ['seg', j.PR, j.KR, 0.15, 0.88, 0, 12]],
     glutes: j => [['dot', j.PL, 10], ['dot', j.PR, 10]],
     calves: j => [['seg', j.KL, j.AL, 0.1, 0.55, 0, 9], ['seg', j.KR, j.AR, 0.1, 0.55, 0, 9]],
+    rearDelt: j => [['dot', j.SL, 8], ['dot', j.SR, 8]],
+    upperBack: j => [['seg', [j.SL[0] + 6, j.SL[1] + 6], [j.SR[0] - 6, j.SR[1] + 6], 0, 1, 0, 10]],
+    obliques: j => [['seg', [j.N[0] - 14, j.N[1] + 34], [j.P[0] - 12, j.P[1] - 6], 0, 1, 0, 9], ['seg', [j.N[0] + 14, j.N[1] + 34], [j.P[0] + 12, j.P[1] - 6], 0, 1, 0, 9]],
+    adductors: j => [['seg', j.PL, j.KL, 0.1, 0.65, 4, 9], ['seg', j.PR, j.KR, 0.1, 0.65, -4, 9]],
+    hams: j => [['seg', j.PL, j.KL, 0.15, 0.88, 0, 10], ['seg', j.PR, j.KR, 0.15, 0.88, 0, 10]],
+    lowerBack: j => [['seg', [j.P[0], j.P[1] - 6], [j.P[0], j.P[1] - 30], 0, 1, 0, 10]],
   };
   function drawMuscles(g, j, m, front, C) {
     const map = front ? FRONT_M : SIDE_M;
@@ -143,6 +164,9 @@
     else if (kind === 'barLight') { g.el('circle', { cx: at[0], cy: at[1], r: o.plate || 14, fill: 'none', stroke: C.eq, 'stroke-width': 3 }); g.el('circle', { cx: at[0], cy: at[1], r: 3.5, fill: C.eq }); }
     else if (kind === 'db') { g.el('circle', { cx: at[0], cy: at[1], r: 9, fill: 'none', stroke: C.eq, 'stroke-width': 3 }); g.el('circle', { cx: at[0], cy: at[1], r: 3, fill: C.eq }); }
     else if (kind === 'dbSide') { const a = rad(o.ang || 0), c = Math.cos(a), s = Math.sin(a); g.line([at[0] - c * 11, at[1] - s * 11], [at[0] + c * 11, at[1] + s * 11], 4, C.eq); [-1, 1].forEach(k => g.line([at[0] + k * c * 12 - s * 7, at[1] + k * s * 12 + c * 7], [at[0] + k * c * 12 + s * 7, at[1] + k * s * 12 - c * 7], 7, C.eq)); }
+    else if (kind === 'kb') { g.el('path', { d: 'M' + (at[0] - 7) + ' ' + (at[1] + 4) + ' Q' + at[0] + ' ' + (at[1] - 8) + ' ' + (at[0] + 7) + ' ' + (at[1] + 4), fill: 'none', stroke: C.eq, 'stroke-width': 3 }); g.el('circle', { cx: at[0], cy: at[1] + 14, r: 11, fill: C.eq }); }
+    else if (kind === 'kbRack') { g.el('circle', { cx: at[0] + (o.dx == null ? -8 : o.dx), cy: at[1] + 6, r: 10, fill: C.eq }); }
+    else if (kind === 'wheel') { g.el('circle', { cx: at[0], cy: at[1] + 9, r: 12, fill: 'none', stroke: C.eq, 'stroke-width': 4 }); g.el('circle', { cx: at[0], cy: at[1] + 9, r: 3, fill: C.eq }); }
     else if (kind === 'handle') { g.line([at[0] - 8, at[1]], [at[0] + 8, at[1]], 4, C.eq); }
     else if (kind === 'grip') { g.el('circle', { cx: at[0], cy: at[1], r: 4, fill: 'none', stroke: C.eq, 'stroke-width': 2.5 }); }
   }
@@ -156,12 +180,16 @@
     roller: (g, C, a) => g.el('circle', { cx: a.x, cy: a.y, r: a.r || 8, fill: C.pad }),
     pulley: (g, C, a) => g.el('circle', { cx: a.x, cy: a.y, r: 6, fill: 'none', stroke: C.eq, 'stroke-width': 2.5 }),
     bar: (g, C, a) => { g.line([a.x0, a.y], [a.x1, a.y], 5, C.eq); },
+    ellipse: (g, C, a) => g.el('ellipse', { cx: a.cx, cy: a.cy, rx: a.rx, ry: a.ry, fill: 'none', stroke: C.eq, 'stroke-width': 2, 'stroke-dasharray': a.dash || '' }),
+    wave: (g, C, a) => { let d = 'M' + a.x0 + ' ' + a.y; const n = a.n || 4, w = (a.x1 - a.x0) / n; for (let i = 0; i < n; i++) d += ' q' + (w / 2) + ' ' + (i % 2 ? a.h : -a.h) + ' ' + w + ' 0'; g.el('path', { d: d, fill: 'none', stroke: C.eq, 'stroke-width': 4, 'stroke-linecap': 'round' }); },
+    water: (g, C, a) => { let d = 'M20 ' + a.y; for (let i = 0; i < 13; i++) d += ' q10 -5 20 0'; g.el('path', { d: d, fill: 'none', stroke: C.eq, 'stroke-width': 2 }); },
   };
   // Cable from a pulley to a joint (set per exercise).
   function cable(g, from, to, C) { g.line(from, to, 1.5, C.eq); }
   function drawAttached(g, at, C, pts, j) {
     (at || []).forEach(a => {
       if (a.cable) { const to = pts(a.to || 'H', j); cable(g, a.cable, to, C); }
+      if (a.band) { const p0 = j[a.band[0]], p1 = j[a.band[1]]; if (p0 && p1) g.line(p0, p1, 3, C.ac, 0.55); }
       if (a.w) { const p = pts(a.at || 'H', j), off = a.off || [0, 0]; weight(g, [p[0] + off[0], p[1] + off[1]], a.w, C, a.rel ? Object.assign({}, a, { ang: j[a.rel] + (a.ang || 0) }) : a); }
       if (a.padN) { const p0 = j[a.seg[0]], p1 = j[a.seg[1]], ab = along(p0, p1, a.t, a.t, a.padN); g.el('circle', { cx: ab[0][0], cy: ab[0][1], r: a.r || 8, fill: C.pad }); }
       if (a.pad) { const p = pts(a.at, j), off = a.off || [0, 0]; g.el('circle', { cx: p[0] + off[0], cy: p[1] + off[1], r: a.r || 8, fill: C.pad }); }
@@ -206,7 +234,12 @@
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     svg.setAttribute('viewBox', (!o._fitting && mv._fit) || mv.vb || '0 0 300 290');
     const front = mv.view === 'front', J = front ? frontJoints : sideJoints;
-    const P = mixPose(mv.a, mv.b, t), j = J(P), j0 = J(mv.a), j1 = J(mv.b);
+    const j0 = J(mv.a), j1 = J(mv.b);
+    // Same kind of pose at both ends (angles or targets): blend the pose. Different kinds: blend the joints.
+    const ks = o => Object.keys(o).filter(k => o[k] != null).sort().join();
+    let j;
+    if (ks(mv.a) === ks(mv.b)) j = J(mixPose(mv.a, mv.b, t));
+    else { j = {}; Object.keys(j0).forEach(k => { const v = j0[k], w = j1[k]; j[k] = Array.isArray(v) && Array.isArray(w) ? [lerp(v[0], w[0], t), lerp(v[1], w[1], t)] : (t < 0.5 ? v : w); }); }
     (mv.props || []).forEach(p => PROPS[p[0]] && PROPS[p[0]](g, C, p[1] || {}));
     if (o.ghosts !== false) {
       [j0, j1].forEach(q => { drawAttached(g, mv.at, Object.assign({}, C, { eq: C.ghost, pad: C.ghost }), pick, q); (front ? drawFront : drawSide)(g, q, C, true); });

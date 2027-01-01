@@ -16,7 +16,7 @@ The full list of builds (date, commit, result, download link) is in [`releases/R
 
 ## 1.7.0 (test build: how to, bring your history, quicker start)
 
-Build 46 · for testing on your phone only, not for Play until after production. Includes everything in 1.6.0.
+Build 47 · for testing on your phone only, not for Play until after production. Includes everything in 1.6.0.
 
 - **Form tips (“How to”):** 2–3 short cues for all 164 exercises (e.g. lat pulldown: thighs under the pads, pull to your upper chest, let the bar rise all the way). Custom exercises get cues by movement (anything with “squat”, “row”, “curl”…).
   - Not shown to everyone: Profile → Form tips: **Open on new** (cues open the first time you do an exercise), **Button only** (default: a small How to button, closed) or **Off**. Sign-up sets it from your experience.
@@ -48,6 +48,8 @@ Build 46 · for testing on your phone only, not for Play until after production.
   - **Alerts on time, sound and buzz:** background alerts are fired by the app itself at the exact second (the phone stays awake only until the last one), so they no longer depend on Android’s “exact alarms” setting, which made them late. New “Workout alerts” channel with sound and a double buzz. Buzzing in the app works now (the vibrate permission was missing). Coming back to the app after an alert no longer beeps or buzzes a second time, late.
 - **How to, with a moving figure (build 46):** the How to button on an exercise now opens an overlay over the workout: a faceless line figure doing one rep (start to end, with both shown faintly), the worked muscles shaded in your theme colour and named underneath, and the cue for each part of the rep. Swipe left (or the second dot) for the grip: your hand on the bar or dumbbell with the thumb in colour, hand width against your shoulders, or foot and pad placement, with 2–3 word labels. The short tips stay underneath. Close with ×, tapping outside, swiping down or back; a running rest shows its time at the top. First 40 exercises have figures (the common lifts); others show the tips only, and more figures come in batches. Drawn in code (`src/js/howto/`), no images, works offline and in dark mode.
   - Lat pulldown corrected after review: sit tall and lean back a little, bar in front of the face to the upper chest, forearms vertical.
+- **Every exercise has a figure now (build 47):** all 159 in the library, not just the first 40: machines, kettlebells (with kettlebell grips: handle, both hands, horns, rack), bands (the band drawn in colour), bodyweight and core moves (side plank and windmill from the front, tilting), and cardio (walk, run, treadmill, bike, rower, stair climber, elliptical, ski erg, jump rope, swimming, battle ropes, high knees). Cardio and a few bodyweight moves have no grip slide, so the overlay shows just the motion and the tips. Intervals use the same figure as their machine.
+- **Button pairs the same size:** on the achievement pop-up, “See all” is now the same size as “Nice”, and the same for the paired buttons in Plan and Export and import.
 - **When releasing 1.7.0:** change the privacy policy’s Health Connect path from “Body → Health Connect” to “Profile → Your data → Health Connect”, and mention heart rate is there too.
 
 ## 1.6.0 (warm up, make it yours)

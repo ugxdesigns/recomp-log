@@ -29,8 +29,8 @@ function openHowTo(exId) {
     HT.stop = F.play($('#ht-svg'), mv, o, c => { $('#ht-cue').textContent = c; });
     $('#ht-mus').innerHTML = (mv.mus.primary || []).map(m => '<span class="ht-chip"><i style="opacity:.75"></i>' + esc(F.MUSCLE_NAMES[m] || m) + '</span>').join('')
       + (mv.mus.secondary || []).map(m => '<span class="ht-chip"><i style="opacity:.3"></i>' + esc(F.MUSCLE_NAMES[m] || m) + '</span>').join('');
-    const ch = G.draw($('#ht-grip'), mv.grip, o);
-    $('#ht-gch').innerHTML = ch.map(c => '<span class="ht-chip">' + esc(c) + '</span>').join('');
+    const hasGrip = !!mv.grip; $('#ht-fig').querySelector('.ht-dots').hidden = !hasGrip;
+    if (hasGrip) { const ch = G.draw($('#ht-grip'), mv.grip, o); $('#ht-gch').innerHTML = ch.map(c => '<span class="ht-chip">' + esc(c) + '</span>').join(''); }
     htSlide(1);
   }
   $('#ht-tips').innerHTML = tips ? '<ul class="ht-tips">' + tips.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '';
@@ -54,13 +54,13 @@ function bindHowTo() {
     if (e.target.closest('[data-ht-close]')) { closeHowTo(); return; }
     const d = e.target.closest('[data-ht-d]'); if (d) htSlide(+d.dataset.htD);
   });
-  document.addEventListener('keydown', e => { if (!howToOpen()) return; if (e.key === 'Escape') closeHowTo(); else if (e.key === 'ArrowRight' && !$('#ht-fig').hidden) htSlide(2); else if (e.key === 'ArrowLeft' && !$('#ht-fig').hidden) htSlide(1); });
+  document.addEventListener('keydown', e => { if (!howToOpen()) return; if (e.key === 'Escape') closeHowTo(); else if (e.key === 'ArrowRight' && !$('#ht-fig').hidden && !$('#ht-fig .ht-dots').hidden) htSlide(2); else if (e.key === 'ArrowLeft' && !$('#ht-fig').hidden) htSlide(1); });
   // Swipe: left / right between motion and grip, down to close.
   const panel = sh.querySelector('.sheet-panel'); let t0 = null;
   panel.addEventListener('touchstart', e => { const t = e.touches[0]; t0 = { x: t.clientX, y: t.clientY, top: panel.scrollTop }; }, { passive: true });
   panel.addEventListener('touchend', e => {
     if (!t0) return; const t = e.changedTouches[0], dx = t.clientX - t0.x, dy = t.clientY - t0.y;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) && !$('#ht-fig').hidden) htSlide(dx < 0 ? 2 : 1);
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) && !$('#ht-fig').hidden && !$('#ht-fig .ht-dots').hidden) htSlide(dx < 0 ? 2 : 1);
     else if (dy > 80 && Math.abs(dy) > Math.abs(dx) && t0.top <= 0) closeHowTo();
     t0 = null;
   });
