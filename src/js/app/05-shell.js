@@ -42,7 +42,7 @@ function bindShell() {
   bindPlanEditor();
   bindLibrary();
   bindHistory();
-  bindTimer(); bindLightDay(); bindRate(); bindApp(); bindAuth(); bindZones(); bindIntervals(); bindPlanBuilder(); bindWarmup(); bindColours();
+  bindTimer(); bindLightDay(); bindRate(); bindApp(); bindAuth(); bindZones(); bindIntervals(); bindPlanBuilder(); bindWarmup(); bindColours(); bindCues(); bindTransfer();
   const topEl = $('#top');
   window.addEventListener('scroll', () => {
     const y = window.scrollY, on = topEl.classList.contains('scrolled');
@@ -139,7 +139,10 @@ function renderHeader() {
   const cur = latest ? rollingAvg(ws, latest.date, 7) : null;
   const w = kg => String(Math.round(showW(kg) * 100) / 100);
   let label = '', right = '', pct = 0;
-  if (G.direction === 'maintain' || G.goalWeight == null || G.startWeight == null) {
+  if (G.startWeight == null && !latest) {
+    label = '<button type="button" class="linklike" data-go="body"><b>Add your weight</b></button> to track your goal';
+    const done = Math.min(tw, Math.max(0, wk)); right = 'Week ' + done + ' of ' + tw; pct = done / tw;
+  } else if (G.direction === 'maintain' || G.goalWeight == null || G.startWeight == null) {
     label = '<b>Maintain' + (G.startWeight ? ' ' + w(G.startWeight) + ' ' + u : '') + '</b>, get stronger by ' + fmtDate(G.end);
     const done = Math.min(tw, Math.max(0, wk)); right = 'Week ' + done + ' of ' + tw; pct = done / tw;
   } else {

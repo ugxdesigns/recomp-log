@@ -1,0 +1,15 @@
+Date;Workout Name;Duration;Exercise Name;Set Order;Weight;Reps;Distance;Seconds;Notes;Workout Notes;RPE
+2025-03-03 18:02:11;Push A;1h 5m;Bench Press (Barbell);W;40;10;0;0;;;
+2025-03-03 18:02:11;Push A;1h 5m;Bench Press (Barbell);1;70;6;0;0;;;
+2025-03-03 18:02:11;Push A;1h 5m;Bench Press (Barbell);2;70;6;0;0;;;
+2025-03-03 18:02:11;Push A;1h 5m;Bench Press (Barbell);3;70;5;0;0;;;
+2025-03-03 18:02:11;Push A;1h 5m;Lateral Raise (Dumbbell);1;10;12;0;0;;;
+2025-03-03 18:02:11;Push A;1h 5m;Lateral Raise (Dumbbell);2;10;11;0;0;;;
+2025-03-03 18:02:11;Push A;1h 5m;Zercher Carry Thing (Barbell);1;40;8;0;0;;;
+2025-03-05 18:10:00;Legs;58m;Squat (Barbell);1;90;5;0;0;;;
+2025-03-05 18:10:00;Legs;58m;Squat (Barbell);2;90;5;0;0;;;
+2025-03-05 18:10:00;Legs;58m;Plank;1;0;0;0;60;;;
+2025-03-05 18:10:00;Legs;58m;Running;1;0;0;3.2;1200;;;
+2025-03-07 07:30:00;Pull;50m;Lat Pulldown (Cable);1;55;10;0;0;;;
+2025-03-07 07:30:00;Pull;50m;Pull Up (Assisted);1;25;8;0;0;;;
+2025-03-07 07:30:00;Pull;50m;Rest Timer;;;;;90;;;

@@ -14,6 +14,19 @@ The full list of builds (date, commit, result, download link) is in [`releases/R
 
 ---
 
+## 1.7.0 (test build: how to, bring your history, quicker start)
+
+Build pending · for testing on your phone only, not for Play until after production. Includes everything in 1.6.0.
+
+- **Form tips (“How to”):** 2–3 short cues for all 164 exercises (e.g. lat pulldown: thighs under the pads, pull to your upper chest, let the bar rise all the way). Custom exercises get cues by movement (anything with “squat”, “row”, “curl”…).
+  - Not shown to everyone: Profile → Form tips: **Open on new** (cues open the first time you do an exercise), **Button only** (default: a small How to button, closed) or **Off**. Sign-up sets it from your experience.
+- **Export and import** (Profile → Export and import):
+  - **Export workouts** and **Export weigh-ins** as CSV files for a spreadsheet.
+  - **Bring in workouts** from a **Strong** or **Hevy** export, or a Recomp Log CSV. Shows what it found first (workouts, dates, how each exercise matches: yours, from the library, or new) and asks kg or lb when the file doesn’t say. Warm-up sets and rest timers are left out; days you already logged are skipped, so importing twice adds nothing. Imported workouts show in Progress, in each exercise’s history, and feed your suggestions.
+- **Shorter sign-up in three steps:** 1) goal and lifting experience, 2) your plan (with a ready-made plan tucked under “Or pick a ready-made plan”), 3) name, kg or lb and weight, all optional. Goal weight and dates are set later in Profile; Today asks for your weight if you skipped it, and your first weigh-in becomes the starting weight.
+- **History opens for past and imported exercises too**, with the year on older workouts.
+- 131 screen tests (sign-up, form tips, export, Strong and Hevy imports added).
+
 ## 1.6.0 (warm up, make it yours)
 
 Build 38 · uploaded to closed testing, in review (1 Jan 2027) · added on 31 Dec at your request. Includes everything in 1.5.0, so it can go to Play on its own whether or not 1.5.0 was uploaded. After this, back to bug fixes only.

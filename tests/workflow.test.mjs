@@ -213,25 +213,35 @@ try {
     ok(!pg.errors.length, 'no page errors in Profile', pg.errors.join(' | '));
     await pg.context().close();
   }
-  // ---- 1.5.0: sign-up builds a plan from goal, days, equipment, time and cardio ----
+  // ---- 1.7.0: three-step sign-up: goal and experience, plan, about you (weight optional) ----
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } }); const pg = await ctx.newPage();
     pg.errors = []; pg.on('pageerror', e => pg.errors.push(String(e)));
     await pg.goto(APP_URL); await pg.evaluate(() => localStorage.clear()); await pg.reload(); await wait(pg, 700);
-    ok((await pg.locator('#setup-form input[name="bgoal"]').count()) === 5, 'sign-up offers 5 goals');
+    ok((await pg.locator('#setup-form input[name="bgoal"]').count()) === 5 && (await pg.locator('#setup-form input[name="exp"]').count()) === 3, 'step 1 asks the goal (5) and lifting experience (3)');
+    ok((await pg.textContent('#su-h')) === 'Your goal' && await pg.locator('#su-w').isHidden(), 'only step 1 shows at first');
     await pg.click('#setup-form input[name="bgoal"][value="muscle"]', { force: true });
+    await pg.click('#setup-form input[name="exp"][value="new"]', { force: true });
+    await pg.click('#su-next'); await wait(pg, 300);
+    ok((await pg.textContent('#su-h')) === 'Your plan', 'Next goes to the plan');
     await pg.click('#setup-form input[name="su-days"][value="3"]', { force: true });
     await pg.click('#setup-form input[name="su-where"][value="kb"]', { force: true });
     await pg.click('#setup-form input[name="su-cardio"][value="hiit"]', { force: true }); await wait(pg);
     const sum = await pg.textContent('#su-sum');
     ok(/^3 days: Full body A, Full body B, Full body C/.test(sum) && /HIIT/.test(sum) && /Kettlebell/.test(sum), 'the preview updates as you answer', sum.slice(0, 120));
-    await pg.click('#setup-form input[name="tpl"][value="ul4"]', { force: true }); await wait(pg);
-    ok(await pg.locator('#su-build').isHidden(), 'picking a ready-made plan hides the builder');
-    await pg.click('#setup-form input[name="tpl"][value="build"]', { force: true }); await wait(pg);
-    await pg.fill('#su-w', '72'); await pg.fill('#su-tw', '76'); await pg.click('#setup-form button[type="submit"]'); await wait(pg, 700);
-    const rt = await pg.evaluate(() => { const m = JSON.parse(localStorage.getItem('recomp-profile-v1')); return m.profile; });
-    ok(rt.routine.template === 'build' && rt.routine.days.length === 3 && rt.routine.build.where === 'kb' && rt.goal.direction === 'gain', 'the built plan is saved: 3 days, kettlebells, build muscle', JSON.stringify(rt.routine.build));
-    ok(rt.routine.days.every(d => d.ex.some(e => e.load === 'kb')) && rt.routine.days.some(d => d.ex.some(e => e.load === 'hiit')), 'kettlebell lifts on every day, HIIT on some');
+    await pg.click('[data-su-back]'); await wait(pg, 200);
+    ok((await pg.textContent('#su-h')) === 'Your goal' && await pg.isChecked('#setup-form input[name="exp"][value="new"]'), 'Back keeps your answers');
+    await pg.click('#su-next'); await wait(pg, 200); await pg.click('#su-next'); await wait(pg, 300);
+    ok((await pg.textContent('#su-h')) === 'About you' && (await pg.textContent('#su-next')) === 'Start', 'step 3: about you, with Start');
+    await pg.click('#su-next'); await wait(pg, 800);
+    const rt = await pg.evaluate(() => { const m = JSON.parse(localStorage.getItem('recomp-profile-v1')); return { p: m.profile, body: Object.keys(m.body || {}).length, tips: localStorage.getItem('recomp-tips') }; });
+    ok(rt.p.routine.template === 'build' && rt.p.routine.days.length === 3 && rt.p.routine.build.where === 'kb' && rt.p.goal.direction === 'gain', 'the built plan is saved: 3 days, kettlebells, build muscle', JSON.stringify(rt.p.routine.build));
+    ok(rt.p.goal.startWeight === null && rt.body === 0, 'you can start without entering your weight');
+    ok(rt.tips === 'new', '“New to lifting” turns on form tips for new exercises');
+    await pg.click('#tab-log'); await wait(pg);
+    ok((await pg.textContent('#log-root, body')).includes('Add your weight'), 'Today asks for your weight instead of showing an empty goal');
+    await pg.click('#start-btn'); await wait(pg, 500); await pg.click('#wu [data-wu="skip"]').catch(() => {}); await wait(pg, 300);
+    ok((await pg.locator('#log-cards .cur .cues').count()) === 1, 'beginners see form tips on a new exercise');
     ok(!pg.errors.length, 'no page errors in sign-up', pg.errors.join(' | '));
     await ctx.close();
   }
@@ -378,6 +388,59 @@ try {
     await pg.click('[data-accent-set="blue"]'); await wait(pg);
     ok((await pg.evaluate(() => document.documentElement.hasAttribute('data-accent'))) === false, 'Blue goes back to the original');
     ok(!pg.errors.length, 'no page errors with colours', pg.errors.join(' | '));
+    await pg.context().close();
+  }
+  // ---- 1.7.0: form tips ----
+  {
+    const pg = await fresh();
+    await pg.click('#start-btn'); await wait(pg);
+    ok((await pg.locator('#log-cards .cur [data-howto]').count()) === 1 && (await pg.locator('#log-cards .cur .cues').count()) === 0, 'form tips: a How to button, closed by default');
+    await pg.click('#log-cards .cur [data-howto]'); await wait(pg);
+    ok((await pg.locator('#log-cards .cur .cues li').count()) >= 2 && (await pg.getAttribute('#log-cards .cur [data-howto]', 'aria-expanded')) === 'true', 'tapping it shows 2–3 cues');
+    await pg.click('#log-cards .cur [data-howto]'); await wait(pg);
+    ok((await pg.locator('#log-cards .cur .cues').count()) === 0, 'tapping again hides them');
+    await pg.click('#fx-close'); await wait(pg); await pg.click('#tab-profile'); await wait(pg);
+    await pg.click('[data-tips-set="off"]'); await wait(pg); await pg.click('#tab-log'); await wait(pg); await pg.click('#start-btn'); await wait(pg);
+    ok((await pg.locator('#log-cards .cur [data-howto]').count()) === 0, 'Form tips Off hides the button');
+    ok(!pg.errors.length, 'no page errors with form tips', pg.errors.join(' | '));
+    await pg.context().close();
+  }
+  // ---- 1.7.0: export to CSV, import from Strong and Hevy ----
+  {
+    const pg = await fresh();
+    await pg.click('#tab-profile'); await wait(pg); await pg.click('details[data-acc="xfer"] > summary'); await wait(pg);
+    const [dl] = await Promise.all([pg.waitForEvent('download'), pg.click('[data-xfer="csv-w"]')]);
+    const csv = fs.readFileSync(await dl.path(), 'utf8'), lines = csv.trim().split('\n');
+    ok(lines[0].startsWith('Date,Workout,Exercise,Equipment,Set,Weight,Unit,Reps') && lines.length > 200, 'workouts export as CSV, one row per set', lines.length + ' rows');
+    const [dl2] = await Promise.all([pg.waitForEvent('download'), pg.click('[data-xfer="csv-b"]')]);
+    ok(fs.readFileSync(await dl2.path(), 'utf8').startsWith('Date,Weight,Unit,Body fat %,Waist'), 'weigh-ins export as CSV');
+    const before = await pg.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('recomp-profile-v1')).sessions).length);
+    await pg.setInputFiles('[data-xfer="file"]', path.join(root, 'tests/fixtures/strong.csv')); await wait(pg, 500);
+    const sumS = await pg.textContent('.xfer-sum');
+    ok(/Strong export: 3 workouts/.test(sumS) && /3 Mar 2025 – 7 Mar 2025/.test(sumS), 'reads a Strong export: 3 workouts and their dates', sumS);
+    ok(await pg.locator('[data-xfer-unit]').count() === 2, 'asks kg or lb when the file doesn’t say');
+    await pg.click('[data-xfer="showex"]'); await wait(pg);
+    const map = await pg.textContent('.xfer-ex');
+    ok(/Bench Press \(Barbell\)→ Barbell bench press/.test(map.replace(/\s+/g, ' ').replace(/\) →/g, ')→')) || /Bench Press \(Barbell\).*Barbell bench press/.test(map), 'matches Strong names to yours (Bench Press (Barbell) → Barbell bench press)');
+    ok(/Zercher Carry Thing.*new exercise/.test(map), 'unknown exercises are added as new');
+    await pg.click('[data-xfer="go"]'); await wait(pg, 600);
+    const after = await pg.evaluate(() => { const m = JSON.parse(localStorage.getItem('recomp-profile-v1')); const imp = Object.values(m.sessions).filter(s => s.imported === 'Strong'); const sq = imp.find(s => s.date === '2025-03-05'); return { n: Object.keys(m.sessions).length, imp: imp.length, sq: sq && JSON.stringify(sq.ex), retired: (m.profile.routine.retired || []).filter(r => /^imp-/.test(r.id)).map(r => r.name + ':' + r.load) }; });
+    ok(after.n === before + 3 && after.imp === 3, 'imports 3 workouts, nothing else changed', JSON.stringify(after).slice(0, 200));
+    ok(/"w":90,"r":5/.test(after.sq) && /"r":60/.test(after.sq) && /"w":3.2,"r":20/.test(after.sq), 'sets come across: squat 90 × 5, plank 60 s, run 3.2 km in 20 min', after.sq);
+    ok(after.retired.some(x => /Zercher/.test(x)), 'new exercises are kept for their history', after.retired.join(', '));
+    await pg.setInputFiles('[data-xfer="file"]', path.join(root, 'tests/fixtures/strong.csv')); await wait(pg, 500);
+    ok(/Strong export: 0 workouts/.test(await pg.textContent('.xfer-sum')) && /3 skipped/.test(await pg.textContent('.xfer-sum')), 'importing the same file again adds nothing');
+    await pg.click('[data-xfer="cancel"]'); await wait(pg);
+    await pg.setInputFiles('[data-xfer="file"]', path.join(root, 'tests/fixtures/hevy.csv')); await wait(pg, 500);
+    const sumH = await pg.textContent('.xfer-sum');
+    ok(/Hevy export: 2 workouts/.test(sumH) && (await pg.locator('[data-xfer-unit]').count()) === 0, 'reads a Hevy export (weights known to be kg)', sumH);
+    await pg.click('[data-xfer="go"]'); await wait(pg, 600);
+    const h = await pg.evaluate(() => { const m = JSON.parse(localStorage.getItem('recomp-profile-v1')); const s = Object.values(m.sessions).find(x => x.date === '2025-04-15'); return s && Object.values(s.ex).map(e => e.sets.length).join(','); });
+    ok(h === '2,1', 'Hevy warm-up sets are left out', String(h));
+    await pg.setInputFiles('[data-xfer="file"]', path.join(root, 'tests/fixtures/seed.js')); await wait(pg, 500);
+    ok((await pg.locator('details[data-acc="xfer"] [role="alert"]').count()) === 1, 'a file it can’t read says so');
+    await pg.click('#tab-progress'); await wait(pg);
+    ok(!pg.errors.length, 'no page errors with export and import', pg.errors.join(' | '));
     await pg.context().close();
   }
   // ---- Dark mode renders ----

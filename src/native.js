@@ -285,9 +285,9 @@
       return 'ok';
     },
     // Hand a text file to Android's share sheet (Drive, Gmail, Files…).
-    shareFile: async function (name, text) {
+    shareFile: async function (name, text, title) {
       var r = await FS.writeFile({ path: name, data: text, directory: 'CACHE', encoding: 'utf8' });
-      await SH.share({ title: 'Recomp Log backup', files: [r.uri], dialogTitle: 'Save your backup' });
+      await SH.share({ title: title || 'Recomp Log backup', files: [r.uri], dialogTitle: title ? 'Save ' + title : 'Save your backup' });
     },
     openUrl: function (url) { window.open(url, '_blank'); },
     // Status bar icons: light icons on the dark theme, dark icons on the light one, or follow the phone.

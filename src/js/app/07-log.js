@@ -149,7 +149,7 @@ function cardHtml(ex, deload) {
   // Only notes that change what you type stay on the card; the rest lives under Options.
   const footNote = ex.load === 'kb' ? (ex.each ? 'One kettlebell, reps per side' : 'Weight of the kettlebell') : ex.note ? esc(ex.note) : ex.load === 'db' ? (oneDb(ex) ? 'One dumbbell' + (ex.each ? ', reps per side' : '') : 'Weight per dumbbell' + (ex.each ? ', reps per side' : '')) : (ex.load === 'bw' || ex.load === 'time') ? 'Weight = added load (0 = bodyweight)' : isAssist(ex) ? 'Weight = assistance (less is harder)' : '';
   html += '<div class="sug"><span class="chip ' + c.plan.tag + '">' + esc(c.plan.label) + '</span><span>' + esc(c.plan.text) + '</span></div>'
-    + (lastTxt ? '<div class="last num">' + esc(lastTxt) + '</div>' : '')
+    + howToRow(ex, c, lastTxt)
     + warmupHtml(c)
     + zoneLineHtml(ex)
     + (ex.load === 'hiit' && !c.complete ? '<div class="iv-start"><button type="button" class="btn" data-ivstart="' + id + '"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>Start intervals</button><span class="muted small">Or log your rounds below</span></div>' : '')

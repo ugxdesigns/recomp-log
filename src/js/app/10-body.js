@@ -71,6 +71,8 @@ function onBodySubmit(e) {
   prev.updatedAt = new Date().toISOString();
   state.body = Object.assign({}, state.body); state.body[date] = prev;
   save(state.mode === 'remote' ? bodyPath(date) : 'local/body', prev, 0);
+  // Skipped the weight at sign-up? The first weigh-in becomes the starting weight.
+  if (prev && prev.weight > 0 && state.profile && state.profile.goal && state.profile.goal.startWeight == null) { const p = clone(state.profile); p.goal.startWeight = prev.weight; saveProfile(p, 0); }
   status.textContent = 'Saved ' + fmtDate(date, true) + (w != null ? ': ' + fmtKg(w) + ' ' + u : '') + '.';
   $('#b-weight').value = ''; $('#b-bf').value = ''; $('#b-waist').value = '';
   renderHeader(); renderBody();

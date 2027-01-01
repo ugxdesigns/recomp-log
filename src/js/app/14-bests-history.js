@@ -27,7 +27,7 @@ function metricText(ex, m, unit) {
 }
 function shortMetric(l) { return /1-rep max/.test(l) ? 'est. 1-rep max' : l.toLowerCase(); }
 function openHistory(exId) {
-  const ex = R.ex[exId]; if (!ex) return;
+  const ex = R.ex[exId] || exLookup()[exId]; if (!ex) return;
   const unit = unitFor(ex);
   const hist = historyFor(ex.id, state.sessions, null, null);
   const rows = hist.map(h => ({ h: h, m: sessionMetric(ex, h.sets) }));
@@ -45,7 +45,7 @@ function openHistory(exId) {
       + '<ol class="hist-list">' + recent.map(r => {
         const sets = inUnit(ex, r.h.sets, unit, 0);
         const isBest = best && r === best;
-        return '<li' + (isBest ? ' class="best"' : '') + '><div class="hl-top"><b>' + esc(fmtDate(r.h.date, true)) + '</b>' + (isBest ? '<span class="pr-tag">Best</span>' : '') + (r.h.deload ? '<span class="muted small">deload</span>' : '') + '<span class="muted small num">' + esc(metricText(ex, r.m, unit)) + '</span></div>'
+        return '<li' + (isBest ? ' class="best"' : '') + '><div class="hl-top"><b>' + esc(fmtDate(r.h.date, true) + (r.h.date.slice(0, 4) !== todayIso().slice(0, 4) ? ' ' + r.h.date.slice(0, 4) : '')) + '</b>' + (isBest ? '<span class="pr-tag">Best</span>' : '') + (r.h.deload ? '<span class="muted small">deload</span>' : '') + '<span class="muted small num">' + esc(metricText(ex, r.m, unit)) + '</span></div>'
           + '<div class="num small">' + sets.map(x => esc(fmtSet(ex, x))).join(' · ') + (needsWeight(ex) && ex.load !== 'cardio' && ex.load !== 'carry' && ex.load !== 'time' ? ' ' + unit : '') + '</div></li>';
       }).join('') + '</ol>'
       + (rows.length > 6 ? '<p class="muted small" style="margin:0">Showing the last 6. The full chart is under Progress.</p>' : '');

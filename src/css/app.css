@@ -973,3 +973,36 @@ body.iv-open { overflow: hidden; }
 [data-done]:active { transform: scale(.9); }
 @media (prefers-reduced-motion: no-preference) { [data-done] { transition: transform .12s ease, background-color .2s ease; } }
 :root[data-accent="indigo"] .today, :root[data-accent="indigo"] .iv.wup { background: radial-gradient(ellipse at 88% 18%, rgba(190,210,240,.22), transparent 42%), radial-gradient(ellipse at 10% 95%, rgba(5,12,30,.35), transparent 55%), linear-gradient(140deg, var(--hero1), var(--hero2)); }
+
+/* 1.7.0: How to */
+.last-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; }
+.last-row .last { margin: 0; min-width: 0; }
+.howto { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface); color: var(--accent); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.howto span { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--accent-wash); font-size: 12px; font-weight: 700; }
+.howto[aria-expanded="true"] { background: var(--accent-wash); border-color: transparent; }
+.cues { margin: 8px 0 4px; padding: 10px 14px; border-radius: 12px; background: var(--accent-wash); font-size: 14.5px; }
+.cues b { display: block; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+.cues ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+
+/* 1.7.0: export and import */
+.filebtn { position: relative; overflow: hidden; }
+.filebtn input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+details[data-acc="xfer"] .filebtn { display: flex; align-items: center; justify-content: center; height: 44px; }
+.xfer-sum { display: grid; gap: 2px; padding: 12px 14px; border-radius: 12px; background: var(--accent-wash); font-size: 14.5px; }
+.xfer-ex { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; max-height: 260px; overflow: auto; font-size: 14px; }
+.xfer-ex li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.xfer-ex li span:last-child { text-align: right; color: var(--muted); }
+
+/* 1.7.0: three-step sign-up */
+.su-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.su-top h2 { margin: 0; outline: none; }
+.su-dots { display: inline-flex; gap: 6px; }
+.su-dots i { width: 22px; height: 6px; border-radius: 3px; background: var(--line); }
+.su-dots i.on { background: var(--accent); }
+.su-step { display: grid; gap: 14px; }
+.su-step[hidden] { display: none; }
+.su-ready summary { cursor: pointer; color: var(--accent); font-weight: 600; padding: 6px 0; }
+.su-nav { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
+.su-nav .btn { height: 50px; width: 100%; font-size: 16px; }
+.su-nav [data-su-back][hidden] + .btn { grid-column: 1 / -1; }
+.su-nav [hidden] { display: none; }
