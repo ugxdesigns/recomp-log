@@ -10,6 +10,7 @@ This folder records every version and every build of Recomp Log. Each entry give
 
 | Version | Build to use | Branch | Play Store | Release notes |
 |---|---|---|---|---|
+| **1.7.0** (test build) | **39** | — | Test build for your phone only; not for Play until after production | — |
 | **1.6.0** (warm up, make it yours) | **38** | `release/1.6.0` (after release) | Uploaded to closed testing, in review (1 Jan 2027) | [release-notes-1.6.0.txt](../store/listing/release-notes-1.6.0.txt) |
 | **1.5.0** (your plan, your kit, your cardio) | 36 | `release/1.5.0` (after release) | ✅ Approved in closed testing, with the Health Connect declaration (weight, body fat, heart rate) | [release-notes-1.5.0.txt](../store/listing/release-notes-1.5.0.txt) |
 | **1.4.0** (feels good, brings you back) | 31 | — | Not uploaded; 1.5.0 includes all of it | [release-notes-1.4.0.txt](../store/listing/release-notes-1.4.0.txt) |
@@ -26,6 +27,7 @@ The build number is the GitHub Actions run number. Play uses it as the version c
 
 | Build | Date | Version | Commit | Result | What it was | Status |
 |---|---|---|---|---|---|---|
+| 39 | 1 Jan 2027 | 1.7.0 | `7839d70` | ✅ | Test build: form tips, CSV export, Strong/Hevy import, 3-step sign-up | **test only, don’t upload** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/53154628604) |
 | 38 | 31 Dec 2026 | 1.6.0 | `68ce3da` | ✅ | Do later/Skip on the card, warm-up row, quieter tick, outline buttons, new Indigo | **use for 1.6.0** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/53052383309) |
 | 37 | 31 Dec 2026 | 1.6.0 | `283015a` | ✅ | Guided warm-up (step 0), colour themes | step · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/53042614310) |
 | 36 | 31 Dec 2026 | 1.5.0 | `016809d` | ✅ | Wide screens: bottom menu centred (foldables, tablets) | last 1.5.0 · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/53029643215) |
