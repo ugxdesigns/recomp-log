@@ -29,16 +29,21 @@ const HC_KEY = 'recomp-health-connect';
 const hc = { status: '', busy: false, avail: null };
 function hcOn() { try { return localStorage.getItem(HC_KEY) === 'on'; } catch (e) { return false; } }
 function hcSet(on) { try { localStorage.setItem(HC_KEY, on ? 'on' : 'off'); } catch (e) {} }
+// One Health Connect card (Profile → Your data): weigh-ins from a scale, and heart rate from a watch.
 function healthCardHtml() {
   if (!(NA && NA.health)) return '';
   const on = hcOn();
-  const body = hc.avail === false
-    ? '<p class="small muted" style="margin:0">Health Connect isn’t available on this phone. On Android 13 or older, install “Health Connect” from the Play Store, then come back.</p>'
-    : on
-      ? '<div class="set-line"><div><b>Connected</b><small>New weigh-ins from your scale or other apps come in when you open the app. Weigh-ins you type here are never overwritten.</small></div><button type="button" class="btn alt" data-hc="sync"' + (hc.busy ? ' disabled' : '') + '>' + (hc.busy ? 'Checking…' : 'Check now') + '</button></div>'
-        + '<p class="small" style="margin:8px 0 0"><button type="button" class="linklike" data-hc="settings">Manage in Health Connect</button> · <button type="button" class="linklike" data-hc="off">Stop bringing in</button></p>'
-      : '<div class="set-line"><div><b>Bring in weigh-ins</b><small>Weight and body fat from a smart scale or another app, through Health Connect. Read-only: Recomp Log never writes to it.</small></div><button type="button" class="btn" data-hc="connect"' + (hc.busy ? ' disabled' : '') + '>Connect</button></div>';
-  return '<div class="card" id="hc-card"><div class="section-h"><h2>Health Connect</h2></div>' + body + (hc.status ? '<p class="small muted" role="status" style="margin:8px 0 0">' + esc(hc.status) + '</p>' : '') + '</div>';
+  if (hc.avail === false) return '<div class="card" id="hc-card"><div class="section-h"><h2>Health Connect</h2></div><p class="small muted" style="margin:0">Health Connect isn’t available on this phone. On Android 13 or older, install “Health Connect” from the Play Store, then come back.</p></div>';
+  const w = on
+    ? '<div class="set-line"><div><b>Weigh-ins: on</b><small>Weight and body fat from your scale or other apps come in when you open the app. Weigh-ins you type are never overwritten.</small></div><button type="button" class="btn sec" data-hc="sync"' + (hc.busy ? ' disabled' : '') + '>' + (hc.busy ? 'Checking…' : 'Check now') + '</button></div>'
+      + '<p class="small" style="margin:6px 0 0"><button type="button" class="linklike" data-hc="off">Stop bringing in weigh-ins</button></p>'
+    : '<div class="set-line"><div><b>Weigh-ins</b><small>Weight and body fat from a smart scale or another app</small></div><button type="button" class="btn" data-hc="connect"' + (hc.busy ? ' disabled' : '') + '>Connect</button></div>';
+  const h = hrOn()
+    ? '<div class="set-line"><div><b>Heart rate: on</b><small>After cardio and intervals: your average, highest and minutes in each zone, from your watch or band</small></div><button type="button" class="btn sec" data-hrs="off">Stop</button></div>'
+    : '<div class="set-line"><div><b>Heart rate</b><small>From a watch or band, for time in each zone after cardio and HIIT</small></div><button type="button" class="btn" data-hrs="on"' + (hrUi.busy ? ' disabled' : '') + '>Connect</button></div>';
+  const st = [hc.status, hrUi.status].filter(Boolean).map(t => '<p class="small muted" role="status" style="margin:0">' + esc(t) + '</p>').join('');
+  return '<div class="card stack" id="hc-card"><div class="section-h" style="margin:0"><h2>Health Connect</h2><span class="muted small">Read-only</span></div>' + w + '<hr class="hc-hr">' + h + st
+    + '<p class="small" style="margin:0"><button type="button" class="linklike" data-hc="settings">Manage access in Health Connect</button></p></div>';
 }
 function renderHealth() { const el = $('#health-card'); if (el) el.innerHTML = healthCardHtml(); }
 // Adds days that have no weigh-in yet (latest reading of each day); fills in body fat where it's missing.

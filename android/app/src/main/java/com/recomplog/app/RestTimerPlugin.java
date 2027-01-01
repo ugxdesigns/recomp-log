@@ -25,6 +25,10 @@ import com.getcapacitor.annotation.CapacitorPlugin;
  * Rest timer on the lock screen: an ongoing notification whose clock counts down to the end of the rest.
  * The clock is drawn by Android itself, so it stays right even when the app is in the background.
  * The "rest done" alert with sound is scheduled separately (Local Notifications plugin).
+ *
+ * Watch: Android doesn't pass ongoing notifications to a paired watch, so with "watch" on the countdown is a
+ * normal (dismissible) notification with a countdown clock, which Wear OS shows. +15 s and Skip buttons work
+ * on the watch and on the phone's lock screen.
  */
 @CapacitorPlugin(name = "RestTimer")
 public class RestTimerPlugin extends Plugin {
@@ -33,7 +37,30 @@ public class RestTimerPlugin extends Plugin {
     // hides them from the lock screen by default (Samsung included), which hid the countdown.
     private static final String CHANNEL = "rest_countdown";
     private static final String OLD_CHANNEL = "rest_live";
-    private static final int NOTIFICATION_ID = 7101;
+    static final int NOTIFICATION_ID = 7101;
+    static final String ACTION_PLUS = "com.recomplog.app.REST_PLUS";
+    static final String ACTION_SKIP = "com.recomplog.app.REST_SKIP";
+    private static RestTimerPlugin instance;
+    // The last countdown, so +15 s can move it even before the app wakes up.
+    private static long lastEnd = 0L;
+    private static String lastTitle = "Rest", lastText = "";
+    private static boolean lastWatch = true, lastActions = true;
+
+    @Override
+    public void load() { instance = this; }
+
+    /** A button on the notification (phone or watch) was tapped. */
+    static void fire(Context ctx, String action) {
+        boolean plus = ACTION_PLUS.equals(action);
+        NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (plus && lastEnd > 0) { lastEnd = Math.max(System.currentTimeMillis() + 1000, lastEnd + 15000); if (instance != null) instance.post(lastEnd, lastTitle, lastText, lastWatch, lastActions); }
+        else if (!plus) nm.cancel(NOTIFICATION_ID);
+        if (instance != null) {
+            JSObject d = new JSObject();
+            d.put("action", plus ? "plus" : "skip");
+            instance.notifyListeners("restAction", d, true);
+        }
+    }
 
     private NotificationManager manager() {
         return (NotificationManager) getContext().getSystemService(Context.NOTIFICATION_SERVICE);
@@ -76,6 +103,22 @@ public class RestTimerPlugin extends Plugin {
             call.resolve(ret);
             return;
         }
+        boolean watch = !Boolean.FALSE.equals(call.getBoolean("watch", true));
+        boolean actions = !Boolean.FALSE.equals(call.getBoolean("actions", true));
+        lastEnd = end; lastTitle = title; lastText = text == null ? "" : text; lastWatch = watch; lastActions = actions;
+        post(end, title, lastText, watch, actions);
+        ret.put("shown", true);
+        call.resolve(ret);
+    }
+
+    private PendingIntent action(Context ctx, String a, int code) {
+        Intent i = new Intent(ctx, RestActionReceiver.class).setAction(a);
+        return PendingIntent.getBroadcast(ctx, code, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
+    void post(long end, String title, String text, boolean watch, boolean actions) {
+        long left = end - System.currentTimeMillis();
+        if (left <= 0) { manager().cancel(NOTIFICATION_ID); return; }
         ensureChannel();
         Context ctx = getContext();
         Intent open = ctx.getPackageManager().getLaunchIntentForPackage(ctx.getPackageName());
@@ -98,22 +141,26 @@ public class RestTimerPlugin extends Plugin {
             .setCustomBigContentView(big)
             .setCustomHeadsUpContentView(big)
             .setStyle(new NotificationCompat.DecoratedCustomViewStyle())
-            .setShowWhen(false)
-            .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setCategory(NotificationCompat.CATEGORY_STOPWATCH)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setTimeoutAfter(left);
+        if (actions) b.addAction(0, "+15 s", action(ctx, ACTION_PLUS, 71)).addAction(0, "Skip", action(ctx, ACTION_SKIP, 72));
+        if (watch) {
+            // A watch shows the standard layout: title, text and a countdown to the end time.
+            b.setOngoing(false).setAutoCancel(false).setShowWhen(true).setWhen(end).setUsesChronometer(true).setChronometerCountDown(true);
+        } else {
+            b.setOngoing(true).setShowWhen(false).setLocalOnly(true);
+        }
         if (text != null && !text.isEmpty()) b.setContentText(text);
         if (tap != null) b.setContentIntent(tap);
         manager().notify(NOTIFICATION_ID, b.build());
-        ret.put("shown", true);
-        call.resolve(ret);
     }
 
     @PluginMethod
     public void stop(PluginCall call) {
+        lastEnd = 0L;
         manager().cancel(NOTIFICATION_ID);
         call.resolve();
     }

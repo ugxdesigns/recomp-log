@@ -1043,3 +1043,5 @@ details[data-acc="xfer"] .filebtn { display: flex; align-items: center; justify-
 .pn-form .btn { height: 40px; }
 
 #log-cards .card.ex:not(:has(.sets)) { cursor: pointer; }
+
+.hc-hr { border: 0; border-top: 1px solid var(--line); margin: 2px 0; }

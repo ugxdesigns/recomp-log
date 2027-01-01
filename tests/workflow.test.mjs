@@ -507,6 +507,32 @@ try {
     ok(!pg.errors.length, 'no page errors in these fixes', pg.errors.join(' | '));
     await pg.context().close();
   }
+  // ---- 1.7.0: Health Connect in one card, watch setting and notification buttons ----
+  {
+    const pg = await fresh();
+    await pg.evaluate(() => { const N = window.NativeApp; N.native = true; N.health = true; N.healthAvailable = async () => ({ available: true }); N.healthHrConnect = async () => true; N.healthConnect = async () => true; N.healthCheck = async () => true; N.healthRead = async () => ({ weight: [], bodyFat: [] }); N.restStart = (e, n) => { window.__rs = (window.__rs || 0) + 1; }; N.restStop = () => { window.__stop = (window.__stop || 0) + 1; }; });
+    await pg.click('#tab-profile'); await wait(pg);
+    ok((await pg.locator('#profile-root #hc-card').count()) === 1 && (await pg.textContent('#hc-card')).includes('Weigh-ins') && (await pg.textContent('#hc-card')).includes('Heart rate'), 'Health Connect is one card in Profile, with weigh-ins and heart rate');
+    ok((await pg.locator('#pane-body #hc-card').count()) === 0, 'it’s no longer split between Progress → Body and Profile');
+    await pg.click('#hc-card [data-hrs="on"]'); await wait(pg, 400);
+    ok((await pg.textContent('#hc-card')).includes('Heart rate: on'), 'heart rate connects from the same card');
+    await pg.click('#hc-card [data-hc="connect"]'); await wait(pg, 500);
+    ok((await pg.textContent('#hc-card')).includes('Weigh-ins: on'), 'and so do weigh-ins');
+    ok((await pg.locator('[data-watch-set]').count()) === 2 && (await pg.getAttribute('[data-watch-set="1"]', 'aria-pressed')) === 'true', 'Rest timer on your watch is on by default');
+    await pg.click('[data-watch-set="0"]'); await wait(pg);
+    ok((await pg.evaluate(() => localStorage.getItem('recomp-watch'))) === '0', 'and can be turned off');
+    await pg.click('#tab-log'); await wait(pg); await pg.click('#start-btn'); await wait(pg);
+    await pg.locator('#log-cards .cur [data-done]').first().click(); await wait(pg, 500);
+    const before = await pg.textContent('#rest-clock');
+    await pg.evaluate(() => window.NativeApp.onRestAction('plus')); await wait(pg, 300);
+    const after = await pg.textContent('#rest-clock');
+    const sec = t => { const [m, s] = t.split(':').map(Number); return m * 60 + s; };
+    ok(sec(after) - sec(before) >= 13, '+15 s on the notification adds 15 s in the app', before + ' → ' + after);
+    await pg.evaluate(() => window.NativeApp.onRestAction('skip')); await wait(pg, 300);
+    ok(await pg.locator('#rest').isHidden(), 'Skip on the notification ends the rest');
+    ok(!pg.errors.length, 'no page errors with Health Connect and the watch', pg.errors.join(' | '));
+    await pg.context().close();
+  }
   // ---- Dark mode renders ----
   {
     const pg = await fresh({ dark: true });

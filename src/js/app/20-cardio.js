@@ -56,19 +56,15 @@ const hrUi = { status: '', busy: false };
 function zonesCardHtml() {
   const h = hrSet(), max = myMaxHr();
   const zones = max ? '<div class="zone-grid">' + ZONES.map(z => { const r = zoneRange(z[0], max); return '<div class="zg z' + z[0] + '"><b>' + z[1] + '</b><span class="num">' + r[0] + '–' + r[1] + '</span><small>' + z[2] + '</small></div>'; }).join('') + '</div>' : '';
-  const hc = NA && NA.health
-    ? (hrOn() ? '<div class="set-line"><div><b>Heart rate from Health Connect</b><small>On. After cardio and intervals, your average, max and time in zone come from your watch or band.</small></div><button type="button" class="btn ghost" data-hrs="off">Stop</button></div>'
-      : '<div class="set-line"><div><b>Heart rate from Health Connect</b><small>Wear a watch or band that saves to Health Connect? See your time in each zone after cardio. Read-only.</small></div><button type="button" class="btn" data-hrs="on"' + (hrUi.busy ? ' disabled' : '') + '>Connect</button></div>')
-    : '';
+  const hc = NA && NA.health ? '<p class="small muted" style="margin:0">' + (hrOn() ? 'Heart rate from Health Connect is on.' : 'Have a watch or band? Connect heart rate under Your data → Health Connect.') + '</p>' : '';
   return '<details class="card acc" data-acc="zones"' + (ui.zonesOpen ? ' open' : '') + '><summary><span><b>Heart-rate zones</b><small>' + (max ? 'Max ' + max + ' bpm' + (h.max ? '' : ', estimated from age') : 'Add your age to see zones in bpm') + (hrOn() ? ' · Health Connect on' : '') + '</small></span></summary><div class="stack" style="margin-top:12px">'
     + '<p class="small muted" style="margin:0">Without a heart-rate monitor, zones go by effort: Zone 2 is when you can still talk in full sentences.</p>'
     + '<div class="form2"><label>Age<input class="in" data-hrs-age inputmode="numeric" value="' + (h.age || '') + '" placeholder="optional"></label>'
     + '<label>Max heart rate, if you know it<input class="in" data-hrs-max inputmode="numeric" value="' + (h.max || '') + '" placeholder="' + (max && !h.max ? max : 'optional') + '"></label></div>'
     + zones + hc
-    + (hrUi.status ? '<p class="small muted" role="status" style="margin:0">' + esc(hrUi.status) + '</p>' : '')
     + '</div></details>';
 }
-function renderZonesCard() { const el = document.querySelector('details[data-acc="zones"]'); if (el) el.outerHTML = zonesCardHtml(); }
+function renderZonesCard() { const el = document.querySelector('details[data-acc="zones"]'); if (el) el.outerHTML = zonesCardHtml(); renderHealth(); }
 function bindZones() {
   document.addEventListener('toggle', e => { const d = e.target; if (d.matches && d.matches('details[data-acc="zones"]')) ui.zonesOpen = d.open; }, true);
   document.addEventListener('change', e => {
@@ -80,7 +76,7 @@ function bindZones() {
   document.addEventListener('click', async e => {
     const f = e.target.closest('[data-hrfetch]'); if (f) { f.disabled = true; f.textContent = 'Checking…'; fetchHr(f.dataset.hrfetch); return; }
     const b = e.target.closest('[data-hrs]'); if (!b) return;
-    if (b.dataset.hrs === 'off') { hrFlag(false); hrUi.status = 'Stopped. To remove the access fully, use Manage in Health Connect under Progress → Body.'; ui.zonesOpen = true; renderZonesCard(); return; }
+    if (b.dataset.hrs === 'off') { hrFlag(false); hrUi.status = 'Stopped. To remove the access fully, use Manage access in Health Connect.'; ui.zonesOpen = true; renderZonesCard(); return; }
     hrUi.busy = true; hrUi.status = ''; renderZonesCard();
     const av = await NA.healthAvailable();
     if (!(av && av.available)) { hrUi.busy = false; hrUi.status = 'Health Connect isn’t available on this phone. On Android 13 or older, install it from the Play Store.'; renderZonesCard(); return; }

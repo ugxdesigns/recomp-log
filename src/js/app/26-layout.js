@@ -8,6 +8,7 @@ function renderProgressPane() {
   else { renderRecap(); renderProgress(); }
 }
 function bindLayout() {
+  bindWatch();
   const topEl = $('#top'), onScroll = () => topEl.classList.toggle('scrolled', window.scrollY > 4);
   window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
   const tabs = $('.ptabs');
@@ -64,4 +65,21 @@ function migrateFinishers() {
     f.id = id; used[id] = 1; d.ex = (d.ex || []).concat([f]);
   });
   saveProfile(p, 0);
+}
+
+// ---- Watch: the rest countdown as a notification a paired watch can show, with +15 s and Skip ----
+function watchOn() { try { return localStorage.getItem('recomp-watch') !== '0'; } catch (e) { return true; } }
+function watchCardHtml() {
+  if (!(NA && NA.native)) return '';
+  const on = watchOn();
+  return '<div class="card"><div class="set-line"><div><b>Rest timer on your watch</b><small>' + (on ? 'The rest countdown shows on a paired watch, with +15 s and Skip. It can be swiped away on the phone.' : 'The countdown stays on the phone’s lock screen only.') + '</small></div><div class="seg" role="group" aria-label="Rest timer on your watch">'
+    + [['1', 'On'], ['0', 'Off']].map(o => '<button type="button" data-watch-set="' + o[0] + '" aria-pressed="' + ((on ? '1' : '0') === o[0]) + '">' + o[1] + '</button>').join('') + '</div></div></div>';
+}
+function bindWatch() {
+  document.addEventListener('click', e => { const b = e.target.closest('[data-watch-set]'); if (!b) return; try { localStorage.setItem('recomp-watch', b.dataset.watchSet); } catch (x) {} renderProfile(); });
+  // +15 s or Skip tapped on the notification: do what the same button in the app does.
+  if (NA) NA.onRestAction = a => {
+    const bar = $('#rest'), btn = bar && bar.querySelector('[data-rest="' + (a === 'plus' ? 'plus' : 'skip') + '"]');
+    if (btn && !bar.hidden) btn.click(); else if (a === 'skip' && NA.restStop) NA.restStop();
+  };
 }

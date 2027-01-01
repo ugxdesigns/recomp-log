@@ -37,11 +37,13 @@ function renderProfile() {
     + '<h3 class="pgroup">Workouts</h3>'
     + warmCardHtml()
     + tipsCardHtml()
+    + watchCardHtml()
     + remCardHtml()
     + '<h3 class="pgroup">Appearance</h3>'
     + '<div class="card"><div class="set-line"><div><b>Light or dark</b><small>Auto follows your phone</small></div><div class="seg" role="group" aria-label="Theme">'
     + [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']].map(o => '<button type="button" data-theme-set="' + o[0] + '" aria-pressed="' + (th === o[0]) + '">' + o[1] + '</button>').join('') + '</div></div>' + accentRowHtml() + '</div>'
     + '<h3 class="pgroup">Your data</h3>'
+    + '<div id="health-card">' + healthCardHtml() + '</div>'
     + appCard()
     + transferCardHtml()
     + '<h3 class="pgroup">Help</h3>'
