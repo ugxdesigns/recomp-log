@@ -16,7 +16,7 @@ The full list of builds (date, commit, result, download link) is in [`releases/R
 
 ## 1.7.0 (test build: how to, bring your history, quicker start)
 
-Build 39 · for testing on your phone only, not for Play until after production. Includes everything in 1.6.0.
+Build 40 · for testing on your phone only, not for Play until after production. Includes everything in 1.6.0.
 
 - **Form tips (“How to”):** 2–3 short cues for all 164 exercises (e.g. lat pulldown: thighs under the pads, pull to your upper chest, let the bar rise all the way). Custom exercises get cues by movement (anything with “squat”, “row”, “curl”…).
   - Not shown to everyone: Profile → Form tips: **Open on new** (cues open the first time you do an exercise), **Button only** (default: a small How to button, closed) or **Off**. Sign-up sets it from your experience.
