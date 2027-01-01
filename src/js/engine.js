@@ -480,6 +480,8 @@ function clampN(x, a, b) { return Math.max(a, Math.min(b, x)); }
 // About 10% lighter after a break. With coarse steps (a 20 lb dumbbell can only go to 15) that would be 25%:
 // then keep the weight and ease in with fewer reps instead.
 function easeBack(w, fine) { if (!(w > 0)) return w; const c = floorTo(w * 0.9, fine); return (w - c) / w > 0.15 ? w : Math.max(fine, c); }
+// Comeback ramp: about f of the weight (f = 0.8 … 0.95). If the smallest step would cut far more than that, keep the weight (fewer reps instead).
+function easeTo(w, fine, f) { if (!(w > 0) || !(f > 0) || f >= 1) return w; const c = floorTo(w * f, fine); return (w - c) / w > (1 - f) + 0.1 ? w : Math.max(fine, c); }
 function hardOf(ex) { return ex.hardText || (ex.load === 'band' ? 'Every set hit ' + ex.hi + '. Move to a stronger band, or stand further from the anchor.' : null); }
 function isWeighted(ex) { return !!(TYPES[ex.load] && TYPES[ex.load].weighted); }
 function bestE(h) { return Math.max.apply(null, [0].concat(h.sets.map(x => est(x.w, x.r) || 0))); }
@@ -493,7 +495,8 @@ function planSession(ex, hist, o) {
   const unit = o.unit || 'kg', U = ' ' + unit, step = o.step || 0, fine = o.fine || step || 1;
   const deload = !!o.deload, light = !!o.light, tune = tuneFor(o.goal), deficit = !!(o.goal && o.goal.direction === 'lose');
   const actual = o.actual || [];
-  const n = Math.max(plannedSets(ex, deload), actual.length);
+  const ramp = o.ramp || null;
+  const n = Math.max(Math.max(1, plannedSets(ex, deload) - (deload ? 0 : ramp ? ramp.fewer || 0 : o.fewer || 0)), actual.length);
   const W = isWeighted(ex);
   const isMain = ex.kind === 'main' && W;
   const word = ex.load === 'time' ? ' s' : ex.load === 'carry' ? ' m' : '';
@@ -545,8 +548,10 @@ function planSession(ex, hist, o) {
   }
   const gap = last && o.date ? daysBetween(last.date, o.date) : 0;
   const layoff = o.layoff || 0;
-  const comeback = gap >= 28 || layoff >= 10;
-  const backText = layoff >= 10 ? 'First workout in ' + layoff + ' days' : gap + ' days since you last did this';
+  // A comeback ramp from the app (several easier workouts after a break) replaces the one-off ease-back.
+  const comeback = !!ramp || gap >= 28 || (layoff >= 10 && o.ramp === undefined);
+  const backText = ramp ? ramp.text : layoff >= 10 ? 'First workout in ' + layoff + ' days' : gap + ' days since you last did this';
+  const ease = w => ramp ? easeTo(w, fine, ramp.f) : easeBack(w, fine);
   // Stalled: no new best in the last few sessions. In a deficit a flat stall is a hold, only a slide is a reset.
   let stalled = false, sliding = false;
   if (W && real.length >= tune.stall + 1) {
@@ -558,7 +563,8 @@ function planSession(ex, hist, o) {
     sliding = es[k - 1] < es[k - 2] * 0.98 && es[k - 2] < es[k - 3] * 0.98;
   }
   const reset = stalled && (!deficit || sliding);
-  const rate = last ? last.rating : null;  // how the last session of this exercise felt: easy, solid, hard, toomuch
+  // pace: you ran out of steam on this one late in the last workout, so hold it (like "too much"), with a set fewer.
+  const rate = o.pace ? 'toomuch' : last ? last.rating : null;  // how the last session of this exercise felt: easy, solid, hard, toomuch
   let hold = stalled && !reset;
   const A = i => (doneSet(actual[i]) ? actual[i] : null);
   let adapted = false;
@@ -593,8 +599,8 @@ function planSession(ex, hist, o) {
     const E = est(T.w, T.r);
     let w0, r0, recal = false;
     if (comeback) {
-      w0 = easeBack(T.w, fine); r0 = rng0[0]; recal = true;
-      tag = 'back'; label = 'Welcome back'; text = backText + (w0 < T.w ? ': top set about 10% lighter to ease back in.' : ': same top-set weight, fewer reps, to ease back in.');
+      w0 = ease(T.w); r0 = rng0[0]; recal = true;
+      tag = 'back'; label = 'Welcome back'; text = backText + (ramp ? '' : w0 < T.w ? ': top set about 10% lighter to ease back in.' : ': same top-set weight, fewer reps, to ease back in.');
     } else if (reset) {
       w0 = Math.min(T.w - fine, floorTo(T.w * (1 - tune.cut), fine)); r0 = rng0[0] + 1; recal = true;
       tag = 'reset'; label = 'Reset'; text = 'No new best in ' + tune.stall + ' workouts' + (deficit ? ' and it’s slipping' : '') + ': drop to ' + fmtKg(w0) + U + ' and build back up. You’ll pass your old best within a few weeks.';
@@ -667,7 +673,7 @@ function planSession(ex, hist, o) {
     const b = lastSet(i);
     const lo = ex.lo, hi = ex.hi;
     let w = b.w || 0, r;
-    if (comeback) { w = W ? easeBack(w, fine) : w; r = lo; }
+    if (comeback) { w = W ? ease(w) : w; r = lo; }
     else if (reset && W) { w = Math.min(w - fine, floorTo(w * (1 - tune.cut), fine)); r = lo + 1; }
     else if (rate === 'toomuch') { r = b.r; }
     else if (b.r >= hi) {
@@ -698,7 +704,7 @@ function planSession(ex, hist, o) {
     out.push({ w: Math.max(0, w), r: r, lo: lo, hi: hi });
   }
   const N = n, setList = xs => xs.length === 1 ? 'Set ' + (xs[0] + 1) : 'Sets ' + xs.map(x => x + 1).join(', ').replace(/, (\d+)$/, ' and $1');
-  if (comeback) { tag = 'back'; label = 'Welcome back'; text = backText + (W && out.some((x, i) => x.w < (lastSet(i).w || 0) - 1e-9) ? ': a little lighter to ease back in.' : ': same weight, fewer reps, to ease back in.'); }
+  if (comeback) { tag = 'back'; label = 'Welcome back'; text = backText + (ramp ? '' : W && out.some((x, i) => x.w < (lastSet(i).w || 0) - 1e-9) ? ': a little lighter to ease back in.' : ': same weight, fewer reps, to ease back in.'); }
   else if (reset && W) { tag = 'reset'; label = 'Reset'; text = 'No new best in ' + tune.stall + ' workouts: about ' + Math.round(tune.cut * 100) + '% lighter, then build back up.'; }
   else if (rate === 'toomuch') { tag = 'hold'; label = 'Hold'; text = 'Last workout felt like too much: same weights and reps, no need to beat them today.'; }
   else if (anyDown) { tag = 'down'; label = 'Back off'; text = tooHeavy ? 'Last time’s weight was too heavy for ' + ex.lo + '–' + ex.hi + ': a little lighter puts you in the range.' : 'Short of ' + ex.lo + ' twice: a little lighter puts you back in the range.'; }

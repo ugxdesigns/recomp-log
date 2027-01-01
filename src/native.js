@@ -92,31 +92,32 @@
   async function exactOk() {
     try { var r = await LN.checkExactNotificationSetting(); return r.exact_alarm === 'granted'; } catch (e) { return true; }
   }
-  async function cancelEnd() {
+  // Alerts while the app is in the background: rest done, interval switches, warm-up moves. The app fires them
+  // itself on time (RestTimer.alerts), as one notification that replaces itself and clears after 30 s.
+  // In the app, the page beeps and buzzes instead, so nothing is set while it's on screen.
+  var ivPhases = [];           // interval or warm-up alerts still to come: [{ at, title, body }]
+  function armAlerts() {
+    if (!RT || active) return;
+    var list = [];
+    if (rest && rest.end > Date.now() + 1500) list.push({ at: rest.end, title: 'Rest done, go', text: rest.next ? 'Next: ' + rest.next : 'Time for your next set' });
+    ivPhases.forEach(function (p) { if (p.at > Date.now() + 800) list.push({ at: p.at, title: p.title, text: p.body || '' }); });
+    canNotify(false).then(function (ok) { if (ok && !active) RT.alerts({ list: list }).catch(noop); });
+  }
+  function disarmAlerts(clear) { if (RT) RT.alertsCancel({ clear: clear !== false }).catch(noop); }
+  async function cancelEnd() { disarmAlerts(false); }
+  async function scheduleEnd() { armAlerts(); }
+  // Older builds scheduled these through Local Notifications, one per alert: clear any left over.
+  (async function () {
     if (!LN) return;
-    try { await LN.cancel({ notifications: [{ id: END_ID }] }); } catch (e) {}
-  }
-  // The end-of-rest alert is only needed when the app isn't on screen; in the app the page beeps itself.
-  async function scheduleEnd() {
-    if (!LN || !rest || rest.end <= Date.now() + 1500) return;
-    if (!(await canNotify(false))) return;
-    await makeChannel();
-    var exact = await exactOk();   // never ask for exact alarms here: asking opens a settings screen
-    await cancelEnd();
-    if (!rest) return;
-    try {
-      await LN.schedule({ notifications: [{
-        id: END_ID, title: 'Rest done, go', body: rest.next ? 'Next: ' + rest.next : 'Time for your next set',
-        channelId: 'rest_done', smallIcon: 'ic_stat_timer', autoCancel: true,
-        schedule: { at: new Date(rest.end), allowWhileIdle: true }, isExactNotification: exact,
-      }] });
-    } catch (e) {}
-  }
+    var ids = [{ id: END_ID }]; for (var i = 7100; i < 7300; i++) ids.push({ id: i });
+    try { await LN.cancel({ notifications: ids }); } catch (e) {}
+    try { await LN.removeDeliveredNotifications({ notifications: ids }); } catch (e) {}
+  })();
   if (APP) {
     APP.addListener('appStateChange', function (s) {
       active = !!(s && s.isActive);
-      if (active) cancelEnd();
-      else { scheduleEnd(); postCountdown(); }   // re-post as the phone locks, so it's fresh on the lock screen
+      if (active) disarmAlerts(true);
+      else { armAlerts(); postCountdown(); }   // re-post as the phone locks, so it's fresh on the lock screen
     });
   }
 
@@ -155,22 +156,9 @@
       await window.NativeApp.intervalAlerts(phases || []);
     },
     intervalAlerts: async function (phases) {
-      if (!LN) return;
-      try {
-        var pend = await LN.getPending();
-        var old = ((pend && pend.notifications) || []).filter(function (n) { return n.id >= 7100 && n.id < 7300; }).map(function (n) { return { id: n.id }; });
-        if (old.length) await LN.cancel({ notifications: old });
-      } catch (e) {}
-      var list = (phases || []).filter(function (p) { return p.at > Date.now() + 800; }).slice(0, 190);
-      if (!list.length || !(await canNotify(false))) return;
-      await makeChannel();
-      var exact = await exactOk();
-      try {
-        await LN.schedule({ notifications: list.map(function (p, i) { return {
-          id: 7100 + i, title: p.title, body: p.body || '', channelId: 'rest_done', smallIcon: 'ic_stat_timer', autoCancel: true,
-          schedule: { at: new Date(p.at), allowWhileIdle: true }, isExactNotification: exact,
-        }; }) });
-      } catch (e) {}
+      ivPhases = (phases || []).filter(function (p) { return p.at > Date.now() + 800; }).slice(0, 190);
+      if (!ivPhases.length) { if (!rest) disarmAlerts(false); else armAlerts(); return; }
+      armAlerts();
     },
     intervalStop: function () {
       if (RT) { RT.stop().catch(noop); RT.keepAwake({ on: false }).catch(noop); }
@@ -179,14 +167,14 @@
     restStop: function () {
       rest = null;
       if (RT) { RT.stop().catch(noop); RT.keepAwake({ on: false }).catch(noop); }
-      cancelEnd();
+      if (ivPhases.length) armAlerts(); else cancelEnd();
     },
     // { notify: bool, exact: bool } or null in a browser.
     alertStatus: async function () {
       if (!LN) return null;
       var n = false;
       try { n = (await LN.checkPermissions()).display === 'granted'; } catch (e) {}
-      return { notify: n, exact: n ? await exactOk() : false };
+      return { notify: n, exact: n };   // alerts no longer need exact alarms (the app fires them itself)
     },
     fixAlerts: async function () {
       var st = await window.NativeApp.alertStatus();

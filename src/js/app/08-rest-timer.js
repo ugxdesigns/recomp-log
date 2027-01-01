@@ -67,6 +67,8 @@ function armSound() {
     scheduleBeep();
   } catch (e) {}
 }
+// With the app in the background the phone's own alert sounds instead (no double beep, no late one).
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopBeep(); else if (timer.end && timer.end > Date.now() + 300) scheduleBeep(); });
 function stopBeep() { if (timer.osc) { timer.osc.forEach(o => { try { o.stop(); } catch (e) {} }); timer.osc = null; } }
 function scheduleBeep() {
   stopBeep();
@@ -91,7 +93,8 @@ function tick() {
   else if (!timer.doneShown) {
     timer.doneShown = true;
     goPendingFocus();
-    try { if (navigator.vibrate) navigator.vibrate([400, 150, 400]); } catch (e) {}
+    // Buzz only if it's on time: coming back to the app later, the phone's own alert already went off.
+    if (!document.hidden && Date.now() - timer.end < 2000) { try { if (navigator.vibrate) navigator.vibrate([400, 150, 400]); } catch (e) {} }
     $('#rest-sr').textContent = 'Rest done. ' + (timer.next ? 'Next: ' + timer.next : '');
     timer.t = setTimeout(hideTimer, 45000);
   }

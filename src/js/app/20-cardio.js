@@ -146,11 +146,12 @@ function ivHide() {
 }
 function ivTick() {
   clearTimeout(iv.t); if (!iv.exId) return;
-  const a = ivAt(ivNow()), el = $('#iv');
+  const a = ivAt(ivNow()), el = $('#iv'), seen = iv.seen; iv.seen = Date.now();
   if (!a.p) { ivFinish(); return; }
   const key = a.i + ':' + a.p.kind;
   if (key !== iv.last) {
-    if (iv.last) { ivBeep(a.p.kind === 'work'); try { if (navigator.vibrate) navigator.vibrate(a.p.kind === 'work' ? [250, 100, 250] : [400]); } catch (e) {} }
+    // Skip a late beep (ticks were paused in the background; the phone's own alert went off on time).
+    if (iv.last && !document.hidden && Date.now() - (seen || 0) < 1500) { ivBeep(a.p.kind === 'work'); try { if (navigator.vibrate) navigator.vibrate(a.p.kind === 'work' ? [250, 100, 250] : [400]); } catch (e) {} }
     iv.last = key;
     $('#iv-sr').textContent = a.p.kind === 'work' ? 'Go. Round ' + a.p.round + ' of ' + iv.rounds : a.p.kind === 'easy' ? 'Easy' : 'Get ready';
   }

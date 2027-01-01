@@ -14,7 +14,10 @@ function cardCtx(ex, deload) {
   refreshBodyKg();
   const unit = unitFor(ex), step = stepFor(ex), fine = fineStep(ex);
   const plated = plateLoaded(ex), barW = baseFor(ex);
-  const hist = historyFor(ex.id, state.sessions, state.date, sessKey()).map(h => Object.assign({}, h, { sets: inUnit(ex, h.sets, unit, fine) }));
+  const hist0 = historyFor(ex.id, state.sessions, state.date, sessKey()).map(h => Object.assign({}, h, { sets: inUnit(ex, h.sets, unit, fine) }));
+  const ramp = rampFor(ex, hist0);
+  // Workouts done during a comeback ramp don't count as the new normal: progress picks up from before the break.
+  const hist = ramp.marks ? hist0.map(h => ramp.marks[h.key] ? Object.assign({}, h, { light: true }) : h) : hist0;
   const sess = state.sessions[sessKey()];
   let raw = sess && sess.ex && sess.ex[ex.id] && sess.ex[ex.id].sets;
   if (raw && !sess.v && !raw.some(isDoneSet)) raw = null;
@@ -24,10 +27,13 @@ function cardCtx(ex, deload) {
   const normalNow = !!(sessNow && (sessNow.normal || []).indexOf(bidNow) !== -1);
   const hurtLight = !deload && !!(lastH && lastH.hurt) && !normalNow && !(sessNow && sessNow.lightDay);
   const light = !deload && (lightIn(sessNow, ex.id) || hurtLight);
-  const plan = (isAssist(ex) ? planAssist : planSession)(ex, hist, { unit: unit, step: step, fine: fine, deload: deload, light: light, hurt: hurtLight, actual: saved, goal: G, date: state.date, layoff: layoffDays() });
-  const planned = plannedSets(ex, deload);
+  const lastS = lastH && state.sessions[lastH.key];
+  const pace = !deload && !light && !ramp.plan && !!lastS && !lastH.light && fadedIn(lastS).indexOf(bidNow) !== -1 && !(sessNow && (sessNow.normal || []).indexOf(bidNow) !== -1);
+  const plan = (isAssist(ex) ? planAssist : planSession)(ex, hist, { unit: unit, step: step, fine: fine, deload: deload, light: light, hurt: hurtLight, actual: saved, goal: G, date: state.date, layoff: layoffDays(), ramp: deload || light ? null : ramp.plan, pace: pace, fewer: pace ? 1 : 0 });
+  if (pace && plan.tag === 'hold') { plan.label = 'Pace it'; plan.text = 'You ran low on energy late in your last ' + (lastH && dayName(state.sessions[lastH.key]) || 'workout') + ': same as last time, 1 set fewer.'; }
+  const planned = Math.max(1, plannedSets(ex, deload) - (deload ? 0 : ramp.plan && !light ? ramp.plan.fewer : pace ? 1 : 0));
   const doneN = saved.filter(isDoneSet).length, skipN = saved.filter(isSkipSet).length;
-  return { ex: ex, unit: unit, step: step, fine: fine, plated: plated, barW: barW, hist: hist, saved: saved, plan: plan, light: light, hurtLight: hurtLight, deload: deload, n: plan.sets.length, planned: planned, doneN: doneN, skipN: skipN, complete: doneN + skipN >= planned };
+  return { ex: ex, unit: unit, step: step, fine: fine, plated: plated, barW: barW, hist: hist, saved: saved, plan: plan, light: light, hurtLight: hurtLight, deload: deload, ramp: ramp.plan, pace: pace, n: plan.sets.length, planned: planned, doneN: doneN, skipN: skipN, complete: doneN + skipN >= planned };
 }
 function effW(c, i) { const a = c.saved[i]; if (a && a.w != null) return a.w; const s = c.plan.sets[i]; return s ? s.w : null; }
 function activeRow(c) {
@@ -209,6 +215,38 @@ function renderDayChips() {
 }
 // Workouts a week to aim for: one per day in the routine.
 function weeklyGoal() { return Math.max(1, R.days.length); }
+// ---- Energy through the workout: start, middle, end; and what ran out first ----
+const ENERGY = [['fresh', 'Fresh'], ['ok', 'OK'], ['tired', 'Tired'], ['empty', 'Empty']];
+const ELVL = { fresh: 0, ok: 1, tired: 2, empty: 3 };
+const RANOUT = [['arms', 'Arms & shoulders', ['arms', 'shoulders', 'chest']], ['legs', 'Legs', ['quads', 'hams', 'calves']], ['back', 'Back & grip', ['back']], ['core', 'Core', ['core']], ['breath', 'Breath', []], ['none', 'Nothing in particular', []]];
+function dayName(sess) { const d = sess && R.days.find(x => x.key === sess.day); return d ? d.name : ''; }
+// Faded: at least two steps lower by the end than at the start (e.g. Fresh → Tired), or Empty by the end.
+function fadeOf(sess) {
+  const e = sess && sess.energy; if (!e || e.s == null) return false;
+  const late = e.e != null ? e.e : e.m; if (late == null) return false;
+  return ELVL[late] - ELVL[e.s] >= 2 || (ELVL[late] === 3 && ELVL[e.s] <= 1);
+}
+// Which exercises of that workout to pace next time: the last third in the order you did them, plus anything
+// in the second half that works what ran out first. Base ids.
+function fadedIn(sess) {
+  if (!fadeOf(sess) || !sess.ex) return [];
+  const ids = Object.keys(sess.ex).filter(id => loggedSets(sess.ex[id].sets).length && R.ex[id] && R.ex[id].load !== 'cardio' && R.ex[id].load !== 'hiit');
+  if (ids.length < 2) return [];
+  const n = ids.length, out = ids.slice(n - Math.ceil(n / 3));
+  const part = RANOUT.find(r => r[0] === sess.ranOut), groups = part ? part[2] : [];
+  if (groups.length) ids.slice(Math.floor(n / 2)).forEach(id => { if (groups.indexOf(muscleOf(R.ex[id])) !== -1 && out.indexOf(id) === -1) out.push(id); });
+  const seen = {}; return out.map(baseIdOf).filter(b => (seen[b] ? false : (seen[b] = 1)));
+}
+function energyHtml(s) {
+  const e = s.energy || {}, anyLow = ['s', 'm', 'e'].some(k => ELVL[e[k]] >= 2);
+  const row = (k, lbl) => '<div class="en-row"><span class="small">' + lbl + '</span><div class="seg en-seg" role="group" aria-label="Energy at the ' + lbl.toLowerCase() + '">' + ENERGY.map(o => '<button type="button" data-en="' + k + ':' + o[0] + '" aria-pressed="' + (e[k] === o[0]) + '">' + o[1] + '</button>').join('') + '</div></div>';
+  const fd = fadedIn(s).map(b => { const id = Object.keys(s.ex).find(x => baseIdOf(x) === b); return R.ex[id] ? R.ex[id].name : null; }).filter(Boolean);
+  return '<div class="energy"><span class="small"><b>Energy through the workout</b></span>' + row('s', 'Start') + row('m', 'Middle') + row('e', 'End')
+    + (anyLow ? '<div class="ranout"><span class="small">What ran out first?</span><div class="hurt-chips">' + RANOUT.map(r => '<button type="button" data-ranout="' + r[0] + '" aria-pressed="' + (s.ranOut === r[0]) + '">' + r[1] + '</button>').join('') + '</div></div>' : '')
+    + (fd.length ? '<p class="muted small rate-next">You faded toward the end. Next time: ' + esc(fd.join(', ')) + ' keep the same weights with 1 set fewer, so the whole workout stays strong.</p>'
+      : e.s && e.e && !fadeOf(s) ? '<p class="muted small rate-next">Steady the whole way. Next time follows your rating above.</p>' : '')
+    + '</div>';
+}
 const RATES = [['easy', 'Easy', 'Had plenty left'], ['solid', 'Solid', 'Worked hard, felt right'], ['hard', 'Hard', 'Tough, form held'], ['toomuch', 'Too much', 'Wiped out or form slipped']];
 const RATE_NEXT = {
   easy: 'Next time pushes a little harder: an extra rep, or an earlier jump on the main lift.',
@@ -226,15 +264,23 @@ function renderRate() {
   host.innerHTML = '<section class="card rate" aria-labelledby="rate-h"><h3 id="rate-h">How was today?</h3>'
     + '<div class="rate-opts" role="group" aria-label="How the workout felt">' + RATES.map(r => '<button type="button" data-rate="' + r[0] + '" aria-pressed="' + (s.rating === r[0]) + '"><b>' + r[1] + '</b><small>' + r[2] + '</small></button>').join('') + '</div>'
     + '<p class="muted small rate-next">' + (s.rating ? RATE_NEXT[s.rating] : 'One tap when you finish. It tunes your next suggestions.') + '</p>'
+    + energyHtml(s)
     + (done.length ? '<div class="hurt"><span class="small">Anything hurt?</span><div class="hurt-chips">' + done.map(id => { const b = baseIdOf(id); return '<button type="button" data-hurt="' + esc(b) + '" aria-pressed="' + (hurt.indexOf(b) !== -1) + '">' + esc(R.ex[id].name) + '</button>'; }).join('') + '</div>'
       + (hurt.length ? '<p class="muted small rate-next">Next time ' + (hurt.length > 1 ? 'those start' : 'it starts') + ' about 15% lighter. If it feels fine on the day, tap “Normal weights for this one”.</p>' : '') + '</div>' : '')
     + '</section>';
 }
 function bindRate() {
+  document.addEventListener('click', e => {
+    const w = e.target.closest('[data-why]'); if (!w || state.readonly) return;
+    if (w.dataset.why === 'skip') ui.whySkip = true; else updateSession(sess => { sess.backWhy = w.dataset.why; });
+    renderLog(true);
+  });
   $('#log-rate').addEventListener('click', e => {
     if (state.readonly) return;
-    const r = e.target.closest('[data-rate]'), h = e.target.closest('[data-hurt]');
-    if (r) updateSession(sess => { if (sess.rating === r.dataset.rate) delete sess.rating; else sess.rating = r.dataset.rate; });
+    const r = e.target.closest('[data-rate]'), h = e.target.closest('[data-hurt]'), en = e.target.closest('[data-en]'), ro = e.target.closest('[data-ranout]');
+    if (en) { const [k, v] = en.dataset.en.split(':'); updateSession(sess => { const x = Object.assign({}, sess.energy || {}); if (x[k] === v) delete x[k]; else x[k] = v; sess.energy = x; if (!['s', 'm', 'e'].some(j => ELVL[x[j]] >= 2)) delete sess.ranOut; }); }
+    else if (ro) updateSession(sess => { if (sess.ranOut === ro.dataset.ranout) delete sess.ranOut; else sess.ranOut = ro.dataset.ranout; });
+    else if (r) updateSession(sess => { if (sess.rating === r.dataset.rate) delete sess.rating; else sess.rating = r.dataset.rate; });
     else if (h) updateSession(sess => { const l = sess.hurt || [], b = h.dataset.hurt; sess.hurt = l.indexOf(b) === -1 ? l.concat([b]) : l.filter(x => x !== b); if (!sess.hurt.length) delete sess.hurt; });
     else return;
     renderRate();
@@ -245,8 +291,8 @@ function renderDayProgress() {
   const deload = isDeload(state.date, G);
   const sess = state.sessions[sessKey()];
   const setsOf = ex => (sess && sess.ex && sess.ex[ex.id] && sess.ex[ex.id].sets) || [];
-  const isDone = ex => { const s = setsOf(ex); return s.filter(isDoneSet).length > 0 && s.filter(isResolved).length >= plannedSets(ex, deload); };
-  const allSkipped = ex => { const s = setsOf(ex); return !s.some(isDoneSet) && s.filter(isSkipSet).length >= plannedSets(ex, deload); };
+  const isDone = ex => { const s = setsOf(ex); return s.filter(isDoneSet).length > 0 && s.filter(isResolved).length >= cardCtx(ex, deload).planned; };
+  const allSkipped = ex => { const s = setsOf(ex); return !s.some(isDoneSet) && s.filter(isSkipSet).length >= cardCtx(ex, deload).planned; };
   const all = orderedIds(dp).map(id => R.ex[id]);
   const skipped = all.filter(ex => (skipIds().indexOf(baseIdOf(ex.id)) !== -1 && !isDone(ex)) || allSkipped(ex)).length;
   const n = all.filter(isDone).length;
@@ -280,6 +326,7 @@ function renderLog(force) {
     const ws = weighIns(state.body), lw = ws[ws.length - 1], ago = lw ? daysBetween(lw.date, state.date) : null;
     // A week without a weigh-in: the weigh-in card below says so (no separate banner).
   }
+  if (!deload && (dp.ex || []).length) { const cbh = comebackBannerHtml(); if (cbh) banners.push(cbh); }
   if (!deload && (dp.ex || []).length) {
     const ld = lightDay(), sess = state.sessions[sessKey()], nNormal = ld ? ((sess && sess.normal) || []).filter(id => (dp.ex || []).some(e => e.id === id)).length : 0;
     banners.push(ld
@@ -340,6 +387,61 @@ function layoffDays() {
   const key = sessKey(); let lastD = null;
   Object.keys(state.sessions).forEach(k => { const s = state.sessions[k]; if (k === key || !s || !s.date || s.date >= state.date || !hasLogged(s)) return; if (!lastD || s.date > lastD) lastD = s.date; });
   return lastD ? daysBetween(lastD, state.date) : 0;
+}
+// ---- Coming back after a break (10+ days without training) ----
+// The most recent break of 10+ days that still has an easing-in period running (today can be its first day).
+const WHY = [['busy', 'Holiday or busy'], ['sick', 'Was sick'], ['injury', 'Injury']];
+function comebackInfo() {
+  if (cbMemo.sig === cbSig()) return cbMemo.v;
+  const key = sessKey(), dates = {};
+  Object.keys(state.sessions).forEach(k => { const s = state.sessions[k]; if (!s || !s.date || k === key || s.date > state.date || !hasLogged(s)) return; dates[s.date] = 1; });
+  const ds = Object.keys(dates).sort(); if (ds[ds.length - 1] !== state.date) ds.push(state.date);
+  let v = null;
+  for (let i = ds.length - 1; i > 0; i--) {
+    if (daysBetween(ds[i], state.date) > 35) break;
+    const gap = daysBetween(ds[i - 1], ds[i]);
+    if (gap < 10) continue;
+    const days = gap < 21 ? 14 : gap < 42 ? 21 : 28;
+    if (daysBetween(ds[i], state.date) >= days) break;
+    const first = Object.keys(state.sessions).map(k => state.sessions[k]).find(x => x && x.date === ds[i] && x.backWhy);
+    v = { from: ds[i], gap: gap, days: days, why: first ? first.backWhy : null };
+    break;
+  }
+  cbMemo.sig = cbSig(); cbMemo.v = v; return v;
+}
+const cbMemo = { sig: '', v: null };
+function cbSig() { let n = 0, w = ''; Object.keys(state.sessions).forEach(k => { const s = state.sessions[k]; if (s && hasLogged(s)) n++; if (s && s.backWhy) w += s.date + s.backWhy; }); return state.date + '|' + sessKey() + '|' + n + '|' + w; }
+// Stages: [share of the weight, sets fewer]. Was sick or injured: the first stage twice.
+function rampStages(cb) {
+  const st = cb.gap < 21 ? [[0.9, 0], [0.95, 0]] : cb.gap < 42 ? [[0.8, 1], [0.9, 0], [0.95, 0]] : [[0.8, 1], [0.85, 1], [0.9, 0], [0.95, 0]];
+  return cb.why === 'sick' || cb.why === 'injury' ? [st[0]].concat(st) : st;
+}
+// For one exercise: which stage it's on (each time you do it counts one), and which past workouts were ramp workouts.
+function rampFor(ex, hist) {
+  const cb = comebackInfo(); if (!cb || ex.load === 'cardio' || ex.load === 'hiit') return { plan: null, marks: null };
+  const since = hist.filter(h => h.date >= cb.from && h.key !== sessKey());
+  if (!hist.some(h => h.date < cb.from)) return { plan: null, marks: null };   // nothing from before the break to ease back to
+  const st = rampStages(cb), k = since.length, marks = {};
+  since.slice(0, st.length).forEach(h => { marks[h.key] = 1; });
+  if (k >= st.length) return { plan: null, marks: marks };
+  const f = st[k][0], fewer = st[k][1], pct = Math.round((1 - f) * 100);
+  const text = 'Back after ' + cb.gap + ' days off: workout ' + (k + 1) + ' of ' + st.length + ' easing in, about ' + pct + '% lighter' + (fewer ? ' and 1 set fewer' : '') + '. Back to normal after ' + (st.length - k === 1 ? 'this one' : st.length - k - 1 + ' more') + '.';
+  return { plan: { f: f, fewer: fewer, stage: k, of: st.length, text: text }, marks: marks };
+}
+function comebackBannerHtml() {
+  const cb = comebackInfo(); if (!cb || state.readonly) return '';
+  const st = rampStages(cb), dp = dayPlan(state.day);
+  // Where today's exercises are on the ramp (shown only while at least one still eases in).
+  const stages = dp ? orderedIds(dp).map(id => R.ex[id] && cardCtx(R.ex[id], isDeload(state.date, G)).ramp).filter(Boolean) : [];
+  if (!stages.length && cb.why !== null) return '';
+  const k = stages.length ? Math.min.apply(null, stages.map(p => p.stage)) : st.length;
+  const pct = k < st.length ? Math.round((1 - st[k][0]) * 100) : 0;
+  const ask = !cb.why && cb.from === state.date && !ui.whySkip;
+  const now = k < st.length ? 'Today about ' + pct + '% lighter' + (st[k][1] ? ', 1 set fewer' : '') + ', reps at the bottom of the range.' : 'You’re back to your normal plan.';
+  const why = cb.why === 'sick' ? ' Was sick: one extra easy workout to start.' : cb.why === 'injury' ? ' Injury: one extra easy workout, and use Options → Light on anything that still bothers it. Stop if it hurts.' : '';
+  return '<div class="banner back-on" role="status"><div><b>Welcome back.</b> ' + cb.gap + ' days since your last workout, so the next ' + st.length + ' workouts for each day ease you back in (lighter, then normal). ' + now + why + '</div>'
+    + (ask ? '<div class="why"><span class="small">Why the break? Optional</span><div class="hurt-chips">' + WHY.map(w => '<button type="button" data-why="' + w[0] + '">' + w[1] + '</button>').join('') + '<button type="button" class="linklike" data-why="skip">Skip</button></div></div>' : '')
+    + '</div>';
 }
 const EQUIP_LABEL = { barbell: 'Barbell', db: 'Dumbbell', machine: 'Machine', cable: 'Cable' };
 // The exercise shown in a slot today: the equipment picked for this session, else the planned one.
@@ -466,11 +568,16 @@ function bindLog() {
         return;
       }
       startRest(ex);
-      if (sp && ui.focus) {
-        // Back to whichever of the pair has fewer sets once the rest ends (ties: the first of the pair).
+      if (sp) {
+        // Round done (A then B): rest, with the first of the pair already showing for its next set (A1 → B1 → rest → A2).
         const ids = focusIds(), a = ids.indexOf(ex.id) < ids.indexOf(sp) ? ex.id : sp, b = a === ex.id ? sp : ex.id;
         const back = exState(a) !== 'todo' ? b : exState(b) !== 'todo' ? a : (setsDone(b) < setsDone(a) ? b : a);
-        if (back !== ex.id) { const nu = nextUp(back); timer.next = (R.ex[back].name || 'Next') + (typeof nu === 'string' && nu ? ' · ' + nu.replace(/^Set /, 'set ') : ''); ui.pendingFocus = baseIdOf(back); applyFocus(); persistTimer(); tick(); return; }
+        if (back !== ex.id) {
+          const nu = nextUp(back); timer.next = (R.ex[back].name || 'Next') + (typeof nu === 'string' && nu ? ' · ' + nu.replace(/^Set /, 'set ') : ''); persistTimer(); tick();
+          if (ui.focus) focusOn(back);
+          else { ui.expanded[ex.id] = false; ui.expanded[back] = true; delete ui.active[ex.id]; renderLog(true); const el = document.querySelector('#log-cards [data-card="' + CSS.escape(back) + '"]'); if (el) el.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' }); }
+          return;
+        }
       }
       if (c && c.complete) { ui.expanded[ex.id] = false; renderLog(true); scrollToNext(ex.id); return; }
       delete ui.active[ex.id]; refreshCard(ex.id);

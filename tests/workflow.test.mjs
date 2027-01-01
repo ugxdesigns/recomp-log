@@ -79,9 +79,12 @@ try {
     const B = await curName(pg);
     ok(B !== A && (await pg.locator('#rest:not([hidden])').count()) === 0, 'after a superset set: straight to the partner, no rest', B);
     await pg.locator('#log-cards .cur [data-done]').first().click(); await wait(pg, 300);
-    ok((await curName(pg)) === B && (await pg.locator('#rest:not([hidden])').count()) === 1, 'after the partner: rest');
+    ok((await curName(pg)) === A && (await pg.locator('#rest:not([hidden])').count()) === 1, 'after the partner: rest, already back on the first of the pair');
+    ok(/set 2/i.test(await pg.textContent('#rest-next')), 'the rest says the next set of the first exercise', await pg.textContent('#rest-next'));
     await pg.click('#rest button:has-text("Skip")'); await wait(pg, 300);
-    ok((await curName(pg)) === A, 'after the rest: back to the first of the pair');
+    ok((await curName(pg)) === A, 'after the rest: still on the first of the pair');
+    await pg.locator('#log-cards .cur [data-done][aria-pressed="false"]').first().click(); await wait(pg, 300);
+    ok((await curName(pg)) === B, 'then its second set sends you to the partner again');
     ok(!pg.errors.length, 'no page errors in supersets', pg.errors.join(' | '));
     await pg.context().close();
   }
@@ -338,15 +341,23 @@ try {
     ok(await pg.locator('#wu').isVisible(), 'starting today’s workout opens the warm-up first');
     const name = await pg.textContent('#wu-name'), first = await pg.textContent('#wu-phase');
     ok(/Warm-up · (Upper|Lower|Full) body/.test(name) && /Easy (bike|row)/.test(first), 'it fits the day and starts with easy cardio', name + ' / ' + first);
-    ok((await pg.textContent('#wu-round')) === 'Move 1 of 6', 'the full warm-up has 6 moves');
-    ok((window => true)() && (await pg.evaluate(() => (window.__wu || []).length)) === 6, 'lock-screen alerts are set for each move and the end');
-    await pg.evaluate(() => { window.__off = 125000; }); await wait(pg, 500);
-    ok((await pg.textContent('#wu-round')) === 'Move 2 of 6', 'it moves on by itself when a move’s time is up');
-    await pg.click('#wu [data-wu="next"]'); await wait(pg, 300);
-    ok((await pg.textContent('#wu-round')) === 'Move 3 of 6', 'Next skips ahead');
+    ok((await pg.textContent('#wu-round')) === 'Move 1 of 6 · Get ready', 'the full warm-up has 6 moves and waits for Start');
+    const c0 = await pg.textContent('#wu-clock'); await pg.evaluate(() => { window.__off = 5000; }); await wait(pg, 400);
+    ok((await pg.textContent('#wu-clock')) === c0 && (await pg.evaluate(() => (window.__wu || []).length)) === 0, 'the clock doesn’t run and no alert is set until Start', c0);
+    await pg.click('#wu [data-wu="go"]'); await wait(pg, 300);
+    ok((await pg.textContent('#wu-round')) === 'Move 1 of 6' && (await pg.evaluate(() => (window.__wu || []).length)) === 1, 'Start runs the move, with one alert for its end');
+    await pg.evaluate(() => { window.__off = 135000; }); await wait(pg, 500);
+    ok((await pg.textContent('#wu-round')) === 'Move 2 of 6 · Get ready', 'when time is up it shows the next move and waits');
+    const c1 = await pg.textContent('#wu-clock'); await pg.evaluate(() => { window.__off = 145000; }); await wait(pg, 400);
+    ok((await pg.textContent('#wu-clock')) === c1 && (await pg.textContent('#wu-clock')) !== '0:00', 'the next move’s clock waits at full time', c1);
+    ok(await pg.locator('#wu [data-wu="pause"]').isHidden() && await pg.locator('#wu [data-wu="skipmove"]').isVisible(), 'while waiting: Skip move instead of Pause');
+    await pg.click('#wu [data-wu="skipmove"]'); await wait(pg, 300);
+    ok((await pg.textContent('#wu-round')) === 'Move 3 of 6 · Get ready', 'Skip move goes to the next one, still waiting');
     await pg.click('#wu [data-wu="prev"]'); await wait(pg, 300);
-    ok((await pg.textContent('#wu-round')) === 'Move 2 of 6', 'Back goes back a move');
-    for (let i = 0; i < 5; i++) { await pg.click('#wu [data-wu="next"]'); await wait(pg, 150); }
+    ok((await pg.textContent('#wu-round')) === 'Move 2 of 6 · Get ready', 'Back goes back a move');
+    await pg.click('#wu [data-wu="go"]'); await wait(pg, 200); await pg.click('#wu [data-wu="go"]'); await wait(pg, 300);
+    ok((await pg.textContent('#wu-round')) === 'Move 3 of 6', 'Next while moving starts the next move straight away');
+    for (let i = 0; i < 4; i++) { await pg.click('#wu [data-wu="go"]'); await wait(pg, 150); }
     ok(await pg.locator('#wu').isHidden() && (await pg.locator('#log-cards .cur').count()) === 1, 'after the last move, the first exercise is ready');
     await wait(pg, 1200);
     const wd = await pg.evaluate(() => { const m = JSON.parse(localStorage.getItem('recomp-profile-v1')); return Object.values(m.sessions).some(s => s.warmDone === true); });
@@ -357,7 +368,7 @@ try {
     await pg.context().close();
     const p2 = await fresh(); await p2.evaluate(() => localStorage.setItem('recomp-warmup', 'short'));
     await p2.click('#start-btn'); await wait(p2, 400);
-    ok((await p2.textContent('#wu-round')) === 'Move 1 of 4' && (await p2.textContent('#wu-clock')).startsWith('1:0'), 'short warm-up: 4 moves, 1 min of cardio');
+    ok((await p2.textContent('#wu-round')) === 'Move 1 of 4 · Get ready' && (await p2.textContent('#wu-clock')).startsWith('1:0'), 'short warm-up: 4 moves, 1 min of cardio');
     await p2.keyboard.press('Escape'); await wait(p2, 300);
     ok(await p2.locator('#wu').isHidden(), 'back skips the warm-up');
     ok((await p2.locator('#log-cards .wu-row').count()) === 1 && (await p2.textContent('#log-cards .wu-row')).includes('Skipped'), 'a skipped warm-up stays in the list as step 0');
@@ -519,6 +530,46 @@ try {
     await pg.click('#hc-card [data-hc="connect"]'); await wait(pg, 500);
     ok((await pg.textContent('#hc-card')).includes('Weigh-ins: on'), 'and so do weigh-ins');
     ok(!pg.errors.length, 'no page errors with the Health Connect card', pg.errors.join(' | '));
+    await pg.context().close();
+  }
+  // ---- Coming back after a break: banner, optional reason, easier workouts ----
+  {
+    const pg = await fresh();
+    await pg.evaluate(() => { const d = JSON.parse(localStorage.getItem('recomp-profile-v1')); const sh = x => { const t = new Date(x + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() - 12); return t.toISOString().slice(0, 10); }; const out = {}; Object.keys(d.sessions).forEach(k => { const s = d.sessions[k]; s.date = sh(s.date); out[s.date + k.slice(10)] = s; }); d.sessions = out; localStorage.setItem('recomp-profile-v1', JSON.stringify(d)); });
+    await pg.reload(); await wait(pg, 800);
+    const last = await pg.evaluate(() => Object.values(JSON.parse(localStorage.getItem('recomp-profile-v1')).sessions).map(s => s.date).sort().pop());
+    const gap = await pg.evaluate(l => Math.round((new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00Z') - new Date(l + 'T00:00:00Z')) / 86400000), last);
+    ok(await pg.locator('#log-banners .back-on').isVisible() && (await pg.textContent('#log-banners .back-on')).includes(gap + ' days'), 'after ' + gap + ' days off, Today says welcome back', await pg.textContent('#log-banners').catch(() => ''));
+    ok((await pg.locator('#log-banners [data-why]').count()) === 4, 'it asks why (optional), with Skip');
+    await pg.locator('#log-cards .card[data-card]').first().click({ position: { x: 30, y: 20 } }); await wait(pg, 300);
+    const t1 = await pg.evaluate(() => [...document.querySelectorAll('#log-cards .card')].map(c => c.textContent).join(' | '));
+    ok(/workout 1 of 2 easing in, about 10% lighter/.test(t1), 'exercises say workout 1 of 2, about 10% lighter');
+    await pg.click('#log-banners [data-why="sick"]'); await wait(pg, 400);
+    ok((await pg.textContent('#log-banners .back-on')).includes('Was sick') && (await pg.locator('#log-banners [data-why]').count()) === 0, 'Was sick is saved and the question goes away');
+    if (!/easing in/.test(await pg.textContent('#log-cards'))) { await pg.locator('#log-cards .card[data-card]').first().click({ position: { x: 30, y: 20 } }); await wait(pg, 300); }
+    const t2 = await pg.evaluate(() => [...document.querySelectorAll('#log-cards .card')].map(c => c.textContent).join(' | '));
+    ok(/workout 1 of 3 easing in/.test(t2), 'was sick adds an extra easy workout (1 of 3)');
+    ok(!pg.errors.length, 'no page errors in the comeback', pg.errors.join(' | '));
+    await pg.context().close();
+  }
+  // ---- Energy through the workout: start, middle, end ----
+  {
+    const pg = await fresh();
+    await pg.click('#start-btn'); await wait(pg); await pg.click('#fx-close'); await wait(pg);
+    const n = await pg.locator('#log-cards .card[data-card]').count();
+    for (let i = 0; i < n; i++) { const c = pg.locator('#log-cards .card[data-card]').nth(i); if (!(await c.locator('[data-done]').count())) { await c.click({ position: { x: 30, y: 20 } }); await wait(pg, 200); } const b = c.locator('[data-done][aria-pressed="false"]'); while (await b.count()) { await b.first().click(); await wait(pg, 120); if (await pg.locator('#rest:not([hidden])').count()) await pg.click('#rest button:has-text("Skip")').catch(() => {}); } }
+    await wait(pg, 400);
+    ok((await pg.locator('#log-rate [data-en]').count()) === 12, 'the end card asks for energy at the start, middle and end');
+    ok((await pg.locator('#log-rate [data-ranout]').count()) === 0, 'what ran out is only asked when energy dropped');
+    await pg.click('#log-rate [data-en="s:fresh"]'); await wait(pg, 200); await pg.click('#log-rate [data-en="m:ok"]'); await wait(pg, 200); await pg.click('#log-rate [data-en="e:empty"]'); await wait(pg, 300);
+    ok((await pg.locator('#log-rate [data-ranout]').count()) === 6, 'Empty by the end asks what ran out first');
+    await pg.click('#log-rate [data-ranout="arms"]'); await wait(pg, 300);
+    const msg = await pg.textContent('#log-rate');
+    ok(/You faded toward the end\. Next time: .+ keep the same weights with 1 set fewer/.test(msg), 'it says which exercises get paced next time', msg.slice(-220));
+    await wait(pg, 1500);
+    const saved = await pg.evaluate(() => Object.values(JSON.parse(localStorage.getItem('recomp-profile-v1')).sessions).find(s => s.energy && s.energy.e === 'empty'));
+    ok(saved && saved.energy.s === 'fresh' && saved.ranOut === 'arms', 'energy and what ran out are saved with the workout');
+    ok(!pg.errors.length, 'no page errors with energy feedback', pg.errors.join(' | '));
     await pg.context().close();
   }
   // ---- Dark mode renders ----

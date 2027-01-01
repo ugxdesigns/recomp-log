@@ -63,30 +63,35 @@ function maybeWarmup() {
 }
 function openWarmup(kind, mode) {
   hideTimer();
-  Object.assign(wu, { on: true, kind: kind, steps: warmSteps(kind, mode, R.days.find(d => d.key === state.day)), i: 0, start: Date.now(), paused: 0, last: -1 });
+  Object.assign(wu, { on: true, kind: kind, steps: warmSteps(kind, mode, R.days.find(d => d.key === state.day)), i: 0, start: Date.now(), paused: 0, last: -1, ready: true });
   try { const AC = window.AudioContext || window.webkitAudioContext; if (AC) { timer.audio = timer.audio || new AC(); if (timer.audio.state === 'suspended') timer.audio.resume(); } } catch (e) {}
   $('#wu-name').textContent = 'Warm-up · ' + WU_PLANS[kind].label;
   const el = $('#wu'); el.hidden = false; document.body.classList.add('iv-open');
   requestAnimationFrame(() => el.classList.add('on'));
   wuNative(); wuTick();
-  const n = el.querySelector('[data-wu="next"]'); if (n) n.focus();
+  const n = el.querySelector('[data-wu="go"]'); if (n) n.focus();
 }
-function wuLeft() { const s = wu.steps[wu.i]; return s ? s.len - (((wu.paused || Date.now()) - wu.start) / 1000) : 0; }
-function wuGo(i) {
+function wuLeft() { const s = wu.steps[wu.i]; if (!s) return 0; if (wu.ready) return s.len; return s.len - (((wu.paused || Date.now()) - wu.start) / 1000); }
+// Each move waits on "Get ready" until Start is tapped, so there's time to get into position.
+function wuStart() { wu.ready = false; wu.paused = 0; wu.start = Date.now(); wuNative(); wuTick(); }
+// go: true starts the move right away (you tapped Next while moving); otherwise it waits on Get ready.
+function wuGo(i, go) {
   if (i >= wu.steps.length) { wuDone(); return; }
-  wu.i = Math.max(0, i); wu.start = Date.now(); if (wu.paused) wu.paused = wu.start;
+  wu.i = Math.max(0, i); wu.start = Date.now(); wu.paused = 0; wu.ready = !go;
   wuNative(); wuTick();
 }
 function wuTick() {
   clearTimeout(wu.t); if (!wu.on) return;
   let left = wuLeft();
-  if (left <= 0 && !wu.paused) { wu.i++; if (wu.i >= wu.steps.length) { wuDone(); return; } wu.start = Date.now(); left = wuLeft(); }
+  let late = false;
+  if (left <= 0 && !wu.paused && !wu.ready) { late = document.hidden || left < -2; wu.i++; if (wu.i >= wu.steps.length) { wuDone(); return; } wu.ready = true; wuNative(); left = wuLeft(); }
   const s = wu.steps[wu.i], n = wu.steps.length;
   if (wu.last !== wu.i) {
-    if (wu.last !== -1) { ivBeep(true); try { if (navigator.vibrate) navigator.vibrate([200, 80, 200]); } catch (e) {} }
-    wu.last = wu.i; $('#wu-sr').textContent = 'Move ' + (wu.i + 1) + ' of ' + n + ': ' + s.name;
+    if (wu.last !== -1 && !late) { ivBeep(true); try { if (navigator.vibrate) navigator.vibrate([200, 80, 200]); } catch (e) {} }
+    wu.last = wu.i; $('#wu-sr').textContent = 'Move ' + (wu.i + 1) + ' of ' + n + ': ' + s.name + (wu.ready ? '. Get ready, tap Start.' : '');
   }
-  $('#wu-round').textContent = 'Move ' + (wu.i + 1) + ' of ' + n;
+  $('#wu').classList.toggle('ready', !!wu.ready);
+  $('#wu-round').textContent = 'Move ' + (wu.i + 1) + ' of ' + n + (wu.ready ? ' · Get ready' : '');
   $('#wu-phase').textContent = s.name;
   $('#wu-clock').textContent = fmtClock(Math.max(0, left));
   $('#wu-hint').textContent = s.how;
@@ -94,22 +99,20 @@ function wuTick() {
   $('#wu-fill').style.width = Math.min(100, done / tot * 100) + '%';
   const nx = wu.steps[wu.i + 1];
   $('#wu-total').textContent = (nx ? 'Next: ' + nx.name + ' · ' : 'Last one · ') + fmtClock(tot - done) + ' left';
-  const pb = $('#wu [data-wu="pause"]'); pb.textContent = wu.paused ? 'Resume' : 'Pause'; pb.setAttribute('aria-pressed', String(!!wu.paused));
+  const pb = $('#wu [data-wu="pause"]'); pb.hidden = !!wu.ready; pb.textContent = wu.paused ? 'Resume' : 'Pause'; pb.setAttribute('aria-pressed', String(!!wu.paused));
   $('#wu [data-wu="prev"]').disabled = wu.i === 0;
-  $('#wu [data-wu="next"]').textContent = wu.i === n - 1 ? 'Done' : 'Next';
-  if (!wu.paused) wu.t = setTimeout(wuTick, 200);
+  const last = wu.i === n - 1, gb = $('#wu [data-wu="go"]');
+  gb.textContent = wu.ready ? 'Start' : last ? 'Done' : 'Next';
+  const sk = $('#wu [data-wu="skipmove"]'); sk.hidden = !wu.ready; sk.textContent = last ? 'Finish' : 'Skip move';
+  if (!wu.paused && !wu.ready) wu.t = setTimeout(wuTick, 200);
 }
 // Lock screen: an alert at every move, so it works with the screen off.
 function wuNative() {
   if (!(NA && NA.native && NA.intervalStart)) return;
-  if (wu.paused) { NA.intervalStop(); return; }
-  const list = []; let at = wu.start + Math.max(0, wuLeft()) * 1000;
-  for (let j = wu.i + 1; j <= wu.steps.length; j++) {
-    const s = wu.steps[j];
-    list.push(s ? { at: at, title: s.name, body: s.how } : { at: at, title: 'Warm-up done', body: 'Open Recomp Log for your first exercise' });
-    if (s) at += s.len * 1000;
-  }
-  NA.intervalStart(at, 'Warm-up · ' + WU_PLANS[wu.kind].label, list);
+  if (wu.paused || wu.ready) { NA.intervalStop(); return; }
+  // One alert: the end of this move (the next one waits for Start).
+  const at = wu.start + Math.max(0, wuLeft()) * 1000, nx = wu.steps[wu.i + 1];
+  NA.intervalStart(at, 'Warm-up · ' + wu.steps[wu.i].name, [nx ? { at: at, title: 'Next: ' + nx.name, body: 'Tap Start when you’re in position' } : { at: at, title: 'Warm-up done', body: 'Open Recomp Log for your first exercise' }]);
 }
 function wuClose() {
   clearTimeout(wu.t); wu.on = false;
@@ -140,7 +143,8 @@ function bindWarmup() {
     const b = e.target.closest('[data-wu]'); if (!b || !wu.on) return;
     const a = b.dataset.wu;
     if (a === 'skip') wuDone(true);
-    else if (a === 'next') wuGo(wu.i + 1);
+    else if (a === 'go') { if (wu.ready) wuStart(); else wuGo(wu.i + 1, true); }
+    else if (a === 'skipmove') wuGo(wu.i + 1);
     else if (a === 'prev') wuGo(wu.i - 1);
     else if (a === 'pause') { if (wu.paused) { wu.start += Date.now() - wu.paused; wu.paused = 0; } else wu.paused = Date.now(); wuNative(); wuTick(); }
   });

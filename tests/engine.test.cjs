@@ -123,5 +123,17 @@ const en=E.buildPlan({goal:'endurance',days:4,where:'gym',mins:60,cardio:'none'}
 const t30=E.buildPlan({goal:'recomp',days:4,where:'gym',mins:30,cardio:'none'}), t75=E.buildPlan({goal:'recomp',days:4,where:'gym',mins:75,cardio:'none'}); ok(t30[0].ex.length===4&&t75[0].ex.length===7,'30 min = 4 exercises, 75 min = 7');
 const a=E.buildPlan({goal:'recomp',days:4,where:'gym',mins:60,cardio:'none'}), b=E.buildPlan({goal:'muscle',days:4,where:'gym',mins:60,cardio:'z2'}); ok(a[0].ex[0].id===b[0].ex[0].id,'rebuilding keeps exercise ids, so history carries over');
 ok(/^4 days: Upper A, Lower A, Upper B, Lower B\. About 60 min each, with 2 Zone 2 walks\.$/.test(E.buildSummary({goal:'recomp',days:4,where:'gym',mins:60,cardio:'z2'})),'summary line reads well');
+// comeback ramp and pacing
+{ const lp={id:'lp',name:'Leg press',load:'machine',kind:'straight',sets:3,lo:10,hi:12,step:5};
+  const h=[H('2026-12-20',[[100,10],[100,10],[100,10]])];
+  let q=E.planSession(lp,h,o({step:5,fine:5,ramp:{f:0.8,fewer:1,text:'Back after 30 days off: workout 1 of 3.'}}));
+  ok(q.sets.length===2&&q.sets.every(s=>s.w===80&&s.r===10)&&q.tag==='back'&&/workout 1 of 3/.test(q.text),'ramp stage 1: 80% and 1 set fewer',q);
+  q=E.planSession(lp,h,o({step:5,fine:5,ramp:{f:0.95,fewer:0,text:'x'}}));
+  ok(q.sets.length===3&&q.sets.every(s=>s.w===95),'ramp last stage: 95%',q);
+  q=E.planSession(lp,h,o({step:5,fine:5,ramp:null,layoff:20}));
+  ok(q.tag!=='back','no ramp from the app: a layoff alone doesn’t ease back again',q);
+  q=E.planSession(lp,h,o({step:5,fine:5,pace:true,fewer:1}));
+  ok(q.sets.length===2&&q.sets.every(s=>s.w===100)&&q.tag==='hold','pace: same weights, 1 set fewer',q);
+}
 }
 console.log(fails ? fails + ' FAILED' : 'ALL PASS'); process.exit(fails ? 1 : 0);

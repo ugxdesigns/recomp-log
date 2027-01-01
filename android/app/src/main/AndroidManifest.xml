@@ -48,6 +48,10 @@
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
     <!-- Rest countdown on the lock screen and the "rest done" alert -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Buzz at the end of a rest, interval switch or warm-up move (in the app too) -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Keeps the CPU awake only until the last workout alert, so alerts arrive on time with the screen off -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- Android 16+: lets the countdown show as a Live Update (status bar chip) -->
     <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
     <!-- Health Connect: read weigh-ins only. The Health plugin declares many more; remove them so the app asks for, and

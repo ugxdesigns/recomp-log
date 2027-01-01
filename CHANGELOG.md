@@ -16,7 +16,7 @@ The full list of builds (date, commit, result, download link) is in [`releases/R
 
 ## 1.7.0 (test build: how to, bring your history, quicker start)
 
-Build 44 · for testing on your phone only, not for Play until after production. Includes everything in 1.6.0.
+Build 45 · for testing on your phone only, not for Play until after production. Includes everything in 1.6.0.
 
 - **Form tips (“How to”):** 2–3 short cues for all 164 exercises (e.g. lat pulldown: thighs under the pads, pull to your upper chest, let the bar rise all the way). Custom exercises get cues by movement (anything with “squat”, “row”, “curl”…).
   - Not shown to everyone: Profile → Form tips: **Open on new** (cues open the first time you do an exercise), **Button only** (default: a small How to button, closed) or **Off**. Sign-up sets it from your experience.
@@ -30,7 +30,7 @@ Build 44 · for testing on your phone only, not for Play until after production.
   - **Progress has three tabs at the top: Lifts · Body · Achievements.** Body (weigh-in form, trend, body fat, waist) moved here from its own tab; Achievements moved here from Profile; the “Last week” recap moved here from Today. Old links to Body still work.
   - **Quick weigh-in on Today:** type your weight and Save, one line. After that it shows “Weighed in today” with a link to the trend. It also replaces the old “No weigh-in for 7 days” banner, and “Add your weight” jumps to it.
   - **Profile grouped under headings:** You (name, numbers, goal and dates, heart-rate zones) · Workouts (warm-up, form tips, reminders) · Appearance (light or dark, colour) · Your data (backup, export and import) · Help (how it works, feedback, troubleshooting).
-- 159 screen tests (sign-up, form tips, export, Strong and Hevy imports, new layout, tap to open, finishers, goal card, Health Connect card added).
+- 177 screen tests and 63 engine tests (sign-up, form tips, export, Strong and Hevy imports, new layout, tap to open, finishers, goal card, Health Connect card, warm-up pauses, supersets, comeback, energy added).
 - **Fixes after build 40:** the top bar now covers the full width when you scroll, with a thin line under it (the Today card used to show at the sides); “How Recomp Log works” is readable again (it had picked up the How to button’s layout and was split into narrow columns); text that still said “under Body” now points to Today or Progress → Body.
 - **Fixes after build 41:**
   - **Tapping a closed exercise card opens it** (it didn’t in the list: the tap thought the card was already open). The whole closed card is tappable now, not just its name.
@@ -39,6 +39,13 @@ Build 44 · for testing on your phone only, not for Play until after production.
   - **Goal and dates in one place:** it moved from Profile to Progress → Body, next to the goal numbers and weight trend. Your name is edited from the Profile card (Edit).
 - **Fixes after build 42:**
   - **Health Connect in one place:** Profile → Your data → Health Connect, with two rows: **Weigh-ins** (weight and body fat from a scale) and **Heart rate** (from a watch or band), each with its own Connect or Stop, and one “Manage access in Health Connect” link. It used to be split: weigh-ins under Progress → Body and heart rate under Profile → heart-rate zones. The zones card now only holds age and max heart rate.
+- **From your workout on 1 Jan (build 45):**
+  - **Warm-up waits between moves:** when a move’s time is up it buzzes and shows the next one as “Get ready” with its full time, but the clock only starts when you tap **Start**. While waiting: **Skip move** and Back. Next during a move still starts the next one straight away. The first move waits too.
+  - **Supersets go A1 → B1 → rest → A2:** after a set of the 2nd exercise the rest starts and the 1st exercise is already showing for its next set (the rest bar says “Next: … set 2”). No rest between A and B. Same in the list view.
+  - **Coming back after a break (10+ days off):** Today says welcome back and the next workouts of each exercise ease you in, then go back to normal. 10–20 days off: about 10% then 5% lighter. 3–6 weeks: 20% lighter with 1 set fewer, then 10%, then 5%. 6+ weeks: four steps. Reps start at the bottom of the range. It asks why (optional): **Was sick** or **Injury** adds one extra easy workout at the start (injury also points to Options → Light for anything that still bothers it). Those easier workouts don’t lower your progress: suggestions carry on from before the break.
+  - **Energy through the workout:** the end card now also asks your energy at the **start, middle and end** (Fresh · OK · Tired · Empty) and, if it dropped, **what ran out first** (arms & shoulders, legs, back & grip, core, breath). If you faded (e.g. Fresh → Tired, or Empty by the end), the last third of that workout, plus anything in the second half that works what ran out, get the **same weights with 1 set fewer** next time (“Pace it”), so the whole workout stays strong. It says which ones. Easy/Solid/Hard/Too much and “Anything hurt?” stay.
+  - **Fewer notifications:** interval, warm-up and rest alerts are now one notification that replaces itself and clears after 30 seconds, instead of a new one for every switch. They’re only sent while the app isn’t on screen (in the app it beeps and buzzes itself; before, HIIT and warm-up alerts also went off while you were in the app). Old leftover alerts are cleared.
+  - **Alerts on time, sound and buzz:** background alerts are fired by the app itself at the exact second (the phone stays awake only until the last one), so they no longer depend on Android’s “exact alarms” setting, which made them late. New “Workout alerts” channel with sound and a double buzz. Buzzing in the app works now (the vibrate permission was missing). Coming back to the app after an alert no longer beeps or buzzes a second time, late.
 - **When releasing 1.7.0:** change the privacy policy’s Health Connect path from “Body → Health Connect” to “Profile → Your data → Health Connect”, and mention heart rate is there too.
 
 ## 1.6.0 (warm up, make it yours)

@@ -10,6 +10,13 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.PowerManager;
+import android.media.AudioAttributes;
+import android.media.RingtoneManager;
+import com.getcapacitor.JSArray;
+import org.json.JSONObject;
 import android.os.SystemClock;
 import android.provider.Settings;
 import android.widget.RemoteViews;
@@ -34,6 +41,16 @@ public class RestTimerPlugin extends Plugin {
     private static final String CHANNEL = "rest_countdown";
     private static final String OLD_CHANNEL = "rest_live";
     private static final int NOTIFICATION_ID = 7101;
+
+    // Alerts ("Rest done, go", each interval switch, each warm-up move) while the app is in the background.
+    // Fired by the app itself on time, with the CPU kept awake only until the last one (no exact-alarm
+    // permission needed, so they don't arrive late). One notification that replaces itself and clears
+    // after 30 s, so they don't pile up in the notification shade.
+    private static final String ALERT_CHANNEL = "workout_alerts";
+    private static final int ALERT_ID = 7102;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final java.util.List<Runnable> pending = new java.util.ArrayList<>();
+    private PowerManager.WakeLock wake;
 
     private NotificationManager manager() {
         return (NotificationManager) getContext().getSystemService(Context.NOTIFICATION_SERVICE);
@@ -115,6 +132,92 @@ public class RestTimerPlugin extends Plugin {
     @PluginMethod
     public void stop(PluginCall call) {
         manager().cancel(NOTIFICATION_ID);
+        call.resolve();
+    }
+
+    private void ensureAlertChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationChannel ch = new NotificationChannel(ALERT_CHANNEL, "Workout alerts", NotificationManager.IMPORTANCE_HIGH);
+            ch.setDescription("Sound and buzz when your rest is over, at each interval switch and each warm-up move");
+            ch.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION),
+                new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION_EVENT).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+            ch.enableVibration(true);
+            ch.setVibrationPattern(new long[] { 0, 400, 150, 400 });
+            ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+            ch.setShowBadge(false);
+            manager().createNotificationChannel(ch);
+        }
+    }
+
+    private void clearPending() {
+        for (Runnable r : pending) handler.removeCallbacks(r);
+        pending.clear();
+        if (wake != null && wake.isHeld()) { try { wake.release(); } catch (Exception e) { } }
+        wake = null;
+    }
+
+    private void fireAlert(String title, String text) {
+        if (!allowed()) return;
+        ensureAlertChannel();
+        Context ctx = getContext();
+        Intent open = ctx.getPackageManager().getLaunchIntentForPackage(ctx.getPackageName());
+        PendingIntent tap = null;
+        if (open != null) {
+            open.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            tap = PendingIntent.getActivity(ctx, 1, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        }
+        NotificationCompat.Builder b = new NotificationCompat.Builder(ctx, ALERT_CHANNEL)
+            .setSmallIcon(R.drawable.ic_stat_timer)
+            .setContentTitle(title)
+            .setAutoCancel(true)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setDefaults(NotificationCompat.DEFAULT_SOUND | NotificationCompat.DEFAULT_VIBRATE)
+            .setVibrate(new long[] { 0, 400, 150, 400 })
+            .setTimeoutAfter(30000);
+        if (text != null && !text.isEmpty()) b.setContentText(text);
+        if (tap != null) b.setContentIntent(tap);
+        manager().notify(ALERT_ID, b.build());
+    }
+
+    /** alerts: [{ at: ms, title, text }]. Replaces any alerts set before. */
+    @PluginMethod
+    public void alerts(PluginCall call) {
+        JSArray list = call.getArray("list");
+        clearPending();
+        long now = System.currentTimeMillis(), last = 0;
+        if (list != null) {
+            for (int i = 0; i < list.length() && i < 200; i++) {
+                JSONObject a = list.optJSONObject(i);
+                if (a == null) continue;
+                long at = a.optLong("at", 0);
+                if (at <= now) continue;
+                final String t = a.optString("title", "Time’s up"), x = a.optString("text", "");
+                Runnable r = () -> fireAlert(t, x);
+                pending.add(r);
+                handler.postDelayed(r, at - now);
+                last = Math.max(last, at);
+            }
+        }
+        if (last > 0) {
+            // Keep the CPU awake (screen can be off) until the last alert, at most an hour.
+            PowerManager pm = (PowerManager) getContext().getSystemService(Context.POWER_SERVICE);
+            wake = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "RecompLog:alerts");
+            wake.setReferenceCounted(false);
+            wake.acquire(Math.min(last - now + 5000, 3600000L));
+            Runnable done = this::clearPending;
+            pending.add(done);
+            handler.postDelayed(done, last - now + 4000);
+        }
+        call.resolve();
+    }
+
+    /** Cancels alerts still to come, and clears the last one shown (e.g. the app came back on screen). */
+    @PluginMethod
+    public void alertsCancel(PluginCall call) {
+        clearPending();
+        if (!Boolean.FALSE.equals(call.getBoolean("clear", true))) manager().cancel(ALERT_ID);
         call.resolve();
     }
 
