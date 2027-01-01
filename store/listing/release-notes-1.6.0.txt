@@ -1,4 +1,5 @@
 - New: guided warm-up before your first exercise, fitted to the day
 - New: colour themes: Indigo, Burgundy, Orange, Emerald, Black
-- Bigger screens: tidier layout on foldables and tablets
-- Fixes to plan questions and exercise options
+- Do later and Skip right on each exercise: one less tap
+- Cleaner buttons and a quieter tick when you log a set
+- Tidier layout on foldables and tablets
