@@ -27,7 +27,7 @@ The build number is the GitHub Actions run number. Play uses it as the version c
 
 | Build | Date | Version | Commit | Result | What it was | Status |
 |---|---|---|---|---|---|---|
-| 48 | 1 Jan 2027 | 1.7.0 | (this commit) | ⏳ | Figures for every exercise name (plan names, custom names, equipment swaps); overhead cable extension fixed | **test only, don’t upload** |
+| 48 | 1 Jan 2027 | 1.7.0 | `8bd4c9b` | ✅ | Figures for every exercise name (plan names, custom names, equipment swaps); overhead cable extension fixed | **test only, don’t upload** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/53214377460) |
 | 47 | 1 Jan 2027 | 1.7.0 | `1e57dab` | ✅ | How-to figures for all 159 exercises; button pairs the same size | **test only, don’t upload** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/53208874429) |
 | 46 | 1 Jan 2027 | 1.7.0 | `36d5057` | ✅ | How to overlay with moving figures and grip close-ups (first 40 exercises) | **test only, don’t upload** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/53205634312) |
 | 45 | 1 Jan 2027 | 1.7.0 | `8da7cfc` | ✅ | Warm-up waits for Start, supersets A1→B1→A2, comeback ramp, energy feedback, fewer and on-time alerts | **test only, don’t upload** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/53198152894) |
