@@ -27,7 +27,7 @@ The build number is the GitHub Actions run number. Play uses it as the version c
 
 | Build | Date | Version | Commit | Result | What it was | Status |
 |---|---|---|---|---|---|---|
-| 45 | 1 Jan 2027 | 1.7.0 | (this commit) | ⏳ | Warm-up waits for Start, supersets A1→B1→A2, comeback ramp, energy feedback, fewer and on-time alerts | **test only, don’t upload** |
+| 45 | 1 Jan 2027 | 1.7.0 | `8da7cfc` | ✅ | Warm-up waits for Start, supersets A1→B1→A2, comeback ramp, energy feedback, fewer and on-time alerts | **test only, don’t upload** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/53198152894) |
 | 44 | 1 Jan 2027 | 1.7.0 | `8090518` | ✅ | Same as 43 without the watch rest timer (saved for the watch app later) | **test only, don’t upload** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/53183402186) |
 | 43 | 1 Jan 2027 | 1.7.0 | `fce6981` | ✅ | Health Connect in one card (Profile → Your data); rest timer on your watch with +15 s and Skip | **test only, don’t upload** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/53174215335) |
 | 42 | 1 Jan 2027 | 1.7.0 | `15119ea` | ✅ | Fixes: tap to open closed cards, finishers as real exercises, warm-up matches the day, goal in Progress → Body | **test only, don’t upload** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/53173465664) |
