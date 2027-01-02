@@ -27,7 +27,7 @@ The build number is the GitHub Actions run number. Play uses it as the version c
 
 | Build | Date | Version | Commit | Result | What it was | Status |
 |---|---|---|---|---|---|---|
-| 52 | 2 Jan 2027 | 1.7.0 | (this commit) | ⏳ | 1.7.0 for testers: everything in 39–51, all four signing keys in the Firebase config, privacy policy updated | **use for 1.7.0** |
+| 52 | 2 Jan 2027 | 1.7.0 | `bf90e46` | ✅ | 1.7.0 for testers: everything in 39–51, all four signing keys in the Firebase config, privacy policy updated | **use for 1.7.0** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/53246310939) |
 | 51 | 2 Jan 2027 | 1.7.0 | `be5533b` | ✅ | Sign-in screen shows the exact Google sign-in error (to find why Play testers can’t sign in) | **test only, don’t upload** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/53240322387) |
 | 50 | 2 Jan 2027 | 1.7.0 | `22db880` | ✅ | Full test-run fixes: save on close, lb lifts, starting weights, plan time fit, no-bench plans, pop-up timing, multi-position figures, new grips | **test only, don’t upload** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/53227408072) |
 | 49 | 2 Jan 2027 | 1.7.0 | `76cfb22` | ✅ | How-to figures fixed after a joint-by-joint audit; middle positions for 3-part moves | **test only, don’t upload** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/53222492158) |
