@@ -29,7 +29,7 @@ The build number is the GitHub Actions run number. Play uses it as the version c
 
 | Build | Date | Version | Commit | Result | What it was | Status |
 |---|---|---|---|---|---|---|
-| 55 | 2 Jan 2027 | 1.9.0 | (this commit) | ⏳ | Pro built in (switch off), Recomp dashboard, 1RM trends, muscle trend, data-aware suggestions, 1.8.0 fixes | **test only for now** |
+| 55 | 2 Jan 2027 | 1.9.0 | `629f9cb` | ✅ | Pro built in (switch off), Recomp dashboard, 1RM trends, muscle trend, data-aware suggestions, 1.8.0 fixes | **test only for now** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/53308470056) |
 | 54 | 2 Jan 2027 | 1.8.0 | `6dcb04f` | ✅ | Health Connect in one tap (steps, recovery, outside workouts, saving workouts), Today row, Connections, permissions step | **test only for now** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/53303706975) |
 | 52 | 2 Jan 2027 | 1.7.0 | `bf90e46` | ✅ | 1.7.0 for testers: everything in 39–51, all four signing keys in the Firebase config, privacy policy updated | **use for 1.7.0** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/53246310939) |
 | 51 | 2 Jan 2027 | 1.7.0 | `be5533b` | ✅ | Sign-in screen shows the exact Google sign-in error (to find why Play testers can’t sign in) | **test only, don’t upload** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/53240322387) |
