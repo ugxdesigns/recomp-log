@@ -10,7 +10,7 @@ This folder records every version and every build of Recomp Log. Each entry give
 
 | Version | Build to use | Branch | Play Store | Release notes |
 |---|---|---|---|---|
-| **1.9.0** (Pro built in, switched off) | **67** (55, 56, 58, 60, 62 before) | 2 Jan 2027 | Closed testing (uploaded by Urvish) | [release-notes-1.9.0.txt](../store/listing/release-notes-1.9.0.txt) |
+| **1.9.0** (Pro built in, switched off) | **68** (55, 56, 58, 60, 62, 67 before) | 2 Jan 2027 | Closed testing (uploaded by Urvish) | [release-notes-1.9.0.txt](../store/listing/release-notes-1.9.0.txt) |
 | **1.8.0** (Health Connect in one tap, layout, permissions step) | **54** | — | Test build; needs the Health apps declaration updated before Play | [release-notes-1.8.0.txt](../store/listing/release-notes-1.8.0.txt) |
 | **1.7.0** (How to, fitted plans, sign-in fix) | **52** | `release/1.7.0` (after release) | For closed testing (2 Jan 2027) | [release-notes-1.7.0.txt](../store/listing/release-notes-1.7.0.txt) |
 | **1.6.0** (warm up, make it yours) | **38** | `release/1.6.0` (after release) | Uploaded to closed testing, in review (1 Jan 2027) | [release-notes-1.6.0.txt](../store/listing/release-notes-1.6.0.txt) |
@@ -29,7 +29,8 @@ The build number is the GitHub Actions run number. Play uses it as the version c
 
 | Build | Date | Version | Commit | Result | What it was | Status |
 |---|---|---|---|---|---|---|
-| 67 | 2 Jan 2027 | 1.9.0 | `746b2dc` | ✅ | Rebrand: Recomp Log is now Fortilean; one-time note for existing users | **for Play with the Fortilean listing** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/53333882851) |
+| 68 | 2 Jan 2027 | 1.9.0 | `5d0fb91` | ✅ | Same app as 67 (build list update only) | **in closed testing** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/53334753977) |
+| 67 | 2 Jan 2027 | 1.9.0 | `746b2dc` | ✅ | Rebrand: Recomp Log is now Fortilean; one-time note for existing users | same app as 68 · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/53333882851) |
 | 62 | 2 Jan 2027 | 1.9.0 | — | ✅ | How-to arm fixes, tidy on return, design system, first-run tour | **uploaded to closed testing** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/53325585909) |
 | 58 | 2 Jan 2027 | 1.9.0 | `df5ad60` | ✅ | Recovery and light-day offer in one card on Today; free users go back to Blue at Pro launch; light-day link fix | **test only for now** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/53319480361) |
 | 57 | 2 Jan 2027 | 1.9.0 | `049d8e4` | ✅ | Same app as 56 (build list update only) | skip · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/53315835172) |

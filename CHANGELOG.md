@@ -18,7 +18,7 @@ The full list of builds (date, commit, result, download link) is in [`releases/R
 
 Build 55 · test build. Includes everything in 1.8.0.
 
-**Build 67 · Recomp Log is now Fortilean:**
+**Build 68 (same app as 67) · Recomp Log is now Fortilean · in closed testing 2 Jan 2027:**
 - The app, launcher label, home-screen widget, welcome and sign-up screens, header wordmark (Forti + lean in the accent colour), paywall (Fortilean Pro), help text, notifications, Health Connect entries, feedback email, backups and CSV exports now say Fortilean. Privacy and account-deletion pages too (same web addresses).
 - Existing users see “Recomp Log is now Fortilean. Same app, same workouts and data.” once on Today; new sign-ups don't.
 - Backups made before the rename still load. Unchanged on purpose: package ID `com.recomplog.app`, Pro product IDs, saved data.
