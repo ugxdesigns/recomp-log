@@ -160,8 +160,10 @@ function renderToday(info) {
   $('#week-dots').setAttribute('aria-label', 'This week: ' + nDone + ' of ' + goal + ' workouts' + (sk.weeks >= 2 ? ', ' + sk.weeks + '-week streak' : ''));
   renderNudge(); renderQuickWeigh();
   updateWidget(info);
-  // New badges show once you're out of the workout (never in the middle of a set).
-  clearTimeout(ui.badgeT); if (!ui.focus) ui.badgeT = setTimeout(checkBadges, 700);
+  // New badges show once the workout is over and rated (never mid-workout, never over the rating card).
+  // A workout that's never rated shows them the next time the app opens on another day.
+  const curS = state.sessions[sessKey()], midWorkout = !!(curS && hasLogged(curS) && !curS.rating && state.date === todayIso());
+  clearTimeout(ui.badgeT); if (!ui.focus && !midWorkout) ui.badgeT = setTimeout(checkBadges, 700);
   const btn = $('#start-btn');
   const total = info.total, n = info.n, any = info.any;
   btn.hidden = !total;

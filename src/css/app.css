@@ -1074,3 +1074,4 @@ details[data-acc="xfer"] .filebtn { display: flex; align-items: center; justify-
 /* Button pairs: the secondary button is the same size as the main one */
 .ed-actions .btn.ghost { height: 42px; padding: 0 16px; font-size: 15px; color: var(--ink); border-width: 1.5px; }
 .bp-btns .btn.big { height: 52px; }
+.fieldset[hidden] { display: none; }

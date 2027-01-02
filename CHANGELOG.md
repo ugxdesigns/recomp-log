@@ -16,7 +16,7 @@ The full list of builds (date, commit, result, download link) is in [`releases/R
 
 ## 1.7.0 (test build: how to, bring your history, quicker start)
 
-Build 49 · for testing on your phone only, not for Play until after production. Includes everything in 1.6.0.
+Build 50 · for testing on your phone only, not for Play until after production. Includes everything in 1.6.0.
 
 - **Form tips (“How to”):** 2–3 short cues for all 164 exercises (e.g. lat pulldown: thighs under the pads, pull to your upper chest, let the bar rise all the way). Custom exercises get cues by movement (anything with “squat”, “row”, “curl”…).
   - Not shown to everyone: Profile → Form tips: **Open on new** (cues open the first time you do an exercise), **Button only** (default: a small How to button, closed) or **Off**. Sign-up sets it from your experience.
@@ -51,6 +51,34 @@ Build 49 · for testing on your phone only, not for Play until after production.
 - **Every exercise has a figure now (build 47):** all 159 in the library, not just the first 40: machines, kettlebells (with kettlebell grips: handle, both hands, horns, rack), bands (the band drawn in colour), bodyweight and core moves (side plank and windmill from the front, tilting), and cardio (walk, run, treadmill, bike, rower, stair climber, elliptical, ski erg, jump rope, swimming, battle ropes, high knees). Cardio and a few bodyweight moves have no grip slide, so the overlay shows just the motion and the tips. Intervals use the same figure as their machine.
 - **Figures for every exercise in your plan (build 48):** figures were only matched to exact library names, so exercises from the built-in plans (“Flat dumbbell press”, “Machine incline press”, “Low-to-high cable fly”…) and ones you named yourself showed tips only. Now each exercise is matched by name, known plan names, then patterns that use its equipment (so “DB RDL” gets the dumbbell Romanian deadlift, “Chest pull over” the pullover, a machine swap the machine version). Checked against all 481 names in the app: plans, plan builder, library and tips. New figures: neutral-grip pull-up and low-to-high cable fly (cables from low, hands sweep up to chest height).
   - Overhead cable triceps extension corrected: split stance with a slight lean, elbows up by your ears, head in front of the arms, straightening forward and up.
+- **Fixes from the full test run (build 50):**
+  - **Nothing lost when the app closes:** changes are saved the moment the app goes to the background or closes.
+  - **lb users:** picking lb at sign-up now sets the lifting unit too. A new “Weights in” setting in Profile changes it later.
+  - **Starting weights for every exercise:**
+    - Fixed a bug where lb users’ body weight was converted twice, so light exercises got no suggestion.
+    - Without a weigh-in, the first guess assumes a light lifter and asks for a weigh-in.
+    - Carries and the dumbbell pullover get sensible first weights.
+  - **“Pace it” only after running empty:** ending a workout tired is normal, so it no longer holds weights back.
+  - **Small fixes:** muscle groups for kettlebell halo, high pull, single-leg hip hinge and band pull-apart; tips for hanging knee or leg raise.
+  - **Plan builder fits the time you pick:**
+    - Each day is filled until the time is used: warm-up, set-up, sets, rests and cardio are all counted.
+    - Cardio length follows the workout length.
+    - The summary shows the real minutes.
+    - Core is capped at about 12 sets a week, and no muscle gets more than about 22–25.
+    - Push and pull days stay focused, and dumbbell plans are balanced.
+    - Every plan of 3+ days includes shoulder work.
+  - **No bench at home?** Home plans ask about a bench, box or sturdy step. Without one, you get floor moves: push-ups, standing press, reverse lunges, split squats, glute bridges.
+  - **Achievement pop-ups wait** until the workout is rated, instead of covering the rating card.
+  - **How-to figures:**
+    - Moves can now go through several positions:
+      - Turkish get-up: elbow, hand, bridge.
+      - Kettlebell swing: the bell travels in an arc.
+      - New burpee figure.
+    - Walking and running show a full stride as a loop.
+    - One-arm and one-leg moves draw the working side in the theme colour.
+    - New grips: EZ bar, V-handle, mixed grip. Notes on deadlift (mixed grip only when heavy) and pulldowns (thumbless is fine).
+    - Seated figures seen from the front have their knees apart.
+    - Toes rest on the floor instead of dipping into it.
 - **Figures checked joint by joint (build 49):** a new audit checks every figure at 9 moments of the rep (knee and hip limits, the working joint's range, joints that should stay still, planted feet, floor, limbs keeping their length), and the key lifts were compared with published form guides. Fixed:
   - Knees bending the wrong way: chest-supported row, bear crawl, decline and pike push-up.
   - Too little range: hack squat (now thighs about level), glute bridges (shoulders down, hips to a straight line, shins vertical).

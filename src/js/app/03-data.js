@@ -29,7 +29,7 @@ function bodyU() { return G.bodyUnit || 'kg'; }
 function showW(kg) { return kg == null ? null : fromKg(kg, bodyU()); }
 function waistU() { return bodyU() === 'lb' ? 'in' : 'cm'; }
 
-function unitFor(ex) { if (ex.load === 'cardio') return 'km'; const us = settings().units || {}; const u = us[ex.id] || (ex.base ? us[ex.base] : null); return u === 'lb' ? 'lb' : 'kg'; }
+function unitFor(ex) { if (ex.load === 'cardio') return 'km'; const us = settings().units || {}; const u = us[ex.id] || (ex.base ? us[ex.base] : null) || settings().liftUnit; return u === 'lb' ? 'lb' : 'kg'; }
 function stepKey(ex, unit) { return unit === 'lb' ? ex.id + '__lb' : ex.id; }
 function stepFor(ex) {
   const unit = unitFor(ex);
@@ -139,6 +139,14 @@ async function writeDoc(path, data) {
     else throw e;
   }
 }
+// Save everything waiting right away, e.g. when the app is closed or sent to the background.
+function flushAll() {
+  Array.from(timers.keys()).forEach(p => { clearTimeout(timers.get(p)); flush(p); });
+  if (state.mode !== 'remote' && pending.size) { try { lsWrite(); pending.clear(); } catch (e) {} }
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) flushAll(); });
+window.addEventListener('pagehide', flushAll);
+window.addEventListener('beforeunload', flushAll);
 function retryAll() {
   if (syncState !== 'error') return;
   setSync(state.mode === 'remote' ? 'saving' : 'local');

@@ -51,13 +51,13 @@
   M['lat pulldown'] = { view: 'side',
     props: [FLOOR, ['rect', { x: 100, y: 224, w: 64, h: 9 }], ['post', { x0: 132, y0: 233, x1: 132, y1: 282 }], ['roller', { x: 193, y: 199 }], ['pulley', { x: 152, y: 20 }], ['post', { x0: 152, y0: 6, x1: 152, y1: 14, w: 3 }]],
     a: { hip: [140, 215], tor: -95, th: -2, sh: 95, ft: 0, hand: [150, 58], faVert: 1 }, b: { hip: [140, 215], tor: -110, th: -2, sh: 95, ft: 0, hand: [131, 141], faVert: 1 },
-    at: [{ cable: [152, 26] }, { w: 'grip' }], mus: { primary: ['lats'], secondary: ['biceps', 'rearDelt'] }, grip: { k: 'over', w: 'wide' },
+    at: [{ cable: [152, 26] }, { w: 'grip' }], mus: { primary: ['lats'], secondary: ['biceps', 'rearDelt'] }, grip: { k: 'over', w: 'wide', note: 'Thumbless is fine too' },
     cues: ['Arms long, chest up', 'Pull to your upper chest', 'Squeeze your shoulder blades', 'Let it rise slowly'] };
   M['seated cable row'] = { view: 'side',
     props: [FLOOR, ['rect', { x: 66, y: 248, w: 96, h: 9 }], ['post', { x0: 110, y0: 257, x1: 110, y1: 282 }], ['pulley', { x: 262, y: 236 }]],
     a: { hip: [110, 240], tor: -70, th: -12, sh: 15, ft: -80, hand: [205, 200], eb: 1 }, b: { hip: [110, 240], tor: -96, th: -12, sh: 15, ft: -80, hand: [130, 198], eb: 1 },
     at: [{ cable: [256, 236] }, { w: 'grip' }, { plat: true, at: 'A', ang: 0, len: 34, dx: 8 }],
-    mus: { primary: ['lats', 'upperBack'], secondary: ['biceps', 'rearDelt'] }, grip: { k: 'neutral', w: 'narrow' },
+    mus: { primary: ['lats', 'upperBack'], secondary: ['biceps', 'rearDelt'] }, grip: { k: 'vhandle' },
     cues: ['Sit tall, slight knee bend', 'Pull to your belly', 'Squeeze your shoulder blades', 'Reach forward slowly'] };
   M['chest-supported row'] = { view: 'side',
     props: [FLOOR, ['rect', { x: 126, y: 188, w: 84, h: 10, ang: -35, cx: 126, cy: 188 }], ['post', { x0: 150, y0: 176, x1: 150, y1: 282 }]],
@@ -89,7 +89,7 @@
     cues: ['Bar on your front shoulders, elbows a bit forward', 'Head back, press straight up', 'Head through, bar over mid-foot', 'Lower to your collarbone'] };
   M['seated dumbbell shoulder press'] = { view: 'front',
     props: [FLOOR, ['rect', { x: 128, y: 112, w: 44, h: 96, r: 8 }], ['rect', { x: 102, y: 208, w: 96, h: 9 }], ['post', { x0: 150, y0: 217, x1: 150, y1: 282 }]],
-    a: { hip: [150, 210], uaL: 170, faL: -90, thLen: 18, thL: 110, shL: 90 }, b: { hip: [150, 210], uaL: 260, faL: -85, thLen: 18, thL: 110, shL: 90 },
+    a: { hip: [150, 210], uaL: 170, faL: -90, thLen: 26, thL: 128, shL: 93 }, b: { hip: [150, 210], uaL: 260, faL: -85, thLen: 26, thL: 128, shL: 93 },
     at: [{ w: 'dbSide', at: 'HL', ang: 0 }, { w: 'dbSide', at: 'HR', ang: 0 }],
     mus: { primary: ['frontDelt', 'sideDelt'], secondary: ['traps'] }, grip: { k: 'dbForward' },
     cues: ['Back on the pad', 'Press up, not forward', 'Stop just short of lockout', 'Lower to ear height'] };
@@ -118,7 +118,7 @@
     cues: ['Face away, split stance, slight lean', 'Elbows up by your ears', 'Straighten forward and up', 'Bend back behind your head'] };
   M['skull crusher'] = { view: 'side', mirror: 1, props: [FLOOR, BENCH],
     a: L({ ua: -80, fa: -86 }), b: L({ ua: -80, fa: 58 }), at: [{ w: 'bar', plate: 14 }],
-    mus: { primary: ['triceps'] }, grip: { k: 'over', w: 'narrow' },
+    mus: { primary: ['triceps'] }, grip: { k: 'ez' },
     cues: ['Arms straight over your face', 'Bend at the elbows only', 'Bar to your forehead', 'Straighten back up'] };
 
   // ---------- Legs ----------
@@ -166,7 +166,7 @@
   M['dumbbell romanian deadlift'] = Object.assign({}, M['romanian deadlift'], { at: [{ w: 'dbSide', ang: 0 }], grip: { k: 'dbOver' } });
   M['deadlift'] = { view: 'side', props: [FLOOR],
     a: { ankle: [150, 277], sh: 112, th: 15, tor: -22, ft: 0, hand: [163, 258], eb: -1 }, b: S({ hand: [156, 168], eb: -1 }),
-    at: [{ w: 'bar' }], mus: { primary: ['hams', 'glutes', 'lowerBack'], secondary: ['quads', 'upperBack', 'forearms'] }, grip: { k: 'over', w: 'shoulder' },
+    at: [{ w: 'bar' }], mus: { primary: ['hams', 'glutes', 'lowerBack'], secondary: ['quads', 'upperBack', 'forearms'] }, grip: { k: 'over', w: 'shoulder', note: 'Mixed grip only when heavy' },
     tempo: [0.4, 1.2, 0.4, 1.4, 0.4], cues: ['Bar over mid-foot, flat back', 'Push the floor away', 'Stand tall, hips through', 'Lower the same way'] };
   M['hip thrust'] = { view: 'side', props: [FLOOR, ['bench', { x: 40, y: 204, w: 72, legs: [54, 98] }]],
     a: { hip: [167, 246], tor: 215, foot: [232, 277], kb: -1, ft: 0, hand: [167, 230], eb: 1 }, b: { hip: [180, 208], tor: 190, foot: [232, 277], kb: -1, ft: 0, hand: [180, 192], eb: 1 },

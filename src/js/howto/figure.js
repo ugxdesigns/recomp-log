@@ -48,9 +48,17 @@
     else if (p.th2 != null) { j.K2 = add(j.P, dir(p.th2), LEN.th); j.A2 = add(j.K2, dir(p.sh2), LEN.sh); j.T2 = add(j.A2, dir(p.ft2 == null ? 0 : p.ft2), LEN.ft); }
     if (p.hand2) { const r = ik(j.S, p.hand2, LEN.ua, LEN.fa, p.eb2 || 1); j.E2 = r[0]; j.H2 = r[1]; }
     else if (p.ua2 != null) { j.E2 = add(j.S, dir(p.ua2), LEN.ua); j.H2 = add(j.E2, dir(p.fa2), LEN.fa); }
+    // Toes never go through the floor: the foot flexes so the toes rest on it.
+    const toeFloor = (A, T) => { if (noFloorNow || !A || !T || T[1] <= FLOOR_Y) return T;
+      // Kneeling (ankle on the floor): the foot lies flat.
+      if (A[1] >= FLOOR_Y - 1) return A[1] < FLOOR_Y + 8 ? [A[0] + Math.sign((T[0] - A[0]) || -1) * LEN.ft, A[1]] : T;
+      const dy = FLOOR_Y - A[1]; return [A[0] + Math.sign((T[0] - A[0]) || 1) * Math.sqrt(Math.max(0, LEN.ft * LEN.ft - dy * dy)), FLOOR_Y]; };
+    j.T = toeFloor(j.A, j.T); if (j.T2) j.T2 = toeFloor(j.A2, j.T2);
     j.fa = Math.atan2(j.H[1] - j.E[1], j.H[0] - j.E[0]) * 180 / Math.PI;
     return j;
   }
+  const FLOOR_Y = 281;
+  let noFloorNow = false;   // set per move: hanging moves (dips, pull-ups) have no floor to rest the toes on
   // Front view: arms and legs on both sides; torso upright unless p.tor says otherwise.
   // Front view. tor tilts the whole upper body (side plank, windmill); shoulders and hips turn with it.
   // Hands (hL, hR) and feet (fL, fR) can be targets (IK); otherwise angles. The right side mirrors the left unless given.
@@ -199,18 +207,19 @@
   const pick = (name, j) => j[name] || j.H;
 
   // ---- The figure ----
-  function drawSide(g, j, C, ghost, m) {
-    const c = ghost ? C.ghost : C.ink, w = 4;
+  // work: which limb does the work on one-side moves ('arm' or 'leg'); it's drawn in the accent colour.
+  function drawSide(g, j, C, ghost, m, work) {
+    const c = ghost ? C.ghost : C.ink, w = 4, wa = !ghost && work === 'arm' ? C.ac : c, wl = !ghost && work === 'leg' ? C.ac : c;
     if (!ghost && m) drawMuscles(g, j, m, false, C);
     if (j.K2) { g.line(j.P, j.K2, w, c, ghost ? 1 : 0.45); g.line(j.K2, j.A2, w, c, ghost ? 1 : 0.45); g.line(j.A2, j.T2, w, c, ghost ? 1 : 0.45); }
     if (j.E2) { g.line(j.S, j.E2, w, c, ghost ? 1 : 0.45); g.line(j.E2, j.H2, w, c, ghost ? 1 : 0.45); }
-    g.line(j.P, j.K, w, c); g.line(j.K, j.A, w, c); g.line(j.A, j.T, w, c);
-    g.line(j.P, j.S, w, c); g.line(j.S, j.E, w, c); g.line(j.E, j.H, w, c);
+    g.line(j.P, j.K, w, wl); g.line(j.K, j.A, w, wl); g.line(j.A, j.T, w, wl);
+    g.line(j.P, j.S, w, c); g.line(j.S, j.E, w, wa); g.line(j.E, j.H, w, wa);
     g.el('circle', { cx: j.Hd[0], cy: j.Hd[1], r: 12, fill: C.bg, stroke: c, 'stroke-width': w });
     if (!ghost) [j.P, j.K, j.S, j.E, j.H, j.A].forEach(p => g.el('circle', { cx: p[0], cy: p[1], r: 4.5, fill: C.ac }));
   }
-  function drawFront(g, j, C, ghost, m) {
-    const c = ghost ? C.ghost : C.ink, w = 4;
+  function drawFront(g, j, C, ghost, m, work) {
+    const c = ghost ? C.ghost : C.ink, w = 4, wL = !ghost && work === 'armL' ? C.ac : c, wR = !ghost && work === 'armR' ? C.ac : c;
     if (!ghost && m) drawMuscles(g, j, m, true, C);
     if (!ghost) {
       g.line(j.SL, j.SR, w, c); g.line(j.N, j.P, w, c); g.line(j.PL, j.PR, w, c);
@@ -218,15 +227,26 @@
       g.line(j.AL, [j.AL[0] - 12, j.AL[1] + 3], w, c); g.line(j.AR, [j.AR[0] + 12, j.AR[1] + 3], w, c);
       g.el('circle', { cx: j.Hd[0], cy: j.Hd[1], r: 13, fill: C.bg, stroke: c, 'stroke-width': w });
     }
-    g.line(j.SL, j.EL, w, c); g.line(j.EL, j.HL, w, c); g.line(j.SR, j.ER, w, c); g.line(j.ER, j.HR, w, c);
+    g.line(j.SL, j.EL, w, wL); g.line(j.EL, j.HL, w, wL); g.line(j.SR, j.ER, w, wR); g.line(j.ER, j.HR, w, wR);
     if (!ghost) [j.SL, j.SR, j.EL, j.ER, j.HL, j.HR, j.KL, j.KR, j.PL, j.PR].forEach(p => g.el('circle', { cx: p[0], cy: p[1], r: 4.5, fill: C.ac }));
   }
 
   // Joints at t (0 = start, 1 = end). Same kind of pose at both ends (angles or targets): blend the pose.
   // Different kinds: blend the joint positions.
   function jointsAt(mv, t) {
-    // Optional middle pose: start → middle → end (e.g. a clean goes through the rack before the press).
-    if (mv.mid) return t < 0.5 ? jointsAt({ view: mv.view, a: mv.a, b: mv.mid }, ease(t * 2)) : jointsAt({ view: mv.view, a: mv.mid, b: mv.b }, ease((t - 0.5) * 2));
+    if (mv.props || mv.name) noFloorNow = !!mv.noFloor;
+    // Looping moves (a running stride): poses in seq, played round and round, never backwards.
+    if (mv.loop && mv.seq) {
+      const n = mv.seq.length, x = (((t % 1) + 1) % 1) * n, i = Math.floor(x) % n;
+      return jointsAt({ view: mv.view, a: mv.seq[i], b: mv.seq[(i + 1) % n] }, x - Math.floor(x));
+    }
+    // Middle poses: start → keys… → end (a clean goes through the rack; a get-up through elbow, hand and bridge).
+    // Each step eases in and out, unless smooth is set (a swing's arc flows through).
+    const keys = mv.keys || (mv.mid ? [mv.mid] : null);
+    if (keys) {
+      const seq = [mv.a].concat(keys, [mv.b]), n = seq.length - 1, x = Math.max(0, Math.min(t, 1)) * n, i = Math.min(n - 1, Math.floor(x)), f = x - i;
+      return jointsAt({ view: mv.view, a: seq[i], b: seq[i + 1] }, mv.smooth ? f : ease(f));
+    }
     const J = mv.view === 'front' ? frontJoints : sideJoints;
     const ks = o => Object.keys(o).filter(k => o[k] != null).sort().join();
     if (ks(mv.a) === ks(mv.b)) return J(mixPose(mv.a, mv.b, t));
@@ -246,13 +266,14 @@
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     svg.setAttribute('viewBox', (!o._fitting && mv._fit) || mv.vb || '0 0 300 290');
     const front = mv.view === 'front', J = front ? frontJoints : sideJoints;
+    noFloorNow = !!mv.noFloor;
     const j0 = J(mv.a), j1 = J(mv.b), j = jointsAt(mv, t);
     (mv.props || []).forEach(p => PROPS[p[0]] && PROPS[p[0]](g, C, p[1] || {}));
     if (o.ghosts !== false) {
       [j0, j1].forEach(q => { drawAttached(g, mv.at, Object.assign({}, C, { eq: C.ghost, pad: C.ghost }), pick, q); (front ? drawFront : drawSide)(g, q, C, true); });
     }
     drawAttached(g, (mv.at || []).filter(a => a.cable), C, pick, j);
-    (front ? drawFront : drawSide)(g, j, C, false, mv.mus);
+    (front ? drawFront : drawSide)(g, j, C, false, mv.mus, mv.work);
     drawAttached(g, (mv.at || []).filter(a => !a.cable), C, pick, j);
   }
 
@@ -260,6 +281,7 @@
   const TEMPO = [0.4, 1.0, 0.4, 1.6, 0.2];
   function phaseAt(mv, s) {
     const tp = mv.tempo || TEMPO, T = tp.reduce((a, b) => a + b, 0), x = s % T, c = mv.cues || [];
+    if (mv.loop) return [x / T, c.length ? c[Math.floor(s / (T * 3)) % c.length] : '']; // cues change every 3 strides, not every step
     let acc = 0;
     if (x < (acc += tp[0])) return [0, c[0] || ''];
     if (x < acc + tp[1]) return [ease((x - acc) / tp[1]), c[1] || '']; acc += tp[1];

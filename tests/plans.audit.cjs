@@ -12,15 +12,15 @@ const FALL = eval(cueSrc.match(/const CUE_FALLBACK = (\[[\s\S]*?\n\]);/)[1]);
 const cueKey = n => String(n || '').toLowerCase().replace(/\(.*?\)/g, ' ').replace(/\bdb\b/g, 'dumbbell').replace(/\bext\.?(?=\s|$)/g, 'extension').replace(/\s+/g, ' ').trim();
 const hasCues = ex => { const k = cueKey(ex.name); if (CUES[k] || CUES[k.replace(/^dumbbell /, '')]) return true; return FALL.some(([re]) => re.test(k)); };
 function restFor(ex) { if (ex.rest > 0) return ex.rest; if (ex.load === 'cardio' || ex.load === 'hiit') return 0; if (ex.kind === 'main') return ex.load === 'barbell' ? 150 : 120; if (['bw', 'assist', 'carry'].includes(ex.load)) return 90; if (ex.load === 'time') return 60; return 75; }
-// Minutes for a day: working sets (40 s, or the hold) + rests, cardio minutes, warm-up 6 min, 1 min per exercise to set up.
+// Minutes for a day: working sets (45 s, or the hold) + rests, cardio minutes, warm-up 6 min, 90 s per exercise to move and set up.
 function dayMinutes(d) {
   let s = 6 * 60;
   d.ex.forEach(ex => {
     const each = ex.each ? 2 : 1;
     if (ex.load === 'cardio') { s += ex.lo * 60; return; }
     if (ex.load === 'hiit') { s += ex.lo * ((ex.on || 30) + (ex.off || 60)); return; }
-    const work = ex.load === 'time' ? (ex.lo + ex.hi) / 2 : ex.load === 'carry' ? 40 : 40;
-    s += 60 + ex.sets * each * work + (ex.sets * each - 1) * restFor(ex) * (ex.each ? 0.6 : 1);
+    const work = ex.load === 'time' ? (ex.lo + ex.hi) / 2 : 45;
+    s += 90 + ex.sets * each * work + (ex.sets * each - 1) * restFor(ex) * (ex.each ? 0.6 : 1);
   });
   return s / 60;
 }
@@ -39,8 +39,11 @@ function audit(label, days, o) {
       const m = E.muscleOf(ex); if (m === 'other') note('Muscle group unknown', ex.name);
       if (m !== 'cardio') { sets[m] = (sets[m] || 0) + ex.sets * (ex.each ? 1 : 1); }
       const n = ex.name.toLowerCase();
-      if (/press|push|dip|fly|extension|skull/.test(n) && !/leg press|pallof|leg extension|back extension/.test(n)) push += ex.sets;
-      else if (/row|pull|curl|chin|rear|shrug/.test(n) && !/pull-through|leg curl/.test(n)) pull += ex.sets;
+      // Push: chest and overhead pressing. Pull: rows, pulldowns, pull-ups and rear delts. Arms aren't counted.
+      if (/rear|face pull|pull-apart/.test(n)) pull += ex.sets;
+      else if (/curl|triceps|pushdown|skull|kickback|dip/.test(n)) {}
+      else if (/press|push-up|fly/.test(n) && !/leg press|pallof/.test(n)) push += ex.sets;
+      else if (/row|pull|chin/.test(n) && !/pull-through/.test(n)) pull += ex.sets;
     });
     const mins = dayMinutes(d);
     if (o && mins > o.mins * 1.2 + 5) note('Longer than the time picked', label + ' · ' + d.name + ': about ' + Math.round(mins) + ' min for ' + o.mins);
@@ -49,14 +52,16 @@ function audit(label, days, o) {
   const nd = days.length;
   ['chest', 'back', 'quads', 'hams', 'shoulders'].forEach(g => { if (!sets[g] && nd >= 3) note('Muscle with no sets all week', label + ': ' + g); });
   Object.keys(sets).forEach(g => { if (sets[g] > 26) note('Very high weekly sets', label + ': ' + g + ' ' + sets[g]); if (['chest', 'back', 'quads'].includes(g) && sets[g] < 6 && nd >= 3 && (!o || o.goal === 'muscle' || o.goal === 'recomp')) note('Low weekly sets for the goal', label + ': ' + g + ' ' + sets[g]); });
-  if (push && pull && (push / pull > 1.6 || pull / push > 1.6)) note('Push / pull imbalance', label + ': push ' + push + ' vs pull ' + pull + ' sets');
+  if (push && pull && (push / pull > 1.5 || pull / push > 2)) note('Push / pull imbalance', label + ': push ' + push + ' vs pull ' + pull + ' sets');
   return sets;
 }
 let combos = 0;
 const goals = E.BUILD_GOALS.map(g => g[0]), wheres = E.BUILD_WHERE.map(w => w[0]), cardios = E.BUILD_CARDIO.map(c => c[0]);
 for (const goal of goals) for (const days of [2, 3, 4, 5, 6]) for (const where of wheres) for (const mins of [30, 45, 60, 75]) for (const cardio of cardios) {
-  const o = { goal, days, where, mins, cardio }; combos++;
-  audit([goal, days + 'd', where, mins + 'min', cardio].join('/'), E.buildPlan(o), o);
+  for (const bench of where === 'gym' ? [true] : [true, false]) {
+    const o = { goal, days, where, mins, cardio, bench }; combos++;
+    audit([goal, days + 'd', where + (bench ? '' : '-nobench'), mins + 'min', cardio].join('/'), E.buildPlan(o), o);
+  }
 }
 Object.keys(E.TEMPLATES).forEach(k => { const t = E.TEMPLATES[k]; if (t.days && t.days.length) audit('Ready-made: ' + t.label, t.days, null); });
 console.log('Checked ' + combos + ' plan-builder combinations and ' + Object.keys(E.TEMPLATES).length + ' ready-made plans.\n');

@@ -14,7 +14,7 @@
   const sit = o => Object.assign({ hip: [124, 215], tor: -92, th: -2, sh: 95, ft: 0 }, o);
   const floorLie = o => Object.assign({ hip: [110, 268], tor: 0, foot: [62, 278], kb: 1, ft: 0 }, o);
   const frontStand = o => Object.assign({ hip: [150, 170] }, o);
-  const frontSeat = o => Object.assign({ hip: [150, 210], thLen: 18, thL: 110, shL: 90 }, o);
+  const frontSeat = o => Object.assign({ hip: [150, 210], thLen: 26, thL: 128, shL: 93 }, o);
   const add = (name, mv) => { M[name] = mv; };
 
   // ---------- Chest ----------
@@ -68,13 +68,13 @@
   add('assisted pull-up', V('chin-up', { a: Object.assign({}, M['chin-up'].a, { th: 95, sh: 180, ft: 180 }), b: Object.assign({}, M['chin-up'].b, { th: 95, sh: 180, ft: 180 }),
     at: [{ padN: 0, seg: ['K', 'A'], t: 0.12, r: 9 }], grip: { k: 'over', w: 'wide' }, mus: { primary: ['lats'], secondary: ['biceps'] },
     cues: ['Knees on the pad', 'Pull your elbows down', 'Chin over the bar', 'Lower all the way'] }));
-  add('close-grip lat pulldown', V('lat pulldown', { grip: { k: 'neutral', w: 'narrow' }, mus: { primary: ['lats'], secondary: ['biceps', 'upperBack'] } }));
+  add('close-grip lat pulldown', V('lat pulldown', { grip: { k: 'vhandle' }, mus: { primary: ['lats'], secondary: ['biceps', 'upperBack'] } }));
   add('single-arm cable row', V('seated cable row', { cues: ['One handle, sit tall', 'Pull to your side', 'Elbow close, squeeze', 'Reach forward slowly'] }));
   add('machine row', { view: 'side', props: [FLOOR, ...SEAT, ['pad', { x0: 150, y0: 130, x1: 150, y1: 176 }]],
     a: sit({ hand: [206, 150], eb: 1 }), b: sit({ hand: [132, 152], eb: 1 }), at: [{ w: 'grip' }],
     mus: { primary: ['upperBack', 'lats'], secondary: ['rearDelt', 'biceps'] }, grip: { k: 'neutral' },
     cues: ['Chest on the pad', 'Drive your elbows back', 'Squeeze your shoulder blades', 'Arms long at the front'] });
-  add('t-bar row', V('barbell row', { at: [{ w: 'bar', plate: 18 }], grip: { k: 'neutral', w: 'narrow' } }));
+  add('t-bar row', V('barbell row', { at: [{ w: 'bar', plate: 18 }], grip: { k: 'vhandle' } }));
   add('kettlebell row', V('one-arm dumbbell row', { at: [{ w: 'kb' }], grip: { k: 'kbHandle' } }));
   add('band row', { view: 'side', props: [FLOOR],
     a: { hip: [110, 266], tor: -80, th: 0, sh: 2, ft: -80, hand: [196, 238], eb: 1 }, b: { hip: [110, 266], tor: -96, th: 0, sh: 2, ft: -80, hand: [128, 220], eb: 1 },
@@ -85,7 +85,7 @@
     at: [{ cable: [150, 26] }], mus: { primary: ['lats'], secondary: ['biceps'] }, grip: { k: 'over', w: 'wide' },
     cues: ['Kneel, band anchored high', 'Pull to your upper chest', 'Elbows down to your sides', 'Let it up slowly'] });
   add('inverted row', { view: 'side', mirror: 1, props: [['bar', { x0: 180, x1: 220, y: 170 }], ['post', { x0: 214, y0: 170, x1: 214, y1: 282, w: 3 }], FLOOR],
-    a: { hip: [123, 262], tor: -15, foot: [16, 279], kb: 1, ft: -70, hand: [200, 170], eb: 1 }, b: { hip: [118, 218], tor: -25, foot: [16, 279], kb: 1, ft: -70, hand: [200, 170], eb: 1 },
+    a: { hip: [123, 262], tor: -15, foot: [16, 279], kb: 1, ft: -70, hand: [200, 170], eb: 1 }, b: { hip: [112, 225], tor: -25, foot: [16, 279], kb: 1, ft: -70, hand: [200, 170], eb: 1 },
     mus: { primary: ['upperBack', 'lats'], secondary: ['biceps', 'rearDelt'] }, grip: { k: 'over', w: 'shoulder' },
     cues: ['Body straight, heels down', 'Pull your chest to the bar', 'Squeeze your shoulder blades', 'Lower all the way'] });
   add('back extension', { view: 'side', props: [FLOOR, ['rect', { x: 134, y: 190, w: 40, h: 10, ang: -40, cx: 134, cy: 190 }], ['post', { x0: 100, y0: 236, x1: 100, y1: 282 }], ['roller', { x: 70, y: 272 }]],
@@ -217,7 +217,9 @@
   add('single-leg hip hinge', Object.assign({}, slDL, { a: Object.assign({}, slDL.a, { hand: null, ua: 95, fa: 90 }), b: Object.assign({}, slDL.b, { hand: null, ua: 20, fa: 20 }), grip: { k: 'feet', w: 'hip' } }));
   add('kettlebell swing', { view: 'side', props: [FLOOR],
     a: { ankle: [150, 277], sh: 100, th: 52, tor: -25, ft: 0, hand: [140, 230], eb: -1 }, b: S({ hand: [232, 104], eb: -1 }),
-    at: [{ w: 'kb', off: [0, -4] }], mus: { primary: ['glutes', 'hams'], secondary: ['lowerBack', 'abs'] }, grip: { k: 'kbTwo' }, tempo: [0.2, 0.6, 0.3, 0.7, 0.1],
+    // The bell swings in an arc: hips snap first, then the arms float up.
+    keys: [{ ankle: [150, 277], sh: 96, th: 72, tor: -58, ft: 0, hand: [186, 222], eb: -1 }, S({ hand: [224, 168], eb: -1 })], smooth: 1,
+    at: [{ w: 'kb', off: [0, -4] }], mus: { primary: ['glutes', 'hams'], secondary: ['lowerBack', 'abs'] }, grip: { k: 'kbTwo' }, tempo: [0.15, 0.6, 0.25, 0.7, 0.1],
     cues: ['Hike the bell back', 'Snap your hips forward', 'Bell floats to chest height', 'Let it swing back, hinge'] });
   add('kettlebell swing intervals', Object.assign({}, M['kettlebell swing']));
   add('cable pull-through', { view: 'side', props: [FLOOR, ['pulley', { x: 22, y: 272 }]],
@@ -255,7 +257,7 @@
     a: sit({ hip: [124, 215], th: -2, sh: 90, ft: 0, ua: 60, fa: 10 }), b: sit({ hip: [124, 215], th: -14, sh: 95, ft: 40, ua: 60, fa: 10 }),
     at: [{ pad: true, at: 'K', off: [0, -10] }], mus: { primary: ['calves'] }, grip: { k: 'feet', w: 'hip', v: 'edge' }, tempo: [0.5, 0.9, 0.6, 1.4, 0.3],
     cues: ['Pad on your knees, balls of feet on the edge', 'Push up on your toes', 'Pause at the top', 'Lower to a deep stretch'] });
-  add('leg-press calf raise', V('leg press', { a: Object.assign({}, M['leg press'].a, { foot: [204, 146], ft: -118 }), b: Object.assign({}, M['leg press'].a, { foot: [210, 142], ft: -146 }),
+  add('leg-press calf raise', V('leg press', { a: Object.assign({}, M['leg press'].a, { foot: [204, 146], ft: -118 }), b: Object.assign({}, M['leg press'].a, { foot: [210, 142], ft: -160 }),
     at: [{ plat: true, at: 'T', ang: -28, len: 60, dx: 3, dy: -2 }], mus: { primary: ['calves'] }, grip: { k: 'feet', w: 'hip', v: 'edge' },
     cues: ['Legs straight, balls of feet on the edge', 'Push with your toes', 'Pause', 'Let your heels back slowly'] }));
   add('single-leg calf raise', V('standing calf raise', { a: Object.assign({}, M['standing calf raise'].a, { th2: 100, sh2: 160, ft2: 160, ua: -40, fa: -40 }),
@@ -272,7 +274,7 @@
     a: Object.assign({}, M['side plank'].a, { hip: [150, 242], eR: [232, 276], hR: [240, 278], fL: [44, 208], fR: [70, 262] }), b: Object.assign({}, M['side plank'].b, { hip: [150, 240], eR: [232, 276], hR: [240, 278], fL: [44, 208], fR: [70, 262] }),
     mus: { primary: ['adductors', 'obliques'], secondary: ['abs'] }, cues: ['Top leg on the bench', 'Lift your hips up', 'Straight line', 'Breathe and hold'] }));
   add('ab wheel rollout', { view: 'side', props: [FLOOR],
-    a: { hip: [100, 222], tor: -35, th: 95, sh: 180, ft: 100, hand: [170, 262], eb: -1 }, b: { hip: [140, 252], tor: -6, th: 153, sh: 180, ft: 100, hand: [284, 262], eb: -1 },
+    a: { hip: [100, 222], tor: -35, th: 95, sh: 180, ft: 100, hand: [170, 262], eb: -1 }, b: { hip: [145, 254], tor: -4, th: 154, sh: 180, ft: 100, hand: [284, 262], eb: -1 },
     at: [{ w: 'wheel' }], mus: { primary: ['abs'], secondary: ['lats', 'obliques'] }, grip: { k: 'over', w: 'narrow' }, tempo: [0.4, 1.6, 0.3, 1.4, 0.4],
     cues: ['Kneel, wheel under your shoulders', 'Roll out, ribs down', 'Only as far as your back stays flat', 'Pull back with your abs'] });
   add('dead bug', { view: 'side', mirror: 1, props: [FLOOR],
@@ -310,10 +312,16 @@
     mus: { primary: ['abs'], secondary: ['frontDelt', 'quads'] }, grip: { k: 'flat' }, tempo: [0.2, 0.6, 0.2, 0.6, 0.2],
     cues: ['Knees an inch off the floor', 'Move opposite hand and foot', 'Back flat, hips low', 'Small steps'] });
   add('turkish get-up', { view: 'side', mirror: 1, props: [FLOOR],
+    // Lying → up on the elbow → up on the hand → hips high into a bridge, then back down the same way.
     a: { hip: [110, 268], tor: 0, foot: [62, 278], kb: 1, ft: 0, th2: 180, sh2: 180, ft2: 100, hand: [190, 186], eb: 1, hand2: [150, 278] },
-    b: { hip: [110, 262], tor: -45, foot: [62, 278], kb: 1, ft: 0, th2: 180, sh2: 180, ft2: 100, hand: [168, 118], eb: 1, hand2: [120, 278] },
+    keys: [
+      { hip: [110, 268], tor: -25, foot: [62, 278], kb: 1, ft: 0, th2: 180, sh2: 180, ft2: 100, hand: [182, 152], eb: 1, hand2: [214, 277] },
+      { hip: [110, 268], tor: -55, foot: [62, 278], kb: 1, ft: 0, th2: 180, sh2: 180, ft2: 100, hand: [156, 120], eb: 1, hand2: [120, 278] },
+    ],
+    b: { hip: [110, 232], tor: -20, foot: [62, 278], kb: 1, ft: 0, th2: 154, sh2: 154, ft2: 100, hand: [185, 122], eb: 1, hand2: [178, 278] },
+    tempo: [0.5, 3.0, 0.6, 3.0, 0.4],
     at: [{ w: 'kbRack', dx: 6 }], mus: { primary: ['abs', 'frontDelt'], secondary: ['glutes', 'obliques'] }, grip: { k: 'kbRack' },
-    cues: ['Bell up, eyes on it', 'Roll onto your elbow, then hand', 'Arm stays locked', 'Reverse it slowly'] });
+    cues: ['Bell up, eyes on it', 'Roll onto your elbow, then your hand', 'Lift your hips high; arm stays locked', 'Sweep the leg to a kneel and stand, then reverse it'] });
   add('kettlebell windmill', { view: 'front', props: [FLOOR], vb: '0 -26 300 316',
     a: { hip: [150, 170], hL: [122, 8], hR: [178, 164], noMirror: 1, fL: [124, 278], fR: [178, 278] }, b: { hip: [144, 176], tor: -40, hL: [128, 10], hR: [190, 262], noMirror: 1, fL: [124, 278], fR: [178, 278] },
     at: [{ w: 'kbRack', at: 'HL', dx: 0 }], mus: { primary: ['obliques'], secondary: ['sideDelt', 'hams'] }, grip: { k: 'kbRack' }, tempo: [0.4, 1.6, 0.4, 1.4, 0.3],
@@ -334,11 +342,18 @@
     a: { hip: [150, 172 + lift], tor: -90 + lean, foot: [150 + len, 277], kb: -1, ft: 0, foot2: [150 - len, 272], kb2: -1, ft2: 30, ua: 90 - arm, fa: 90 - arm * 1.6, ua2: 90 + arm, fa2: 90 - arm * 0.2 },
     b: { hip: [150, 172 + lift], tor: -90 + lean, foot: [150 - len, 272], kb: -1, ft: 30, foot2: [150 + len, 277], kb2: -1, ft2: 0, ua: 90 + arm, fa: 90 - arm * 0.2, ua2: 90 - arm, fa2: 90 - arm * 1.6 },
   });
-  add('brisk walk', walk(Object.assign(stride(32, 2, 22, 0), { cues: ['Tall posture', 'Quick, even steps', 'Swing your arms', 'Breathe easy, can still talk'] })));
-  add('incline treadmill walk', walk(Object.assign(stride(30, 6, 20, 0), { props: [['rect', { x: 60, y: 279, w: 190, h: 8, ang: -6, cx: 150, cy: 283 }], ['post', { x0: 240, y0: 270, x1: 250, y1: 150, w: 4 }]],
+  // A full stride, played as a loop: front foot lands, the back leg swings through with the knee bent, then the other side.
+  const strideLoop = (len, lean, arm, lift, swing) => {
+    const st = stride(len, lean, arm, lift), up = lift - (swing > 30 ? 8 : 3);
+    const pass = (stance, sw) => Object.assign({ hip: [150, 172 + up], tor: -90 + lean, ua: 90, fa: 90 - arm * 0.9, ua2: 90, fa2: 90 - arm * 0.9 },
+      stance === 1 ? { foot: [153, 277], kb: -1, ft: 0, foot2: [146, 277 - swing], kb2: -1, ft2: 30 + swing } : { foot2: [153, 277], kb2: -1, ft2: 0, foot: [146, 277 - swing], kb: -1, ft: 30 + swing });
+    return { a: st.a, b: st.b, loop: 1, seq: [st.a, pass(1, 0), st.b, pass(2, 0)].map((q, i) => i % 2 ? Object.assign(q, i === 1 ? { foot2: [146, 277 - swing] } : { foot: [146, 277 - swing] }) : q) };
+  };
+  add('brisk walk', walk(Object.assign(strideLoop(32, 2, 22, 0, 20), { tempo: [0, 0.55, 0, 0.55, 0], cues: ['Tall posture', 'Quick, even steps', 'Swing your arms', 'Breathe easy, can still talk'] })));
+  add('incline treadmill walk', walk(Object.assign(strideLoop(30, 6, 20, 0, 18), { tempo: [0, 0.6, 0, 0.6, 0], props: [['rect', { x: 60, y: 279, w: 190, h: 8, ang: -6, cx: 150, cy: 283 }], ['post', { x0: 240, y0: 270, x1: 250, y1: 150, w: 4 }]],
     cues: ['Don’t hold the rails', 'Lean slightly into the hill', 'Steady steps', 'Breathe easy, can still talk'] })));
-  add('running', walk(Object.assign(stride(44, 8, 34, 6), { tempo: [0, 0.35, 0, 0.35, 0], cues: ['Light, quick steps', 'Land under your hips', 'Elbows bent, relaxed', 'Easy pace: can talk'] })));
-  add('treadmill run', walk(Object.assign(stride(44, 8, 34, 6), { props: [['rect', { x: 60, y: 279, w: 190, h: 8 }], ['post', { x0: 240, y0: 280, x1: 250, y1: 150, w: 4 }]], tempo: [0, 0.35, 0, 0.35, 0],
+  add('running', walk(Object.assign(strideLoop(44, 8, 34, 6, 46), { tempo: [0, 0.38, 0, 0.38, 0], cues: ['Light, quick steps', 'Land under your hips', 'Elbows bent, relaxed', 'Easy pace: can talk'] })));
+  add('treadmill run', walk(Object.assign(strideLoop(44, 8, 34, 6, 46), { props: [['rect', { x: 60, y: 279, w: 190, h: 8 }], ['post', { x0: 240, y0: 280, x1: 250, y1: 150, w: 4 }]], tempo: [0, 0.35, 0, 0.35, 0],
     cues: ['Run in the middle of the belt', 'Land under your hips', 'Elbows bent, relaxed', 'Easy pace: can talk'] })));
   add('treadmill sprints', Object.assign({}, M['treadmill run'], { tempo: [0, 0.25, 0, 0.25, 0], cues: ['Hard for the work part', 'Drive your knees and arms', 'Hold the rails to step off', 'Walk it off in the rest'] }));
   const bike = { view: 'side', grip: null, mus: { primary: ['quads', 'glutes'], secondary: ['hams', 'calves'] }, tempo: [0, 0.45, 0, 0.45, 0],
@@ -377,12 +392,34 @@
   add('bodyweight intervals', walk({ a: { hip: [150, 167], tor: -86, th: 94, sh: 91, ft: 0, th2: -10, sh2: 90, ft2: 20, ua: 60, fa: -60, ua2: 120, fa2: 60 },
     b: { hip: [150, 167], tor: -86, th: -10, sh: 90, ft: 20, th2: 94, sh2: 91, ft2: 0, ua: 120, fa: 60, ua2: 60, fa2: -60 }, tempo: [0, 0.25, 0, 0.25, 0],
     mus: { primary: ['quads', 'abs'], secondary: ['calves', 'glutes'] }, cues: ['High knees, fast', 'Pump your arms', 'Stay on your toes', 'Rest easy between rounds'] }));
-  add('tabata', Object.assign({}, M['bodyweight intervals'], { cues: ['20 seconds all out', 'High knees, burpees or squats', '10 seconds rest', '8 rounds'] }));
+  // Burpee: squat, hands down, jump back to a plank, feet back in, jump up.
+  const bpSquat = { hip: [136, 236], tor: -34, foot: [150, 277], kb: -1, ft: 0, hand: [196, 279], eb: 1 };
+  add('burpee', { view: 'side', props: [FLOOR], grip: { k: 'flat' }, mus: { primary: ['quads', 'chest'], secondary: ['abs', 'glutes', 'frontDelt'] },
+    a: { hip: [150, 167], tor: -90, foot: [150, 277], kb: -1, ft: 0, hand: [154, 171], eb: 1 },
+    keys: [bpSquat, { hip: [120, 238], tor: -30, foot: [16, 272], kb: -1, ft: 100, hand: [196, 279], eb: 1 }, bpSquat],
+    b: { hip: [150, 154], tor: -90, foot: [150, 262], kb: -1, ft: 40, hand: [154, -10], eb: 1 },
+    tempo: [0.2, 1.6, 0.2, 1.2, 0.2],
+    cues: ['Squat, hands to the floor', 'Jump your feet back to a plank', 'Feet back in', 'Jump up, arms overhead'] });
+  add('tabata', Object.assign({}, M['burpee'], { cues: ['20 seconds all out', 'High knees, burpees or squats', '10 seconds rest', '8 rounds'] }));
   add('pike push-up', { view: 'side', props: [FLOOR],
-    a: { hip: [150, 140], tor: 58, foot: [92, 278], kb: -1, ft: 0, hand: [196, 279], eb: 1 }, b: { hip: [152, 156], tor: 80, foot: [92, 278], kb: -1, ft: 0, hand: [196, 279], eb: 1 },
+    a: { hip: [150, 140], tor: 58, foot: [92, 278], kb: -1, ft: 0, hand: [196, 279], eb: 1 }, b: { hip: [152, 160], tor: 84, foot: [92, 278], kb: -1, ft: 0, hand: [196, 279], eb: 1 },
     mus: { primary: ['frontDelt'], secondary: ['triceps', 'upperBack'] }, grip: { k: 'flat' },
     cues: ['Hips high, upside-down V', 'Lower your head between your hands', 'Elbows back, not out', 'Press back up'] });
 
+  add('ez-bar curl', V('barbell curl', { grip: { k: 'ez' } }));
+  // ---------- No-bench home options ----------
+  add('standing dumbbell shoulder press', V('seated dumbbell shoulder press', { props: [FLOOR],
+    a: frontStand({ uaL: 170, faL: -90 }), b: frontStand({ uaL: 260, faL: -85 }),
+    cues: ['Stand tall, ribs down, glutes tight', 'Press up, not forward', 'Stop just short of lockout', 'Lower to ear height'] }));
+  add('close-grip push-up', V('push-up', { mus: { primary: ['triceps', 'chest'], secondary: ['frontDelt', 'abs'] },
+    cues: ['Hands under your shoulders', 'Elbows brush your ribs on the way down', 'Body in one straight line', 'Press the floor away'] }));
+
+  // One-side moves: the working arm or leg is drawn in the accent colour.
+  ['one-arm dumbbell row', 'single-arm cable row', 'kettlebell row', 'kettlebell overhead press', 'kettlebell clean and press', 'kettlebell snatch', 'kettlebell floor press', 'turkish get-up', 'kettlebell suitcase carry']
+    .forEach(k => { if (M[k]) M[k].work = 'arm'; });
+  ['single-leg romanian deadlift', 'single-leg kettlebell deadlift', 'single-leg hip hinge', 'single-leg glute bridge', 'single-leg calf raise', 'step-up', 'dumbbell step-up', 'kettlebell step-up']
+    .forEach(k => { if (M[k]) M[k].work = 'leg'; });
+  if (M['kettlebell windmill']) M['kettlebell windmill'].work = 'armL';
   ['neutral-grip pull-up', 'assisted pull-up', 'dead hang', 'assisted dip', 'dip'].forEach(k => { if (M[k]) M[k].noFloor = 1; });
   ['kettlebell floor press', 'kettlebell pullover', 'close-grip bench press', 'incline barbell bench press', 'dumbbell bench press'].forEach(k => { if (M[k]) M[k].mirror = 1; });
   Object.keys(M).forEach(k => { if (!M[k].name || M[k].name.toLowerCase() !== k) M[k].name = k.charAt(0).toUpperCase() + k.slice(1); });

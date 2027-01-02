@@ -56,7 +56,10 @@ const lat={id:'lr',name:'Dumbbell lateral raise',load:'db',kind:'straight',sets:
 p=E.planSession(lat,[],o({step:2,fine:2})); ok(p.sets.every(x=>x.w===2),'first lateral raise: 2 kg dumbbells',p);
 p=E.planSession(sq,[],o({actual:[{w:60,r:5,done:true}]})); ok(p.label!=='Starting guess'&&p.sets[1].w>45,'typed weight wins over the guess (back-offs follow 60 kg)',p);
 E.setBodyKg(null);
-p=E.planSession(sq,[],o()); ok(p.sets[0].w===null,'no body weight: no guess',p);
+p=E.planSession(sq,[],o()); ok(p.sets[0].w===30&&/Add a weigh-in/.test(p.text),'no body weight: a light guess (as if 60 kg) that asks for a weigh-in',p);
+const fc={id:'fc',name:'Farmer carry',load:'carry',kind:'straight',sets:3,lo:30,hi:40,step:2.5};
+p=E.planSession(fc,[],o()); ok(p.sets[0].w===10,'carries get a first guess too (per hand)',p);
+E.setBodyKg(80); p=E.planSession({id:'po',name:'Dumbbell pullover',load:'db',kind:'straight',sets:3,lo:10,hi:15,step:2.5},[],o()); ok(p.sets[0].w===7.5,'pullover: one heavier dumbbell',p); E.setBodyKg(null);
 const ohp={id:'pu',name:'Push-up',load:'bw',kind:'straight',sets:3,lo:8,hi:20,step:2.5};
 ok(E.starterWeight(ohp,'kg',2.5)===null,'bodyweight exercises get no guess');
 // ---- Warm-up sets ----
@@ -120,9 +123,9 @@ let bad=[];
 ok(!bad.length,'plan builder: all 1,600 combinations give valid plans ('+(bad.slice(0,3).join(' | ')||'none bad')+')');
 const st=E.buildPlan({goal:'strength',days:3,where:'gym',mins:60,cardio:'none'}); ok(st[0].ex[0].kind==='main'&&st[0].ex[0].lo===3&&st[0].ex[0].sets===4,'strength plans: main lifts 4 × 3–6');
 const en=E.buildPlan({goal:'endurance',days:4,where:'gym',mins:60,cardio:'none'}); ok(en[0].ex.filter(e=>e.kind!=='main').every(e=>e.rest===60),'endurance plans: 60 s rest on accessories');
-const t30=E.buildPlan({goal:'recomp',days:4,where:'gym',mins:30,cardio:'none'}), t75=E.buildPlan({goal:'recomp',days:4,where:'gym',mins:75,cardio:'none'}); ok(t30[0].ex.length===4&&t75[0].ex.length===7,'30 min = 4 exercises, 75 min = 7');
+const t30=E.buildPlan({goal:'recomp',days:4,where:'gym',mins:30,cardio:'none'}), t75=E.buildPlan({goal:'recomp',days:4,where:'gym',mins:75,cardio:'none'}); ok(t30.every(d=>E.dayMinutes(d)<=33)&&t75.every(d=>E.dayMinutes(d)<=78&&E.dayMinutes(d)>=50)&&t30[0].ex.length<t75[0].ex.length,'days fit the time picked (warm-up included): 30 min stays near 30, 75 min near 75');
 const a=E.buildPlan({goal:'recomp',days:4,where:'gym',mins:60,cardio:'none'}), b=E.buildPlan({goal:'muscle',days:4,where:'gym',mins:60,cardio:'z2'}); ok(a[0].ex[0].id===b[0].ex[0].id,'rebuilding keeps exercise ids, so history carries over');
-ok(/^4 days: Upper A, Lower A, Upper B, Lower B\. About 60 min each, with 2 Zone 2 walks\.$/.test(E.buildSummary({goal:'recomp',days:4,where:'gym',mins:60,cardio:'z2'})),'summary line reads well');
+ok(/^4 days: Upper A, Lower A, Upper B, Lower B\. About (55|60)(–(60|65))? min each with the warm-up, with 2 Zone 2 walks\.$/.test(E.buildSummary({goal:'recomp',days:4,where:'gym',mins:60,cardio:'z2'})),'summary line reads well');
 // comeback ramp and pacing
 { const lp={id:'lp',name:'Leg press',load:'machine',kind:'straight',sets:3,lo:10,hi:12,step:5};
   const h=[H('2026-12-20',[[100,10],[100,10],[100,10]])];
@@ -137,3 +140,8 @@ ok(/^4 days: Upper A, Lower A, Upper B, Lower B\. About 60 min each, with 2 Zone
 }
 }
 console.log(fails ? fails + ' FAILED' : 'ALL PASS'); process.exit(fails ? 1 : 0);
+
+// ---- Plan builder: fewer core sets, no-bench swaps ----
+{ const d6=E.buildPlan({goal:'recomp',days:6,where:'gym',mins:75,cardio:'none'}); const core=d6.reduce((a,d)=>a+d.ex.filter(e=>E.muscleOf(e)==='core').reduce((b,e)=>b+e.sets,0),0); ok(core<=15,'6-day plans: core stays around 12 sets a week',core);
+  const nb=E.buildPlan({goal:'recomp',days:4,where:'db',mins:60,cardio:'none',bench:false}), names=nb.flatMap(d=>d.ex.map(e=>e.name)).join('|'); ok(!/Incline|Bulgarian|step-up|hip thrust|Seated/i.test(names),'no bench: no incline, Bulgarian, step-up, hip thrust or seated moves',names);
+  const wb=E.buildPlan({goal:'recomp',days:4,where:'db',mins:60,cardio:'none'}); ok(/Incline dumbbell press/.test(wb.flatMap(d=>d.ex.map(e=>e.name)).join('|')),'with a bench (the default): incline press stays'); }

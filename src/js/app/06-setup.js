@@ -26,7 +26,7 @@ function renderSetup() {
     // Step 3: about you (all optional but the unit)
     + '<div class="su-step" data-su="3" hidden>'
     + '<label class="form2" style="display:block"><span class="lbl">Your name (optional, shown at the top)</span><input class="in" id="su-name" type="text" autocomplete="nickname" maxlength="30" style="height:44px"></label>'
-    + '<fieldset class="fieldset"><legend>Weigh yourself in</legend><div class="chips">' + ['kg', 'lb'].map((u, i) => '<label class="rchip"><input type="radio" name="bu" value="' + u + '"' + (i === 0 ? ' checked' : '') + '><span>' + u + '</span></label>').join('') + '</div></fieldset>'
+    + '<fieldset class="fieldset"><legend>Units</legend><p class="muted small" style="margin:-4px 0 8px">For your body weight and the weights you lift. You can change either later.</p><div class="chips">' + ['kg', 'lb'].map((u, i) => '<label class="rchip"><input type="radio" name="bu" value="' + u + '"' + (i === 0 ? ' checked' : '') + '><span>' + u + '</span></label>').join('') + '</div></fieldset>'
     + '<label class="form2" style="display:block" for="su-w"><span class="lbl" id="su-wl">Current weight (optional)</span><input class="in" id="su-w" type="text" inputmode="decimal" placeholder="e.g. 70" style="height:44px"></label>'
     + '<p class="small muted" style="margin:0">Your goal weight, body-fat goal and dates can be set any time in Profile. We’ll start with 12 weeks.</p></div>'
     + '<div class="su-nav"><button class="btn sec" type="button" data-su-back hidden>Back</button><button class="btn" type="submit" id="su-next">Next</button></div>'
@@ -62,7 +62,7 @@ function onSetupSubmit(e) {
     name: ($('#su-name').value || '').trim().slice(0, 30), bodyUnit: bu, deloadEvery: 6,
     goal: { direction: dir, startWeight: wkg != null ? +wkg.toFixed(4) : null, targetWeight: null, startDate: start, targetDate: date, targetBf: null }, experience: exp,
     routine: tpl === 'build' ? (function () { const o = builderVals('su', bgoal); return { template: 'build', build: o, days: buildPlan(o) }; })() : { template: tpl, days: clone(TEMPLATES[tpl].days) },
-    settings: { inc: {}, units: {} }, createdAt: new Date().toISOString(),
+    settings: { inc: {}, units: {}, liftUnit: bu }, createdAt: new Date().toISOString(),
   };
   state.profile = p; applyRole();
   if (state.mode === 'remote') save(base(), p, 0); else save('local/profile', p, 0);

@@ -1,5 +1,5 @@
 // ---------- 1.5.0 · Plan builder: a plan from goal, days, equipment, time and cardio ----------
-const BUILD_DEFAULT = { goal: 'recomp', days: 4, where: 'gym', mins: 60, cardio: 'z2' };
+const BUILD_DEFAULT = { goal: 'recomp', days: 4, where: 'gym', mins: 60, cardio: 'z2', bench: true };
 const GOAL_DIR = {}; BUILD_GOALS.forEach(g => { GOAL_DIR[g[0]] = g[2]; });
 const GOAL_HINT = { recomp: 'Lose fat while keeping (or adding) muscle', muscle: 'Higher reps, more volume', strength: 'Heavier, lower reps', endurance: 'Lighter, more reps, shorter rests, more cardio', health: 'A bit of everything, easy to keep up' };
 function radios(name, opts, cur, cls) {
@@ -12,6 +12,7 @@ function builderHtml(p, v, withGoal) {
     + (withGoal ? '<fieldset class="fieldset"><legend>What’s the plan for?</legend><div class="tpls">' + BUILD_GOALS.map(g => '<label class="tpl"><input type="radio" name="' + p + '-goal" value="' + g[0] + '"' + (g[0] === v.goal ? ' checked' : '') + '><div><b>' + esc(g[1]) + '</b><span>' + esc(GOAL_HINT[g[0]]) + '</span></div></label>').join('') + '</div></fieldset>' : '')
     + '<fieldset class="fieldset"><legend>Days a week</legend>' + radios(p + '-days', [2, 3, 4, 5, 6].map(n => [n, String(n)]), v.days) + '</fieldset>'
     + '<fieldset class="fieldset"><legend>Where you train</legend>' + radios(p + '-where', BUILD_WHERE, v.where, 'chips two') + '</fieldset>'
+    + '<fieldset class="fieldset" data-bench-q' + (v.where === 'gym' ? ' hidden' : '') + '><legend>A bench, box or sturdy step?</legend>' + radios(p + '-bench', [['yes', 'Yes'], ['no', 'No']], v.bench === false ? 'no' : 'yes') + '<p class="muted small" style="margin:6px 0 0">For incline presses, step-ups and split squats. Without one, you get moves done on the floor.</p></fieldset>'
     + '<fieldset class="fieldset"><legend>Time per workout</legend>' + radios(p + '-mins', [[30, '30 min'], [45, '45 min'], [60, '60 min'], [75, '75 min']], v.mins) + '</fieldset>'
     + '<fieldset class="fieldset"><legend>Cardio</legend>' + radios(p + '-cardio', BUILD_CARDIO, v.cardio) + '<p class="muted small" style="margin:6px 0 0">Zone 2: easy walks or rides you can talk through. HIIT: short hard rounds with a timer.</p></fieldset>'
     + '<div class="bp-sum" id="' + p + '-sum" aria-live="polite"></div>'
@@ -19,7 +20,7 @@ function builderHtml(p, v, withGoal) {
 }
 function builderVals(p, goal) {
   const val = n => { const el = document.querySelector('input[name="' + p + '-' + n + '"]:checked'); return el ? el.value : null; };
-  return { goal: goal || val('goal') || BUILD_DEFAULT.goal, days: +(val('days') || 4), where: val('where') || 'gym', mins: +(val('mins') || 60), cardio: val('cardio') || 'none' };
+  return { goal: goal || val('goal') || BUILD_DEFAULT.goal, days: +(val('days') || 4), where: val('where') || 'gym', mins: +(val('mins') || 60), cardio: val('cardio') || 'none', bench: val('bench') !== 'no' };
 }
 function builderPreview(o) {
   const days = buildPlan(o);
@@ -28,7 +29,8 @@ function builderPreview(o) {
 function syncBuilder(p) {
   const el = document.getElementById(p + '-sum'); if (!el) return;
   const goal = p === 'su' ? (($('input[name="bgoal"]:checked') || {}).value) : null;
-  el.innerHTML = builderPreview(builderVals(p, goal));
+  const o = builderVals(p, goal), bq = document.querySelector('[data-builder="' + p + '"] [data-bench-q]'); if (bq) bq.hidden = o.where === 'gym';
+  el.innerHTML = builderPreview(o);
 }
 
 // ---- Change my plan (Plan tab) ----

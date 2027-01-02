@@ -172,8 +172,8 @@ function bindAuth() {
 }
 function refreshBodyKg() {
   const ws = weighIns(state.body || {}), lw = ws[ws.length - 1];
-  const kg = v => (v == null ? null : toKg(v, bodyU()));
-  setBodyKg(lw ? kg(lw.weight) : (G && G.startWeight != null ? kg(G.startWeight) : null));
+  // Weigh-ins and the goal's start weight are stored in kg already.
+  setBodyKg(lw ? lw.weight : (G && G.startWeight != null ? G.startWeight : null));
 }
 function nativeRest() { if (NA && NA.native && timer.end > Date.now()) NA.restStart(timer.end, timer.next || ''); }
 function nativeRestStop() { if (NA && NA.native) NA.restStop(); }

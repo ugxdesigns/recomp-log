@@ -274,10 +274,10 @@ const MUSCLE_LABEL = {}; MUSCLES.forEach(m => { MUSCLE_LABEL[m[0]] = m[1]; });
 // Checked in order, so "leg curl" lands before "curl" and "chest-supported row" before "chest".
 const MUSCLE_RULES = [
   ['calves', /calf|calves/],
-  ['hams', /leg curl|hamstring|\brdl\b|romanian|deadlift|hip thrust|glute|good ?morning|back extension|hyperextension|swing/],
+  ['hams', /leg curl|hamstring|\brdl\b|romanian|deadlift|hip thrust|glute|good ?morning|back extension|hyperextension|swing|hip hinge/],
   ['quads', /squat|leg press|lunge|leg extension|step[- ]?up|hack|sissy|split/],
   ['core', /crunch|plank|\babs?\b|hanging|leg raise|knee raise|carry|pallof|twist|sit[- ]?up|dead ?bug|wood ?chop|core|oblique|rollout/],
-  ['shoulders', /lateral|face pull|rear delt|reverse fl|shoulder|overhead press|\bohp\b|military|arnold|upright|delt/],
+  ['shoulders', /lateral|face pull|rear delt|reverse fl|shoulder|overhead press|\bohp\b|military|arnold|upright|delt|halo|high pull|pull-apart|pull apart|pike/],
   ['arms', /curl|tricep|pushdown|push-down|skull|kickback|preacher|hammer|french|close[- ]grip|\bdips?\b|forearm|wrist/],
   ['back', /\brows?\b|pull ?down|pull-down|pull[- ]?ups?|\bchin|\blats?\b|pullover|straight-arm|shrug|\bback\b/],
   ['chest', /bench|chest|press|fl(y|ies|ye)|push[- ]?ups?|pec/],
@@ -577,7 +577,7 @@ function planSession(ex, hist, o) {
     const guess = w0 === null && !typedW(0) ? starterWeight(ex, unit, fine) : null;
     if (guess != null) {
       w0 = guess; label = 'Starting guess';
-      text = 'A light start from your body weight. Know what you usually lift? Type it in. Felt easy (3+ reps left)? Go up next set; a grind? Go down.';
+      text = (starterAssumed() ? 'A light start. Add a weigh-in for a guess that fits you better.' : 'A light start from your body weight.') + ' Know what you usually lift? Type it in. Felt easy (3+ reps left)? Go up next set; a grind? Go down.';
     } else text = w0 === null ? (isMain ? 'Enter your top-set weight and the back-off sets fill in.' : 'Pick a weight you can lift for ' + ex.lo + '–' + ex.hi + ' with 1–2 left in the tank.') : 'Do as many good ' + repWord + ' as you can in the range.';
     for (let i = 0; i < n; i++) {
       const rng = setRange(ex, i);
@@ -761,7 +761,7 @@ const STARTERS = [
   [/pulldown|pull-down/, { cable: 0.35, machine: 0.35 }], [/row/, { barbell: 0.35, cable: 0.3, machine: 0.3, db: 0.15 }],
   [/shrug/, { db: 0.2, barbell: 0.4 }], [/curl/, { barbell: 0.15, db: 0.06, cable: 0.1, machine: 0.1 }],
   [/tricep|pushdown|skull|extension/, { cable: 0.12, db: 0.06, barbell: 0.12, machine: 0.15 }],
-  [/lateral|fly|raise|rear|face pull|pullover|straight-arm/, { db: 0.04, cable: 0.05, machine: 0.12 }],
+  [/pullover/, { db: 0.12, cable: 0.15, machine: 0.2 }], [/lateral|fly|raise|rear|face pull|straight-arm/, { db: 0.04, cable: 0.05, machine: 0.12 }],
 ];
 const STARTER_DEFAULT = { barbell: 0.3, machine: 0.25, cable: 0.15, db: 0.08 };
 // Warm-up sets before a main lift's top set (not logged, not counted): bar or ~50% for 10, then 50/70/85%.
@@ -782,21 +782,28 @@ function warmupSets(ex, topW, unit, fine) {
   return out;
 }
 const KB_STARTERS = [[/swing|deadlift|rdl/, 0.2], [/goblet|squat|lunge|split/, 0.15], [/press|snatch|jerk|get-up|windmill|halo/, 0.08], [/row|clean|carry/, 0.14]];
+// Without a weigh-in, guesses assume a light 60 kg lifter, so they err on the easy side.
+const STARTER_ASSUME_KG = 60;
 function starterWeight(ex, unit, fine) {
-  if (BODY_KG && ex.load === 'kb') {
-    const nm = String(ex.name || '').toLowerCase(); let k = 0.12;
-    for (const [re, v] of KB_STARTERS) if (re.test(nm)) { k = v; break; }
-    return snapBell(fromKg(BODY_KG * k, unit), unit, -1);
-  }
-  if (!BODY_KG || ['barbell', 'machine', 'cable', 'db'].indexOf(ex.load) === -1) return null;
+  const bw = BODY_KG || STARTER_ASSUME_KG;
   const name = String(ex.name || '').toLowerCase();
+  if (ex.load === 'kb' || (ex.load === 'carry' && /kettlebell/.test(name))) {
+    let k = 0.12;
+    if (ex.load === 'carry') k = 0.2; else for (const [re, v] of KB_STARTERS) if (re.test(name)) { k = v; break; }
+    return snapBell(fromKg(bw * k, unit), unit, -1);
+  }
+  if (ex.load === 'carry') return Math.max(unit === 'lb' ? 10 : 5, floorTo(fromKg(bw * 0.2, unit), fine || (unit === 'lb' ? 5 : 2.5)));
+  if (['barbell', 'machine', 'cable', 'db'].indexOf(ex.load) === -1) return null;
   let r = null;
   for (const [re, by] of STARTERS) if (re.test(name) && by[ex.load] != null) { r = by[ex.load]; break; }
   if (r == null) r = STARTER_DEFAULT[ex.load];
-  let w = floorTo(fromKg(BODY_KG * r, unit), fine || (unit === 'lb' ? 5 : 2.5));
+  const st = fine || (unit === 'lb' ? 5 : 2.5);
+  let w = floorTo(fromKg(bw * r, unit), st);
   if (ex.load === 'barbell') w = Math.max(w, unit === 'lb' ? 45 : 20);
-  return w > 0 ? w : null;
+  // Never round a light lift down to nothing: the lightest step is still a start.
+  return Math.max(w, st);
 }
+function starterAssumed() { return !BODY_KG; }
 function bodyKgNow() { return BODY_KG; }
 function planAssist(ex, hist, o) {
   const unit = o.unit || 'kg', U = ' ' + unit, step = o.step || 2.5, fine = o.fine || step;
@@ -1038,59 +1045,119 @@ const BUILD_GOALS = [
 const BUILD_WHERE = [['gym', 'Full gym'], ['db', 'Home: dumbbells'], ['kb', 'Home: kettlebells'], ['bw', 'Bodyweight + bands']];
 const BUILD_CARDIO = [['none', 'None'], ['z2', 'Zone 2'], ['hiit', 'HIIT'], ['mix', 'Both']];
 function slugOf(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
-function cardioEx(kind, where, goal) {
+// Cardio length follows the time picked, so a 30-minute workout isn't mostly walking.
+const Z2_MIN = { 30: [10, 15], 45: [15, 20], 60: [20, 25], 75: [25, 30] };
+function cardioEx(kind, where, goal, mins) {
+  const short = (mins || 60) <= 30;
   if (kind === 'hiit') {
-    if (where === 'gym') return { name: 'Bike sprints', load: 'hiit', on: 30, off: 60, lo: 6, hi: 10 };
-    if (where === 'kb') return { name: 'Kettlebell swing intervals', load: 'hiit', on: 20, off: 40, lo: 8, hi: 12 };
-    return { name: 'Bodyweight intervals', load: 'hiit', on: 20, off: 40, lo: 8, hi: 12, note: 'Burpees, mountain climbers or high knees.' };
+    if (where === 'gym') return { name: 'Bike sprints', load: 'hiit', on: 30, off: 60, lo: short ? 5 : 6, hi: short ? 7 : 10 };
+    if (where === 'kb') return { name: 'Kettlebell swing intervals', load: 'hiit', on: 20, off: 40, lo: short ? 6 : 8, hi: short ? 8 : 12 };
+    return { name: 'Bodyweight intervals', load: 'hiit', on: 20, off: 40, lo: short ? 6 : 8, hi: short ? 8 : 12, note: 'Burpees, mountain climbers or high knees.' };
   }
-  const long = goal === 'endurance';
-  return { name: where === 'gym' ? 'Incline treadmill walk' : 'Brisk walk', load: 'cardio', zone: 2, lo: long ? 25 : 15, hi: long ? 40 : 25 };
+  const z = Z2_MIN[mins] || Z2_MIN[60], add = goal === 'endurance' ? 10 : 0;
+  return { name: where === 'gym' ? 'Incline treadmill walk' : 'Brisk walk', load: 'cardio', zone: 2, lo: z[0] + add, hi: z[1] + add };
 }
-// o: { goal, days, where, mins, cardio }
+// Without a bench, box or sturdy step at home, swap the moves that need one.
+const NO_BENCH = {
+  db: { ipush: ['Push-up', 'bw'], vpush: ['Standing dumbbell shoulder press', 'db'], lunge: ['Dumbbell reverse lunge', 'db', { each: true }], quad: ['Dumbbell split squat', 'db', { each: true }], glute: ['Dumbbell glute bridge', 'db'] },
+  kb: { quad: ['Kettlebell split squat', 'kb', { each: true }], glute: ['Kettlebell glute bridge', 'kb'] },
+  bw: { ipush: ['Close-grip push-up', 'bw', { group: 'chest' }], tri: ['Band triceps pushdown', 'band'] },
+};
+// Extra moves a day can take when there's time left, by kind of day.
+const EXTRA_SLOTS = { full: ['tri', 'glute', 'bi', 'calf', 'quad', 'lateral', 'fly'], upper: ['fly', 'rear', 'tri', 'bi', 'lateral'], push: ['fly', 'lateral', 'tri'], pull: ['rear', 'bi', 'hpull', 'vpull', 'lateral'], lower: ['glute', 'quad', 'ham', 'calf', 'lunge', 'squat'] };
+
+const CORE_SLOTS = ['core', 'plank', 'carry'];
+// Rough time of one exercise in seconds: moving and setting up (90 s), the sets (about 45 s each, or the hold) and the rests between them.
+function restSecOf(ex) {
+  if (ex.rest > 0) return ex.rest;
+  if (ex.load === 'cardio' || ex.load === 'hiit') return 0;
+  if (ex.kind === 'main') return ex.load === 'barbell' ? 150 : 120;
+  if (ex.load === 'bw' || ex.load === 'assist' || ex.load === 'carry') return 90;
+  return ex.load === 'time' ? 60 : 75;
+}
+function exSeconds(ex) {
+  if (ex.load === 'cardio') return ex.lo * 60;
+  if (ex.load === 'hiit') return ex.lo * ((ex.on || 30) + (ex.off || 60)) + 60;
+  const sides = ex.each ? 2 : 1, work = ex.load === 'time' ? (ex.lo + ex.hi) / 2 : 45, n = ex.sets * sides;
+  return 90 + n * work + (n - 1) * restSecOf(ex) * (ex.each ? 0.6 : 1);
+}
+const WARM_SEC = 5 * 60;
+function dayMinutes(day) { return Math.round((WARM_SEC + day.ex.reduce((a, e) => a + exSeconds(e), 0)) / 60); }
+// o: { goal, days, where, mins, cardio, bench }
 function buildPlan(o) {
   o = o || {};
   const goal = GOAL_REPS[o.goal] ? o.goal : 'recomp', nd = clampN(o.days || 3, 2, 6), where = SLOT_EX.squat[o.where] ? o.where : 'gym';
   const mins = [30, 45, 60, 75].indexOf(o.mins) !== -1 ? o.mins : 60, cardio = o.cardio || 'none';
-  const reps = GOAL_REPS[goal], keys = SPLITS[nd], used = {};
-  // Which days get cardio: HIIT on up to 2 non-leg days, Zone 2 on every other day (every day for endurance).
-  const legDay = k => /^L/.test(k);
+  const noBench = where !== 'gym' && o.bench === false;
+  const reps = GOAL_REPS[goal], keys = SPLITS[nd], used = {}, budget = mins * 60 + 150;
+  let coreWeek = 0; const week = {}, WEEK_CAP = nd >= 5 ? 25 : 22;
+  const legDay = k => /^L/.test(k), kindOf = k => /^F/.test(k) ? 'full' : legDay(k) ? 'lower' : /^PU/.test(k) ? 'push' : /^PL/.test(k) ? 'pull' : 'upper';
   const hiitDays = [], z2Days = [];
   if (cardio === 'hiit' || cardio === 'mix') keys.forEach((k, i) => { if (!legDay(k) && hiitDays.length < (cardio === 'mix' ? 1 : 2)) hiitDays.push(i); });
   if (cardio === 'z2' || cardio === 'mix') keys.forEach((k, i) => { if (hiitDays.indexOf(i) === -1 && (goal === 'endurance' || i % 2 === 1 || nd <= 2)) z2Days.push(i); });
+  const pickFor = slot => (noBench && NO_BENCH[where] && NO_BENCH[where][slot]) || SLOT_EX[slot][where];
+  const makeEx = (slot, si) => {
+    const pick = pickFor(slot), load = pick[1], W = TYPES[load].weighted;
+    const xtra = Object.assign({}, pick[2] || {}), iso = !!xtra.iso; delete xtra.iso;
+    const isMain = W && !iso && (si === 0 || (si === 1 && COMPOUND.indexOf(slot) !== -1));
+    const sr = isMain ? reps.main : reps.other;
+    let lo = sr[1], hi = sr[2];
+    if (load === 'time') { lo = 30; hi = 60; } else if (load === 'carry') { lo = 30; hi = 40; }
+    else if (load === 'bw' || load === 'band') { lo = Math.max(lo, 8); hi = Math.max(hi, 15); }
+    else if (load === 'kb' && slot === 'hinge') { lo = Math.max(lo, 10); hi = Math.max(hi, 15); }
+    const e = mk('tmp', pick[0], sr[0], lo, hi, load, isMain ? 'main' : 'straight', xtra);
+    if (reps.rest && !isMain) e.rest = reps.rest;
+    e._slot = slot;
+    return e;
+  };
   const days = keys.map((k, di) => {
     const t = DAY_T[k], extra = hiitDays.indexOf(di) !== -1 ? 'hiit' : z2Days.indexOf(di) !== -1 ? 'z2' : null;
-    let count = { 30: 4, 45: 5, 60: 6, 75: 7 }[mins];
-    if (extra && mins <= 45) count -= 1;
-    const ex = t[2].slice(0, count).map((slot, si) => {
-      const pick = SLOT_EX[slot][where], load = pick[1], W = TYPES[load].weighted;
-      const xtra = Object.assign({}, pick[2] || {}), iso = !!xtra.iso; delete xtra.iso;
-      const isMain = W && !iso && (si === 0 || (si === 1 && COMPOUND.indexOf(slot) !== -1));
-      const sr = isMain ? reps.main : reps.other;
-      let lo = sr[1], hi = sr[2];
-      if (load === 'time') { lo = 30; hi = 60; } else if (load === 'carry') { lo = 30; hi = 40; }
-      else if (load === 'bw' || load === 'band') { lo = Math.max(lo, 8); hi = Math.max(hi, 15); }
-      else if (load === 'kb' && slot === 'hinge') { lo = Math.max(lo, 10); hi = Math.max(hi, 15); }
-      const base = 'p-' + slugOf(pick[0]); used[base] = (used[base] || 0) + 1;
-      const e = mk(used[base] > 1 ? base + '-' + used[base] : base, pick[0], sr[0], lo, hi, load, isMain ? 'main' : 'straight', xtra);
-      if (reps.rest && !isMain) e.rest = reps.rest;
-      return e;
+    const cx = extra ? cardioEx(extra, where, goal, mins) : null;
+    let cardioE = null;
+    if (cx) { cardioE = mk('tmp', cx.name, 1, cx.lo, cx.hi, cx.load, 'straight'); if (cx.on) { cardioE.on = cx.on; cardioE.off = cx.off; } if (cx.zone) cardioE.zone = cx.zone; if (cx.note) cardioE.note = cx.note; }
+    const base = t[2], extras = EXTRA_SLOTS[kindOf(k)].filter(x => base.indexOf(x) === -1);
+    const ex = [], names = {};
+    let sec = WARM_SEC + (cardioE ? exSeconds(cardioE) : 0), coreDay = 0;
+    base.concat(extras).forEach(slot => {
+      if (ex.length >= 9) return;
+      const isCore = CORE_SLOTS.indexOf(slot) !== -1;
+      if (isCore && (coreDay >= 1 || coreWeek >= 12)) return;
+      const e = makeEx(slot, ex.length), m = muscleOf(e);
+      if (names[e.name]) return;
+      if (e.kind !== 'main' && (week[m] || 0) + e.sets > WEEK_CAP) return;
+      const t2 = exSeconds(e);
+      if (ex.length >= 3 && sec + t2 > budget) return;
+      ex.push(e); names[e.name] = 1; sec += t2; week[m] = (week[m] || 0) + e.sets;
+      if (isCore) { coreDay++; coreWeek += e.sets; }
     });
-    if (extra) {
-      const c = cardioEx(extra, where, goal), id = 'p-' + slugOf(c.name); used[id] = (used[id] || 0) + 1;
-      const e = mk(used[id] > 1 ? id + '-' + used[id] : id, c.name, 1, c.lo, c.hi, c.load, 'straight');
-      if (c.on) { e.on = c.on; e.off = c.off; }
-      if (c.zone) e.zone = c.zone;
-      if (c.note) e.note = c.note;
-      ex.push(e);
-    }
+    // Still over (the first three moves are always kept): a shorter walk, then 2 sets on the smaller moves.
+    if (cardioE && cardioE.load === 'cardio') while (sec > budget && cardioE.lo > (mins <= 30 ? 5 : 10)) { cardioE.lo--; cardioE.hi = Math.max(cardioE.lo + 5, cardioE.hi - 1); sec -= 60; }
+    for (let i = ex.length - 1; i >= 0 && sec > budget; i--) { const e = ex[i]; if (e.kind === 'main' && e.sets > 3) { const before = exSeconds(e); e.sets = 3; sec -= before - exSeconds(e); } }
+    for (let i = ex.length - 1; i >= 0 && sec > budget; i--) { const e = ex[i]; if (e.kind !== 'main' && e.sets > 2) { const before = exSeconds(e); e.sets = 2; sec -= before - exSeconds(e); week[muscleOf(e)] -= 1; } }
+    if (sec > budget && cardioE && cardioE.load === 'hiit') { while (sec > budget && cardioE.lo > 4) { cardioE.lo--; cardioE.hi = Math.max(cardioE.lo + 2, cardioE.hi - 1); sec -= (cardioE.on || 30) + (cardioE.off || 60); } }
+    // Time left over: a third set on the 2-set moves, then a longer walk.
+    const addSet = (e, max) => { const m = muscleOf(e); if (e.sets >= max || (m !== 'cardio' && (week[m] || 0) + 1 > WEEK_CAP)) return false; const d = exSeconds(Object.assign({}, e, { sets: e.sets + 1 })) - exSeconds(e); if (sec + d > budget) return false; e.sets++; sec += d; week[m] = (week[m] || 0) + 1; return true; };
+    ex.forEach(e => { if (e.kind !== 'main') addSet(e, 3); });
+    // Long days with room to spare: a 4th set on the main lifts.
+    if (budget - sec > 5 * 60) ex.forEach(e => { if (e.kind === 'main') addSet(e, 4); });
+    if (cardioE && cardioE.load === 'cardio') { const room = Math.floor((budget - sec) / 60); if (room > 0) { const add = Math.min(room, 15); cardioE.lo += add; cardioE.hi += add; sec += add * 60; } }
+    if (cardioE) ex.push(cardioE);
     return { key: 'p' + k, name: t[0], focus: t[1] + (extra === 'hiit' ? ' + HIIT' : extra === 'z2' ? ' + Zone 2' : ''), ex: ex };
   });
+  // Every muscle gets some work across the week: add a shoulder move if none made the cut.
+  if (nd >= 3 && !days.some(d => d.ex.some(e => muscleOf(e) === 'shoulders'))) {
+    const d = days.find(x => /^p[FU]/.test(x.key) || /^pP/.test(x.key)) || days[0];
+    const i = d.ex.map(e => e.kind !== 'main' && e.load !== 'cardio' && e.load !== 'hiit').lastIndexOf(true);
+    const lat = makeEx('lateral', 5); if (i !== -1) d.ex[i] = lat; else d.ex.splice(d.ex.length - (d.ex.some(e => e.load === 'cardio' || e.load === 'hiit') ? 1 : 0), 0, lat);
+  }
+  // Ids: the exercise name, with -2, -3 for repeats across the week.
+  days.forEach(d => d.ex.forEach(e => { delete e._slot; const b = 'p-' + slugOf(e.name); used[b] = (used[b] || 0) + 1; e.id = used[b] > 1 ? b + '-' + used[b] : b; }));
   return days;
 }
 function buildSummary(o) {
   const days = buildPlan(o), hiit = days.filter(d => d.ex.some(e => e.load === 'hiit')).length, z2 = days.filter(d => d.ex.some(e => e.zone)).length;
-  return days.length + ' days: ' + days.map(d => d.name).join(', ') + '. About ' + (o.mins || 60) + ' min each'
+  const ms = days.map(dayMinutes), lo = Math.min.apply(null, ms), hi = Math.max.apply(null, ms), r5 = x => Math.max(5, Math.round(x / 5) * 5);
+  return days.length + ' days: ' + days.map(d => d.name).join(', ') + '. About ' + (r5(lo) === r5(hi) ? r5(lo) : r5(lo) + '–' + r5(hi)) + ' min each with the warm-up'
     + (hiit || z2 ? ', with ' + [hiit ? hiit + ' HIIT finisher' + (hiit > 1 ? 's' : '') : '', z2 ? z2 + ' Zone 2 walk' + (z2 > 1 ? 's' : '') : ''].filter(Boolean).join(' and ') : '') + '.';
 }
 
@@ -1099,7 +1166,7 @@ if (typeof module !== 'undefined') module.exports = {
   addDays, daysBetween, weekOf, totalWeeks, isDeload, roundTo, fmtKg, e1rm,
   setRange, plannedSets, historyFor, suggest, platesPerSide, sessionMetric, trendStatus, weighIns,
   rollingAvg, paceCheck, bodyAdvice, planWeight, niceStep, fmtDate, dow, MUSCLES, muscleOf, guessMuscle, groupTrend,
-  FINISHERS, OLD_FINISHER_NOTES, BELLS, snapBell, nextBell, ZONES, maxHrFor, zoneRange, zoneOf, hrSummary, buildPlan, buildSummary, SPLITS, BUILD_GOALS, BUILD_WHERE, BUILD_CARDIO, SLOT_EX,
+  FINISHERS, OLD_FINISHER_NOTES, BELLS, snapBell, nextBell, ZONES, maxHrFor, zoneRange, zoneOf, hrSummary, buildPlan, buildSummary, dayMinutes, SPLITS, BUILD_GOALS, BUILD_WHERE, BUILD_CARDIO, SLOT_EX,
   weekRange, cycleEnd, EQUIP, altLoads, variantId, baseIdOf, variantName, makeVariant, bestsIn, oneDb, est, loadFor, repsAt, tuneFor, lightIn, fatigueFlag,
 };
 

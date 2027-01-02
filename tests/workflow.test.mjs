@@ -248,6 +248,37 @@ try {
     ok(!pg.errors.length, 'no page errors in sign-up', pg.errors.join(' | '));
     await ctx.close();
   }
+  // ---- Batch fixes: lb at sign-up, bench question, starting guesses, saving on close ----
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } }); const pg = await ctx.newPage();
+    pg.errors = []; pg.on('pageerror', e => pg.errors.push(String(e)));
+    await pg.goto(APP_URL); await pg.evaluate(() => localStorage.clear()); await pg.reload(); await wait(pg, 700);
+    await pg.click('#setup-form input[name="bgoal"][value="muscle"]', { force: true }); await pg.click('#su-next'); await wait(pg, 300);
+    ok(await pg.locator('#setup-form [data-bench-q]').isHidden(), 'the bench question is hidden for a full gym');
+    await pg.click('#setup-form input[name="su-where"][value="db"]', { force: true }); await wait(pg);
+    ok(await pg.locator('#setup-form [data-bench-q]').isVisible(), 'home setups ask about a bench, box or step');
+    await pg.click('#setup-form input[name="su-bench"][value="no"]', { force: true }); await wait(pg);
+    const sum = await pg.textContent('#su-sum');
+    ok(!/Incline|Bulgarian|step-up|hip thrust/i.test(sum) && /min each with the warm-up/.test(sum), 'no bench: the plan uses floor moves, and the summary gives the real time', sum.slice(0, 200));
+    await pg.click('#su-next'); await wait(pg, 300);
+    await pg.click('#setup-form input[name="bu"][value="lb"]', { force: true }); await pg.fill('#su-w', '180');
+    await pg.click('#su-next'); await wait(pg, 900);
+    const st = await pg.evaluate(() => JSON.parse(localStorage.getItem('recomp-profile-v1')).profile.settings);
+    ok(st.liftUnit === 'lb', 'choosing lb at sign-up sets the lifting unit too', JSON.stringify(st));
+    await pg.click('#start-btn'); await wait(pg, 500); await pg.click('#wu [data-wu="skip"]').catch(() => {}); await wait(pg, 300);
+    const head = await pg.textContent('#log-cards .cur .set-head');
+    ok(/lb/.test(head), 'exercise cards show lb', head);
+    // Every exercise today has a suggested weight (no empty weight box), including light dumbbell moves.
+    const empties = await pg.locator('#log-cards input.field.w.nosug').count(), shown = await pg.locator('#log-cards input.field.w').count();
+    ok(shown > 0 && empties === 0, 'the weight boxes show a starting suggestion (none left empty)', shown + ' shown, ' + empties + ' empty');
+    ok((await pg.locator('#log-cards .cur [data-done]').count()) > 0, 'the first set can be ticked');
+    await pg.locator('#log-cards .cur [data-done]').first().click(); await wait(pg, 60);
+    await pg.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
+    const saved = await pg.evaluate(() => Object.values(JSON.parse(localStorage.getItem('recomp-profile-v1')).sessions).some(x => x.ex && Object.values(x.ex).some(e => (e.sets || []).some(z => z.done))));
+    ok(saved, 'a set ticked just before the app goes to the background is saved straight away');
+    ok(!pg.errors.length, 'no page errors in the batch fixes', pg.errors.join(' | '));
+    await ctx.close();
+  }
   // ---- 1.5.0: Change my plan ----
   {
     const pg = await fresh();

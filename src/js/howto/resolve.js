@@ -11,7 +11,7 @@
   const ALIAS = {
     'flat dumbbell press': 'dumbbell bench press', 'flat bench press': 'barbell bench press', 'bench press': 'barbell bench press', 'flat barbell press': 'barbell bench press', 'flat machine press': 'machine chest press',
     'machine incline press': 'incline machine press', 'incline press': 'incline dumbbell press', 'incline bench press': 'incline barbell bench press', 'incline barbell press': 'incline barbell bench press',
-    'seated dumbbell shoulder press': 'seated dumbbell shoulder press', 'dumbbell shoulder press': 'seated dumbbell shoulder press', 'shoulder press': 'seated dumbbell shoulder press',
+    'seated dumbbell shoulder press': 'seated dumbbell shoulder press', 'standing dumbbell shoulder press': 'standing dumbbell shoulder press', 'diamond push-up': 'close-grip push-up', 'burpees': 'burpee', 'ez bar curl': 'ez-bar curl', 'ez curl': 'ez-bar curl', 'ez-bar skull crusher': 'skull crusher', 'burpee': 'burpee', 'close grip push-up': 'close-grip push-up', 'dumbbell shoulder press': 'seated dumbbell shoulder press', 'shoulder press': 'seated dumbbell shoulder press',
     'hanging knee or leg raise': 'hanging knee raise', 'hanging leg raise': 'hanging knee raise', 'bike or rower intervals': 'bike sprints', 'machine or dumbbell lateral raise': 'machine lateral raise',
     'assisted or bodyweight pull-up': 'assisted pull-up', 'pull-up or assisted pull-up': 'pull-up', 'squat': 'barbell back squat', 'back squat': 'barbell back squat', 'rdl': 'romanian deadlift',
     'lat pull down': 'lat pulldown', 'pulldown': 'lat pulldown', 'tricep pushdown': 'rope pushdown', 'triceps pushdown': 'rope pushdown', 'cable pushdown': 'rope pushdown',

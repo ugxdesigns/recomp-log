@@ -8,6 +8,7 @@
     dbForward: ['Palms forward', 'Thumb around'], dbUnder: ['Palms up', 'Thumb around'], dbOver: ['Palms down', 'Thumb around'],
     rope: ['Thumbs up', 'Hold the ends'], goblet: ['Cup the top end', 'Elbows in'], flat: ['Hands flat', 'Under shoulders'],
     forearms: ['Forearms flat', 'Elbows under shoulders'], feet: [], legpad: [],
+    ez: ['Hands on the angled parts', 'Thumb around'], vhandle: ['Palms facing in', 'Hands side by side'], mixed: ['One palm up, one down', 'Thumbs around'],
     kbHandle: ['Fist round the handle', 'Thumb around'], kbTwo: ['Both hands on the handle', 'Thumbs around'], kbHorns: ['Hands on the horns', 'Bell upside down'], kbRack: ['Handle deep in your palm', 'Wrist straight'],
   };
   function chips(g) {
@@ -16,6 +17,7 @@
     else if (g.k === 'legpad') { c.push(g.v === 'heel' ? 'Pad above your heels' : 'Pad above your ankles'); c.push('Knee at the pivot'); }
     else if (g.k === 'flat' && g.w === 'wide') c[1] = 'Wider than shoulders';
     else if (g.w && WIDTH[g.w]) c.push(WIDTH[g.w][0]);
+    if (g.note) c.push(g.note);
     return c;
   }
 
@@ -26,6 +28,8 @@
     const ink = C.ink, ac = C.ac, W = 4;
     const thumb = (p, q, w) => { line(p, q, w || 12, ac); line(p, q, (w || 12) - 7, C.bg); };
     const finger = (p, q, w) => { line(p, q, w || 11, ink); line(p, q, (w || 11) - 7, C.bg); };
+    // Draw with fn, then move what it drew into a group with this transform (rotate or mirror a hand).
+    const wrap = (transform, fn) => { const n0 = svg.childNodes.length; fn(); const gg = el('g', { transform: transform }); while (svg.childNodes.length - 1 > n0) gg.appendChild(svg.childNodes[n0]); };
     const plates = (x, y, vert) => vert ? [[x, y - 58], [x, y + 58]].forEach(c => el('rect', { x: c[0] - 26, y: c[1] - 10, width: 52, height: 20, rx: 6, fill: C.eq }))
       : [[x - 92, y], [x + 92, y]].forEach(c => el('rect', { x: c[0] - 10, y: c[1] - 28, width: 20, height: 56, rx: 6, fill: C.eq }));
 
@@ -94,6 +98,30 @@
       el('rect', { x: 136, y: 62, width: 30, height: 40, rx: 12, fill: C.bg, stroke: ink, 'stroke-width': W });
       thumb([140, 68], [158, 82], 10);
       line([150, 104], [150, 150], 1.5, C.eq, 1, '3 4');
+      return chips(g);
+    }
+    if (k === 'ez') {
+      // EZ bar: the hands sit on the angled bends, palms turned partly up, which is easier on the wrists.
+      el('path', { d: 'M16 78 L78 78 L102 34 L126 78 L174 78 L198 34 L222 78 L284 78', fill: 'none', stroke: C.eq, 'stroke-width': 12, 'stroke-linejoin': 'round' });
+      [[90, 56, -61], [210, 56, 61]].forEach(([x, y, a]) => wrap('rotate(' + a + ' ' + x + ' ' + y + ')', () => {
+        el('rect', { x: x - 17, y: y - 4, width: 34, height: 34, rx: 12, fill: C.bg, stroke: ink, 'stroke-width': W });
+        [-10, -3, 4, 11].forEach(dx => el('circle', { cx: x + dx, cy: y + 4, r: 2, fill: ink }));
+        const s2 = a < 0 ? 1 : -1; thumb([x - s2 * 22, y + 22], [x - s2 * 6, y + 2], 11);
+      }));
+      widthStrip(188, WIDTH.narrow[1] + 14);
+      return chips(g);
+    }
+    if (k === 'vhandle') {
+      // V-handle: two handles close together, palms facing each other.
+      el('rect', { x: 140, y: 10, width: 20, height: 18, rx: 4, fill: C.eq });
+      el('path', { d: 'M150 28 L112 80 L112 170 M150 28 L188 80 L188 170', fill: 'none', stroke: C.eq, 'stroke-width': 10, 'stroke-linejoin': 'round' });
+      fist(112, 128, true); wrap('translate(300 0) scale(-1 1)', () => fist(112, 128, true));
+      return chips(g);
+    }
+    if (k === 'mixed') {
+      line([30, 52], [270, 52], 14, C.eq); plates(150, 52, false);
+      backHand(112, 52); palmHand(188, 52);
+      widthStrip(188, WIDTH.shoulder[1]);
       return chips(g);
     }
     if (k === 'over' || k === 'under') {

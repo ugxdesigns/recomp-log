@@ -224,7 +224,8 @@ function dayName(sess) { const d = sess && R.days.find(x => x.key === sess.day);
 function fadeOf(sess) {
   const e = sess && sess.energy; if (!e || e.s == null) return false;
   const late = e.e != null ? e.e : e.m; if (late == null) return false;
-  return ELVL[late] - ELVL[e.s] >= 2 || (ELVL[late] === 3 && ELVL[e.s] <= 1);
+  // Ending tired is normal after a good workout. Only running empty after a fresh or OK start means pacing.
+  return ELVL[late] === 3 && ELVL[e.s] <= 1;
 }
 // Which exercises of that workout to pace next time: the last third in the order you did them, plus anything
 // in the second half that works what ran out first. Base ids.
