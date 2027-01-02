@@ -7,7 +7,10 @@
     "build": "node scripts/build.mjs",
     "sync": "npm run build && npx cap sync android",
     "test": "node tests/engine.test.cjs",
-    "test:workflow": "node scripts/build.mjs --preview && node tests/workflow.test.mjs"
+    "test:workflow": "node scripts/build.mjs --preview && node tests/workflow.test.mjs",
+    "audit:plans": "node tests/plans.audit.cjs",
+    "audit:figures": "node tests/figures.audit.cjs",
+    "sim:week": "node scripts/build.mjs --preview && node tests/week.sim.mjs"
   },
   "dependencies": {
     "@capacitor-firebase/authentication": "^9.0.0",

@@ -222,6 +222,18 @@
     if (!ghost) [j.SL, j.SR, j.EL, j.ER, j.HL, j.HR, j.KL, j.KR, j.PL, j.PR].forEach(p => g.el('circle', { cx: p[0], cy: p[1], r: 4.5, fill: C.ac }));
   }
 
+  // Joints at t (0 = start, 1 = end). Same kind of pose at both ends (angles or targets): blend the pose.
+  // Different kinds: blend the joint positions.
+  function jointsAt(mv, t) {
+    // Optional middle pose: start → middle → end (e.g. a clean goes through the rack before the press).
+    if (mv.mid) return t < 0.5 ? jointsAt({ view: mv.view, a: mv.a, b: mv.mid }, ease(t * 2)) : jointsAt({ view: mv.view, a: mv.mid, b: mv.b }, ease((t - 0.5) * 2));
+    const J = mv.view === 'front' ? frontJoints : sideJoints;
+    const ks = o => Object.keys(o).filter(k => o[k] != null).sort().join();
+    if (ks(mv.a) === ks(mv.b)) return J(mixPose(mv.a, mv.b, t));
+    const j0 = J(mv.a), j1 = J(mv.b), j = {};
+    Object.keys(j0).forEach(k => { const v = j0[k], w = j1[k]; j[k] = Array.isArray(v) && Array.isArray(w) ? [lerp(v[0], w[0], t), lerp(v[1], w[1], t)] : (t < 0.5 ? v : w); });
+    return j;
+  }
   // t: 0 = start, 1 = end of the rep. o: { accent, dark, ghosts }
   function render(svg, mv, t, o) {
     o = o || {};
@@ -234,12 +246,7 @@
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     svg.setAttribute('viewBox', (!o._fitting && mv._fit) || mv.vb || '0 0 300 290');
     const front = mv.view === 'front', J = front ? frontJoints : sideJoints;
-    const j0 = J(mv.a), j1 = J(mv.b);
-    // Same kind of pose at both ends (angles or targets): blend the pose. Different kinds: blend the joints.
-    const ks = o => Object.keys(o).filter(k => o[k] != null).sort().join();
-    let j;
-    if (ks(mv.a) === ks(mv.b)) j = J(mixPose(mv.a, mv.b, t));
-    else { j = {}; Object.keys(j0).forEach(k => { const v = j0[k], w = j1[k]; j[k] = Array.isArray(v) && Array.isArray(w) ? [lerp(v[0], w[0], t), lerp(v[1], w[1], t)] : (t < 0.5 ? v : w); }); }
+    const j0 = J(mv.a), j1 = J(mv.b), j = jointsAt(mv, t);
     (mv.props || []).forEach(p => PROPS[p[0]] && PROPS[p[0]](g, C, p[1] || {}));
     if (o.ghosts !== false) {
       [j0, j1].forEach(q => { drawAttached(g, mv.at, Object.assign({}, C, { eq: C.ghost, pad: C.ghost }), pick, q); (front ? drawFront : drawSide)(g, q, C, true); });
@@ -273,5 +280,5 @@
   const MUSCLE_NAMES = { chest: 'Chest', abs: 'Abs', obliques: 'Obliques', lats: 'Lats', upperBack: 'Upper back', lowerBack: 'Lower back', traps: 'Traps',
     frontDelt: 'Front shoulders', sideDelt: 'Side shoulders', rearDelt: 'Rear shoulders', biceps: 'Biceps', triceps: 'Triceps', forearms: 'Forearms',
     glutes: 'Glutes', quads: 'Quads', hams: 'Hamstrings', adductors: 'Inner thighs', calves: 'Calves' };
-  root.HowToFigure = { MUSCLE_NAMES, render, play, phaseAt, sideJoints, frontJoints, colours, mk };
+  root.HowToFigure = { MUSCLE_NAMES, jointsAt, LEN, FLEN, render, play, phaseAt, sideJoints, frontJoints, colours, mk };
 })(typeof window !== 'undefined' ? window : globalThis);

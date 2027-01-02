@@ -16,7 +16,7 @@ The full list of builds (date, commit, result, download link) is in [`releases/R
 
 ## 1.7.0 (test build: how to, bring your history, quicker start)
 
-Build 48 · for testing on your phone only, not for Play until after production. Includes everything in 1.6.0.
+Build 49 · for testing on your phone only, not for Play until after production. Includes everything in 1.6.0.
 
 - **Form tips (“How to”):** 2–3 short cues for all 164 exercises (e.g. lat pulldown: thighs under the pads, pull to your upper chest, let the bar rise all the way). Custom exercises get cues by movement (anything with “squat”, “row”, “curl”…).
   - Not shown to everyone: Profile → Form tips: **Open on new** (cues open the first time you do an exercise), **Button only** (default: a small How to button, closed) or **Off**. Sign-up sets it from your experience.
@@ -51,6 +51,13 @@ Build 48 · for testing on your phone only, not for Play until after production.
 - **Every exercise has a figure now (build 47):** all 159 in the library, not just the first 40: machines, kettlebells (with kettlebell grips: handle, both hands, horns, rack), bands (the band drawn in colour), bodyweight and core moves (side plank and windmill from the front, tilting), and cardio (walk, run, treadmill, bike, rower, stair climber, elliptical, ski erg, jump rope, swimming, battle ropes, high knees). Cardio and a few bodyweight moves have no grip slide, so the overlay shows just the motion and the tips. Intervals use the same figure as their machine.
 - **Figures for every exercise in your plan (build 48):** figures were only matched to exact library names, so exercises from the built-in plans (“Flat dumbbell press”, “Machine incline press”, “Low-to-high cable fly”…) and ones you named yourself showed tips only. Now each exercise is matched by name, known plan names, then patterns that use its equipment (so “DB RDL” gets the dumbbell Romanian deadlift, “Chest pull over” the pullover, a machine swap the machine version). Checked against all 481 names in the app: plans, plan builder, library and tips. New figures: neutral-grip pull-up and low-to-high cable fly (cables from low, hands sweep up to chest height).
   - Overhead cable triceps extension corrected: split stance with a slight lean, elbows up by your ears, head in front of the arms, straightening forward and up.
+- **Figures checked joint by joint (build 49):** a new audit checks every figure at 9 moments of the rep (knee and hip limits, the working joint's range, joints that should stay still, planted feet, floor, limbs keeping their length), and the key lifts were compared with published form guides. Fixed:
+  - Knees bending the wrong way: chest-supported row, bear crawl, decline and pike push-up.
+  - Too little range: hack squat (now thighs about level), glute bridges (shoulders down, hips to a straight line, shins vertical).
+  - Limbs stretching or shrinking mid-rep: side plank and Copenhagen plank (elbow under the shoulder), high knees, Nordic curl.
+  - Impossible angles: rower catch, back extension bottom, dead bug and bicycle crunch legs swinging through the floor.
+  - Three-part moves now go through a middle position: kettlebell clean and press (through the rack), kettlebell snatch (through a high pull), overhead press (head back as the bar passes, then through).
+  - Bench presses: forearms vertical at the bottom, bar to the lower chest (as form guides describe).
 - **Button pairs the same size:** on the achievement pop-up, “See all” is now the same size as “Nice”, and the same for the paired buttons in Plan and Export and import.
 - **When releasing 1.7.0:** change the privacy policy’s Health Connect path from “Body → Health Connect” to “Profile → Your data → Health Connect”, and mention heart rate is there too.
 

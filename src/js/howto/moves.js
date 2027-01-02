@@ -11,16 +11,16 @@
   const M = {};
 
   // ---------- Chest ----------
-  M['barbell bench press'] = { view: 'side', props: [FLOOR, BENCH],
-    a: L({ ua: 268, fa: -88 }), b: L({ ua: 165, uaLen: 30, fa: -60 }), at: [{ w: 'bar' }],
+  M['barbell bench press'] = { view: 'side', mirror: 1, props: [FLOOR, BENCH],
+    a: L({ ua: 268, fa: -88 }), b: L({ ua: 165, uaLen: 30, fa: -84 }), at: [{ w: 'bar' }],
     mus: { primary: ['chest'], secondary: ['frontDelt', 'triceps'] }, grip: { k: 'over', w: 'wide' },
-    cues: ['Shoulder blades pinched', 'Lower to your lower chest', 'Touch, don’t bounce', 'Press up and slightly back'] };
+    cues: ['Shoulder blades pinched, feet planted', 'Lower to your lower chest, forearms vertical', 'Touch, don’t bounce', 'Press up and slightly back'] };
   M['dumbbell bench press'] = Object.assign({}, M['barbell bench press'], { at: [{ w: 'db' }], grip: { k: 'dbForward' },
-    a: L({ ua: 268, fa: -88 }), b: L({ ua: 165, uaLen: 30, fa: -62 }),
+    a: L({ ua: 268, fa: -88 }), b: L({ ua: 165, uaLen: 30, fa: -84 }),
     cues: ['Dumbbells over your chest', 'Lower to chest level', 'Elbows about 45° out', 'Press up and together'] });
-  M['incline dumbbell press'] = { view: 'side',
+  M['incline dumbbell press'] = { view: 'side', mirror: 1,
     props: [FLOOR, ['rect', { x: 110, y: 220, w: 96, h: 9, ang: -35, cx: 110, cy: 220 }], ['rect', { x: 66, y: 222, w: 52, h: 9 }], ['post', { x0: 92, y0: 231, x1: 92, y1: 282 }], ['post', { x0: 170, y0: 190, x1: 180, y1: 282 }]],
-    a: { hip: [110, 212], tor: -35, th: 170, sh: 95, ua: 270, fa: -92 }, b: { hip: [110, 212], tor: -35, th: 170, sh: 95, ua: 150, uaLen: 28, fa: -75 },
+    a: { hip: [110, 212], tor: -35, th: 170, sh: 95, ua: 270, fa: -92 }, b: { hip: [110, 212], tor: -35, th: 170, sh: 95, ua: 150, uaLen: 28, fa: -90 },
     at: [{ w: 'db' }], mus: { primary: ['chest', 'frontDelt'], secondary: ['triceps'] }, grip: { k: 'dbForward' },
     cues: ['Bench at about 30°', 'Lower to upper chest', 'Stretch at the bottom', 'Press straight up'] };
   M['cable fly'] = { view: 'front', props: [FLOOR, ['pulley', { x: 30, y: 26 }], ['pulley', { x: 270, y: 26 }]],
@@ -33,18 +33,18 @@
     b: { hip: [152, 262], tor: -4, th: 175, sh: 175, ft: 95, hand: [225, 279], eb: 1 },
     mus: { primary: ['chest'], secondary: ['triceps', 'frontDelt', 'abs'] }, grip: { k: 'flat' },
     cues: ['Straight line, head to heels', 'Lower your chest to the floor', 'Elbows about 45° out', 'Push the floor away'] };
-  M['dip'] = { view: 'side', props: [FLOOR, ['post', { x0: 160, y0: 176, x1: 160, y1: 282, w: 3 }], ['roller', { x: 156, y: 174, r: 5 }]],
+  M['dip'] = { view: 'side', props: [['post', { x0: 160, y0: 176, x1: 160, y1: 300, w: 3 }], ['roller', { x: 156, y: 174, r: 5 }]], noFloor: 1,
     a: { hip: [142, 182], tor: -80, th: 105, sh: 150, ft: 60, hand: [156, 172], eb: 1 },
     b: { hip: [134, 226], tor: -70, th: 110, sh: 160, ft: 70, hand: [156, 172], eb: 1 },
     mus: { primary: ['chest', 'triceps'], secondary: ['frontDelt'] }, grip: { k: 'neutral' },
     cues: ['Arms locked, lean slightly', 'Lower until upper arms are level', 'Shoulders down, not shrugged', 'Press back up'] };
 
   // ---------- Back ----------
-  M['pull-up'] = { view: 'front', props: [['bar', { x0: 60, x1: 240, y: 38 }]],
+  M['pull-up'] = { noFloor: 1, view: 'front', props: [['bar', { x0: 60, x1: 240, y: 38 }]],
     a: { hip: [150, 190], uaL: -108, faL: -108, thL: 93, shL: 96 }, b: { hip: [150, 142], uaL: -200, faL: -70, thL: 93, shL: 96 },
     mus: { primary: ['lats'], secondary: ['biceps'] }, grip: { k: 'over', w: 'wide' },
     cues: ['Hang with arms long', 'Pull your elbows down', 'Chin over the bar', 'Lower all the way'] };
-  M['chin-up'] = { view: 'side', props: [['bar', { x0: 120, x1: 180, y: 38 }]],
+  M['chin-up'] = { noFloor: 1, view: 'side', props: [['bar', { x0: 120, x1: 180, y: 38 }]],
     a: { hip: [146, 194], tor: -89, th: 96, sh: 112, ft: 60, hand: [150, 40], eb: 1 }, b: { hip: [116, 123], tor: -80, th: 96, sh: 112, ft: 60, hand: [150, 40], eb: 1 },
     mus: { primary: ['lats', 'biceps'], secondary: ['upperBack'] }, grip: { k: 'under', w: 'shoulder' },
     cues: ['Hang, shoulders set', 'Pull your chest to the bar', 'Chin over the bar', 'Lower with control'] };
@@ -61,7 +61,7 @@
     cues: ['Sit tall, slight knee bend', 'Pull to your belly', 'Squeeze your shoulder blades', 'Reach forward slowly'] };
   M['chest-supported row'] = { view: 'side',
     props: [FLOOR, ['rect', { x: 126, y: 188, w: 84, h: 10, ang: -35, cx: 126, cy: 188 }], ['post', { x0: 150, y0: 176, x1: 150, y1: 282 }]],
-    a: { hip: [120, 180], tor: -35, th: 120, sh: 80, ft: 0, hand: [193, 212], eb: 1 }, b: { hip: [120, 180], tor: -35, th: 120, sh: 80, ft: 0, hand: [164, 176], eb: 1 },
+    a: { hip: [120, 175], tor: -35, th: 104, sh: 112, ft: 0, hand: [190, 208], eb: 1 }, b: { hip: [120, 175], tor: -35, th: 104, sh: 112, ft: 0, hand: [160, 170], eb: 1 },
     at: [{ w: 'grip' }], mus: { primary: ['upperBack', 'lats'], secondary: ['rearDelt', 'biceps'] }, grip: { k: 'neutral' },
     cues: ['Chest on the pad', 'Drive your elbows back', 'Squeeze your shoulder blades', 'Arms long at the bottom'] };
   M['barbell row'] = { view: 'side', props: [FLOOR],
@@ -84,9 +84,9 @@
 
   // ---------- Shoulders ----------
   M['overhead press'] = { view: 'side', props: [FLOOR], vb: '0 -26 300 316',
-    a: S({ ua: 80, uaLen: 40, fa: -95 }), b: S({ ua: -94, fa: -88 }), at: [{ w: 'bar', plate: 15 }],
+    a: S({ ua: 80, uaLen: 40, fa: -95, neck: 0 }), mid: S({ ua: 20, uaLen: 30, fa: -92, neck: -28 }), b: S({ ua: -94, uaLen: 44, fa: -88, neck: 0 }), at: [{ w: 'bar', plate: 15 }],
     mus: { primary: ['frontDelt'], secondary: ['sideDelt', 'triceps', 'upperBack'] }, grip: { k: 'over', w: 'shoulder' },
-    cues: ['Bar on your front shoulders', 'Press straight up', 'Head through at the top', 'Lower to your chin'] };
+    cues: ['Bar on your front shoulders, elbows a bit forward', 'Head back, press straight up', 'Head through, bar over mid-foot', 'Lower to your collarbone'] };
   M['seated dumbbell shoulder press'] = { view: 'front',
     props: [FLOOR, ['rect', { x: 128, y: 112, w: 44, h: 96, r: 8 }], ['rect', { x: 102, y: 208, w: 96, h: 9 }], ['post', { x0: 150, y0: 217, x1: 150, y1: 282 }]],
     a: { hip: [150, 210], uaL: 170, faL: -90, thLen: 18, thL: 110, shL: 90 }, b: { hip: [150, 210], uaL: 260, faL: -85, thLen: 18, thL: 110, shL: 90 },
@@ -116,7 +116,7 @@
     b: { hip: [160, 170], foot: [180, 277], kb: -1, foot2: [112, 277], kb2: -1, ft2: 0, tor: -72, neck: 22, ua: -78, fa: -62 },
     at: [{ cable: [46, 62] }, { w: 'grip' }], mus: { primary: ['triceps'] }, grip: { k: 'rope' },
     cues: ['Face away, split stance, slight lean', 'Elbows up by your ears', 'Straighten forward and up', 'Bend back behind your head'] };
-  M['skull crusher'] = { view: 'side', props: [FLOOR, BENCH],
+  M['skull crusher'] = { view: 'side', mirror: 1, props: [FLOOR, BENCH],
     a: L({ ua: -80, fa: -86 }), b: L({ ua: -80, fa: 58 }), at: [{ w: 'bar', plate: 14 }],
     mus: { primary: ['triceps'] }, grip: { k: 'over', w: 'narrow' },
     cues: ['Arms straight over your face', 'Bend at the elbows only', 'Bar to your forehead', 'Straighten back up'] };
@@ -182,7 +182,7 @@
     a: { hip: [140, 246], tor: -8, th: 172, sh: 172, ft: 100, ua: 90, fa: 0 }, b: { hip: [140, 244], tor: -8.5, th: 172.5, sh: 172, ft: 100, ua: 90, fa: 0 },
     mus: { primary: ['abs'], secondary: ['obliques', 'glutes'] }, grip: { k: 'forearms' },
     tempo: [1, 1.5, 1, 1.5, 0], cues: ['Elbows under shoulders', 'Squeeze glutes, brace', 'Straight line, head to heels', 'Breathe, don’t sag'] };
-  M['hanging knee raise'] = { view: 'side', props: [['bar', { x0: 120, x1: 180, y: 36 }]],
+  M['hanging knee raise'] = { noFloor: 1, view: 'side', props: [['bar', { x0: 120, x1: 180, y: 36 }]],
     a: { hip: [150, 194], tor: -90, th: 92, sh: 95, ft: 60, hand: [150, 38], eb: 1 }, b: { hip: [152, 190], tor: -84, th: -12, sh: 95, ft: 30, hand: [150, 38], eb: 1 },
     mus: { primary: ['abs'], secondary: ['obliques'] }, grip: { k: 'over', w: 'shoulder' },
     cues: ['Hang still, no swing', 'Bring your knees up high', 'Curl your hips up', 'Lower slowly'] };
