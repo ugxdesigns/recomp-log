@@ -16,7 +16,7 @@ The full list of builds (date, commit, result, download link) is in [`releases/R
 
 ## 1.8.0 (Health Connect in one tap, a tidier layout, permissions at sign-up)
 
-Build 53 · test build. Includes everything in 1.7.0.
+Build 54 · test build. Includes everything in 1.7.0.
 
 - **Health Connect, one button:** one Connect asks for everything at once on Health Connect's own screen, and you switch off anything you don't want there. It replaces the separate weigh-in and heart-rate buttons. New:
   - **Steps:** today against a daily goal (8,000 by default, changeable), and a 4-week chart under Progress → Body.
