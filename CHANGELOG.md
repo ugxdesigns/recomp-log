@@ -18,6 +18,11 @@ The full list of builds (date, commit, result, download link) is in [`releases/R
 
 Build 55 · test build. Includes everything in 1.8.0.
 
+**Build 62 · how-to fixes, tidy on return, design system (test build):**
+- **How-to arm fixes:** overhead triceps extensions (dumbbell, kettlebell, cable) now bend behind the head instead of swinging forward; straight-arm pulldown, ski erg and dumbbell pullover keep the arms long; back squat, Smith squat, hack squat and band good morning hold the bar/handles at the shoulders with elbows down; cable crunch keeps the rope by the head; low-to-high cable fly rises with a soft bend; ab wheel keeps the arms straight; high knees pump the arms properly. Burpee tabata now shows the burpee, not high knees.
+- **Open cards close when you come back** to the app after 30 seconds or more (a workout in progress keeps its place).
+- **Design system:** all colours, type sizes, spacing, corners, layers in `src/css/tokens.css`; app.css uses them; rules in DESIGN.md; a reference page of every token and component at docs/design.html. Type sizes were consolidated to one scale (a few titles changed by 1–2 px).
+
 **Build 60 · first-run tour (test build, draft for review):**
 - After sign-up (and the permissions step), an 8-step tour moves around the app with a spotlight and a short tip: today's workout, the suggested weights, Start and ✓, Progress tabs, weighing in, Change my plan, Profile settings, then back to Today. Back, Next, Skip tour; shows once. Replay from Profile → Help → Take the tour.
 

@@ -688,6 +688,11 @@ try {
     ok((await pg.locator('#b-entries[open]').count()) === 0 && /\d+ entries · latest/.test(await pg.textContent('#b-entries summary')), 'Body: every weigh-in starts folded, with a count and the latest date');
     await pg.click('#b-entries summary'); await wait(pg);
     ok((await pg.locator('#b-entries tbody tr').count()) >= 5, 'opening it shows the table');
+    // Leave the app for a while and come back: whatever was open starts closed.
+    await pg.evaluate(() => { const real = Date.now; let hid = true; Object.defineProperty(document, 'hidden', { configurable: true, get: () => hid });
+      document.dispatchEvent(new Event('visibilitychange')); Date.now = () => real() + 60000; hid = false; document.dispatchEvent(new Event('visibilitychange')); Date.now = real; delete document.hidden; });
+    await wait(pg, 300);
+    ok((await pg.locator('#b-entries[open]').count()) === 0 && (await pg.locator('details[open]').count()) === 0, 'coming back to the app after a while closes open cards');
     await pg.click('#tab-profile'); await wait(pg);
     ok((await pg.locator('#profile-root .slist').count()) >= 4 && (await pg.locator('#profile-root .seg').count()) === 1, 'Profile settings are grouped lists; the only inline toggle is kg / lb');
     await pg.click('#profile-root [data-liftunit-set="lb"]'); await wait(pg);

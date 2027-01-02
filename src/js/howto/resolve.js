@@ -21,7 +21,7 @@
     [/treadmill.*(run|sprint)|(run|sprint).*treadmill/, 'treadmill run'], [/treadmill|incline walk/, 'incline treadmill walk'],
     [/row(er|ing)( machine)?$|^row(er|ing)|erg row|concept ?2/, 'rowing machine'], [/ski ?erg/, 'ski erg'], [/stair|step ?mill|stepper/, 'stair climber'], [/elliptical|cross ?trainer/, 'elliptical'],
     [/spin|bike|cycl/, l => 'exercise bike'], [/jump ?rope|skipping/, 'jump rope'], [/swim/, 'swimming'], [/battle ?rope/, 'battle ropes'],
-    [/burpee|mountain climber|high knee|tabata|hiit|interval/, 'bodyweight intervals'], [/\bwalk(ing)?\b(?!.*lunge)/, 'brisk walk'], [/\b(run|running|jog)\b/, 'running'],
+    [/burpee/, 'burpee'], [/mountain climber|high knee|tabata|hiit|interval/, 'bodyweight intervals'], [/\bwalk(ing)?\b(?!.*lunge)/, 'brisk walk'], [/\b(run|running|jog)\b/, 'running'],
     [/low.?to.?high.*(fly|crossover)/, 'low-to-high cable fly'], [/(cable|crossover).*(fly|crossover)|crossover|cable fly/, 'cable fly'], [/pec ?deck|machine.*fly|butterfly/, 'pec deck'],
     [/rear.?delt|reverse (fly|pec)/, l => l === 'machine' ? 'reverse pec deck' : 'rear-delt dumbbell fly'], [/\bfly|flye/, 'dumbbell fly'],
     [/pull.?over/, l => l === 'kb' ? 'kettlebell pullover' : 'dumbbell pullover'],

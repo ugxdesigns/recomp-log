@@ -25,9 +25,11 @@ const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 const appFiles = fs.readdirSync(path.join(root, 'src/js/app')).filter(f => f.endsWith('.js')).sort();
 const appJs = "(function () {\n'use strict';\n" + appFiles.map(f => '// ==== ' + f + ' ====\n' + read('src/js/app/' + f)).join('\n') + '\ninit();\n})();';
 let html = read('src/index.html');
+// Styles: design tokens first (src/css/tokens.css), then the app, then the colour themes.
+const STYLES = read('src/css/tokens.css') + '\n' + read('src/css/app.css') + '\n' + read('src/css/palettes.css');
 // How-to figures (src/js/howto): drawn in code, shared as window.HowToFigure / HowToMoves / HowToGrip.
 const howtoJs = ['figure', 'moves', 'moves2', 'resolve', 'grips'].map(f => read('src/js/howto/' + f + '.js')).join('\n');
-for (const [mark, body] of [['/*@STYLES*/', read('src/css/app.css') + '\n' + read('src/css/palettes.css')], ['/*@HOWTO*/', howtoJs], ['/*@ENGINE*/', read('src/js/engine.js')], ['/*@APP*/', appJs]]) {
+for (const [mark, body] of [['/*@STYLES*/', STYLES], ['/*@HOWTO*/', howtoJs], ['/*@ENGINE*/', read('src/js/engine.js')], ['/*@APP*/', appJs]]) {
   if (!html.includes(mark)) throw new Error('Missing ' + mark + ' in src/index.html');
   html = html.replace(mark, () => body);
 }
@@ -52,4 +54,10 @@ fs.writeFileSync(path.join(www, 'delete-account.html'), del);
 // The Pro launch switch the app reads: https://ugxdesigns.github.io/recomp-log/pro.json
 fs.copyFileSync(path.join(root, 'src/pro.json'), path.join(root, 'docs', 'pro.json'));
 fs.writeFileSync(path.join(root, 'docs', 'index.html'), '<!DOCTYPE html><meta charset="utf-8"><title>Recomp Log</title><meta http-equiv="refresh" content="0; url=privacy.html"><a href="privacy.html">Privacy policy</a>\n');
+// The design system reference page (docs/design.html): every token and component, drawn with the app's CSS.
+{ const ids = (read('src/js/app/22-palettes.js').match(/\[\["[\s\S]*\]\]/) || ['[]'])[0];
+  const page = read('src/design.html').replace('/*@STYLES*/', () => STYLES).replace('/*@PALETTES*/[]', () => 'JSON.parse(' + JSON.stringify(ids) + ').map(x => x[0])');
+  fs.writeFileSync(path.join(root, 'docs', 'design.html'), page);
+  fs.mkdirSync(path.join(root, 'docs', 'fonts'), { recursive: true });
+  for (const f of fs.readdirSync(path.join(root, 'src/fonts'))) fs.copyFileSync(path.join(root, 'src/fonts', f), path.join(root, 'docs', 'fonts', f)); }
 console.log('Built www/ and docs/ (version ' + cfg.versionName + ')');

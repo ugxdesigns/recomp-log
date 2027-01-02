@@ -28,7 +28,7 @@
     mus: { primary: ['chest', 'frontDelt'], secondary: ['triceps'] }, grip: { k: 'over', w: 'wide' },
     cues: ['Back on the pad', 'Press up and out', 'Squeeze your chest', 'Lower under control'] });
   add('low-to-high cable fly', { view: 'front', props: [FLOOR, ['pulley', { x: 30, y: 272 }], ['pulley', { x: 270, y: 272 }]],
-    a: { hip: [150, 170], uaL: 130, faL: 128 }, b: { hip: [150, 170], hL: [144, 108] },
+    a: { hip: [150, 170], hL: [80, 146], uaLen: 40, faLen: 36, ebL: -1 }, b: { hip: [150, 170], hL: [145, 100], uaLen: 14, faLen: 12, ebL: -1 },
     at: [{ cable: [32, 266], to: 'HL' }, { cable: [268, 266], to: 'HR' }, { w: 'grip', at: 'HL' }, { w: 'grip', at: 'HR' }],
     mus: { primary: ['chest'], secondary: ['frontDelt'] }, grip: { k: 'neutral' },
     cues: ['Handles low, soft elbows', 'Sweep up and in', 'Hands meet at chest height', 'Lower slowly to a stretch'] });
@@ -57,7 +57,7 @@
   add('assisted dip', V('dip', { a: Object.assign({}, M['dip'].a, { th: 100, sh: 185, ft: 185 }), b: Object.assign({}, M['dip'].b, { th: 100, sh: 185, ft: 185 }),
     at: [{ padN: 0, seg: ['K', 'A'], t: 0.15, r: 9 }], cues: ['Knees on the pad', 'Lower until upper arms are level', 'Shoulders down', 'Press back up'] }));
   add('dumbbell pullover', { view: 'side', mirror: 1, props: [FLOOR, BENCH],
-    a: L({ hand: [186, 116], eb: -1 }), b: L({ hand: [262, 186], eb: -1 }), at: [{ w: 'dbSide', ang: 90 }],
+    a: L({ ua: -86, fa: -76 }), b: L({ ua: 14, fa: 24 }), at: [{ w: 'dbSide', ang: 90 }],
     mus: { primary: ['lats', 'chest'], secondary: ['triceps'] }, grip: { k: 'goblet' },
     cues: ['Dumbbell over your chest', 'Lower it back over your head', 'Feel the stretch', 'Pull it back over your chest'] });
   add('kettlebell pullover', V('dumbbell pullover', { at: [{ w: 'kb' }], grip: { k: 'kbHorns' } }));
@@ -158,7 +158,7 @@
   add('close-grip bench press', V('barbell bench press', { grip: { k: 'over', w: 'narrow' }, mus: { primary: ['triceps'], secondary: ['chest', 'frontDelt'] },
     b: L({ ua: 160, uaLen: 32, fa: -86 }), cues: ['Hands shoulder width', 'Elbows close to your sides', 'Bar to your lower chest', 'Press up'] }));
   add('dumbbell overhead triceps extension', { view: 'side', props: [FLOOR], vb: '0 -26 300 316',
-    a: S({ ua: -96, fa: 112 }), b: S({ ua: -96, fa: -90 }), at: [{ w: 'dbSide', rel: 'fa', ang: 90 }],
+    a: S({ ua: -96, fa: -248 }), b: S({ ua: -96, fa: -90 }), at: [{ w: 'dbSide', rel: 'fa', ang: 90 }],
     mus: { primary: ['triceps'] }, grip: { k: 'goblet' },
     cues: ['Dumbbell overhead, both hands', 'Lower behind your head', 'Elbows point up', 'Straighten fully'] });
   add('kettlebell overhead triceps extension', V('dumbbell overhead triceps extension', { at: [{ w: 'kb', off: [0, -14] }], grip: { k: 'kbHorns' } }));
@@ -178,7 +178,7 @@
     cues: ['Bar on your front shoulders, elbows high', 'Sit straight down', 'Chest up, elbows up', 'Drive up'] }));
   add('smith machine squat', V('barbell back squat', { props: [FLOOR, ['post', { x0: 146, y0: 20, x1: 146, y1: 282, w: 3 }]] }));
   add('hack squat', { view: 'side', props: [FLOOR, ['rect', { x: 170, y: 270, w: 60, h: 8, ang: -12, cx: 200, cy: 274 }], ['pad', { x0: 124, y0: 206, x1: 90, y1: 118 }], ['post', { x0: 146, y0: 282, x1: 72, y1: 96, w: 3 }]],
-    a: { hip: [138, 166], tor: -112, foot: [204, 266], kb: -1, ft: -12, hand: [120, 86], eb: 1 }, b: { hip: [132, 226], tor: -118, foot: [204, 266], kb: -1, ft: -12, hand: [108, 148], eb: 1 },
+    a: { hip: [138, 166], tor: -112, foot: [204, 266], kb: -1, ft: -12, uaT: 186, faT: -8 }, b: { hip: [132, 226], tor: -118, foot: [204, 266], kb: -1, ft: -12, uaT: 186, faT: -8 },
     at: [{ pad: true, at: 'S', off: [4, -8] }], mus: { primary: ['quads'], secondary: ['glutes'] }, grip: { k: 'feet', w: 'shoulder' },
     cues: ['Back flat on the pad', 'Lower until thighs are level', 'Knees over your toes', 'Press through the whole foot'] });
   add('kettlebell goblet squat', V('goblet squat', { at: [{ w: 'kb', off: [6, -12] }], grip: { k: 'kbHorns' } }));
@@ -227,7 +227,7 @@
     at: [{ cable: [26, 270] }, { w: 'grip' }], mus: { primary: ['glutes', 'hams'], secondary: ['lowerBack'] }, grip: { k: 'rope' },
     cues: ['Face away, rope between your legs', 'Push your hips back', 'Drive your hips forward', 'Squeeze at the top'] });
   add('band good morning', { view: 'side', props: [FLOOR],
-    a: S({ hand: [160, 96], eb: 1 }), b: { ankle: [150, 277], sh: 97, th: 55, tor: -6, ft: 0, hand: [214, 160], eb: 1 },
+    a: S({ uaT: 168, faT: 14 }), b: { ankle: [150, 277], sh: 97, th: 55, tor: -6, ft: 0, uaT: 168, faT: 14 },
     at: [{ band: ['S', 'A'] }], mus: { primary: ['hams', 'glutes'], secondary: ['lowerBack'] }, grip: { k: 'feet', w: 'hip' },
     cues: ['Band under feet, round your neck', 'Push your hips back', 'Flat back, soft knees', 'Squeeze up'] });
   add('kettlebell hip thrust', V('hip thrust', { at: [{ w: 'kb', at: 'P', off: [0, -30] }] }));
@@ -274,7 +274,7 @@
     a: Object.assign({}, M['side plank'].a, { hip: [150, 242], eR: [232, 276], hR: [240, 278], fL: [44, 208], fR: [70, 262] }), b: Object.assign({}, M['side plank'].b, { hip: [150, 240], eR: [232, 276], hR: [240, 278], fL: [44, 208], fR: [70, 262] }),
     mus: { primary: ['adductors', 'obliques'], secondary: ['abs'] }, cues: ['Top leg on the bench', 'Lift your hips up', 'Straight line', 'Breathe and hold'] }));
   add('ab wheel rollout', { view: 'side', props: [FLOOR],
-    a: { hip: [100, 222], tor: -35, th: 95, sh: 180, ft: 100, hand: [170, 262], eb: -1 }, b: { hip: [145, 254], tor: -4, th: 154, sh: 180, ft: 100, hand: [284, 262], eb: -1 },
+    a: { hip: [100, 222], tor: -35, th: 95, sh: 180, ft: 100, hand: [168, 262], straightArm: 1 }, b: { hip: [132, 250], tor: -10, th: 150, sh: 180, ft: 100, hand: [284, 262], straightArm: 1 },
     at: [{ w: 'wheel' }], mus: { primary: ['abs'], secondary: ['lats', 'obliques'] }, grip: { k: 'over', w: 'narrow' }, tempo: [0.4, 1.6, 0.3, 1.4, 0.4],
     cues: ['Kneel, wheel under your shoulders', 'Roll out, ribs down', 'Only as far as your back stays flat', 'Pull back with your abs'] });
   add('dead bug', { view: 'side', mirror: 1, props: [FLOOR],
@@ -376,7 +376,7 @@
     b: { hip: [150, 160], tor: -86, foot: [118, 252], kb: -1, ft: 10, foot2: [186, 262], kb2: -1, ft2: 0, hand: [170, 136], hand2: [190, 120], eb: 1 },
     props: [FLOOR, ['post', { x0: 100, y0: 275, x1: 230, y1: 275, w: 4 }]], cues: ['Stand tall', 'Push and pull the handles', 'Smooth strides', 'Steady, can still talk'] }));
   add('ski erg', { view: 'side', props: [FLOOR, ['pulley', { x: 200, y: 20 }]], grip: { k: 'neutral' }, mus: { primary: ['lats', 'abs'], secondary: ['triceps', 'glutes'] }, tempo: [0.1, 0.6, 0.1, 0.9, 0],
-    a: S({ hand: [176, 40], eb: 1 }), b: { ankle: [150, 277], sh: 100, th: 60, tor: -40, ft: 0, hand: [192, 222], eb: -1 },
+    a: S({ ua: -76, fa: -68 }), b: { ankle: [150, 277], sh: 100, th: 60, tor: -40, ft: 0, ua: 98, fa: 92 },
     at: [{ cable: [200, 26] }, { w: 'grip' }], cues: ['Arms up, handles high', 'Pull down and hinge', 'Finish by your thighs', 'Rise back up tall'] });
   add('jump rope', walk({ a: { hip: [150, 167], tor: -90, th: 90, sh: 90, ft: 0, ua: 100, fa: 40 }, b: { hip: [150, 156], tor: -90, th: 90, sh: 90, ft: 60, ua: 100, fa: 40 },
     props: [FLOOR, ['ellipse', { cx: 166, cy: 150, rx: 26, ry: 136, dash: '5 5' }]], mus: { primary: ['calves'], secondary: ['quads'] }, tempo: [0.05, 0.2, 0.05, 0.2, 0.05],
@@ -389,8 +389,8 @@
   add('battle ropes', { view: 'side', props: [FLOOR, ['wave', { x0: 196, x1: 290, y: 230, h: 14 }]], grip: { k: 'rope' }, mus: { primary: ['frontDelt', 'abs'], secondary: ['forearms', 'quads'] }, tempo: [0, 0.25, 0, 0.25, 0],
     a: { ankle: [150, 277], sh: 105, th: 50, tor: -70, ft: 0, hand: [196, 160], hand2: [196, 214], eb: 1 }, b: { ankle: [150, 277], sh: 105, th: 50, tor: -70, ft: 0, hand: [196, 214], hand2: [196, 160], eb: 1 },
     cues: ['Half squat, chest up', 'Fast, alternating arms', 'Make waves to the anchor', 'Breathe'] });
-  add('bodyweight intervals', walk({ a: { hip: [150, 167], tor: -86, th: 94, sh: 91, ft: 0, th2: -10, sh2: 90, ft2: 20, ua: 60, fa: -60, ua2: 120, fa2: 60 },
-    b: { hip: [150, 167], tor: -86, th: -10, sh: 90, ft: 20, th2: 94, sh2: 91, ft2: 0, ua: 120, fa: 60, ua2: 60, fa2: -60 }, tempo: [0, 0.25, 0, 0.25, 0],
+  add('bodyweight intervals', walk({ a: { hip: [150, 167], tor: -86, th: 94, sh: 91, ft: 0, th2: -10, sh2: 90, ft2: 20, ua: 60, fa: -30, ua2: 120, fa2: 30 },
+    b: { hip: [150, 167], tor: -86, th: -10, sh: 90, ft: 20, th2: 94, sh2: 91, ft2: 0, ua: 120, fa: 30, ua2: 60, fa2: -30 }, tempo: [0, 0.25, 0, 0.25, 0],
     mus: { primary: ['quads', 'abs'], secondary: ['calves', 'glutes'] }, cues: ['High knees, fast', 'Pump your arms', 'Stay on your toes', 'Rest easy between rounds'] }));
   // Burpee: squat, hands down, jump back to a plank, feet back in, jump up.
   const bpSquat = { hip: [136, 236], tor: -34, foot: [150, 277], kb: -1, ft: 0, hand: [196, 279], eb: 1 };

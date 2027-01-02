@@ -1,0 +1,99 @@
+/* =====================================================================
+   Recomp Log design tokens — the one place to change how the app looks.
+   Everything in app.css uses these. See DESIGN.md for the rules, and
+   design.html (built into docs/) for every token and component on one page.
+   ===================================================================== */
+:root {
+  color-scheme: light;
+
+  /* ---- Colour: surfaces and text ---- */
+  --bg: #eef1f4;          /* page */
+  --surface: #ffffff;     /* cards, sheets, menu */
+  --ink: #12171b;         /* main text */
+  --muted: #59646b;       /* secondary text, icons */
+  --line: #d5dce0;        /* borders, dividers */
+  --grid: #e6eaed;        /* chart grid */
+
+  /* ---- Colour: accent (the colour theme; see palettes.css for the other 24) ---- */
+  --accent: #1f56c3;
+  --accent-wash: #e4ebfa; /* light tint behind accent things */
+  --on-accent: #ffffff;   /* text on accent */
+  --hero1: #2a63d4;       /* Today card gradient */
+  --hero2: #173f93;
+
+  /* ---- Colour: status (always with an icon or word, never colour alone) ---- */
+  --good: #17784b; --good-wash: #e0f1e7;
+  --warn: #8f5c00; --warn-wash: #f7ecd6;
+  --bad: #b03a26;  --bad-wash: #f8e4df;
+
+  /* ---- Colour: charts ---- */
+  --s1: #2a78d6; --s2: #eb6834;
+
+  /* ---- Colour: bottom menu ---- */
+  --nav-pill: #efeff1; --nav-ic: #6e6e73;
+
+  /* ---- Type ---- */
+  --display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;  /* titles, numbers */
+  --body: "Barlow", "Segoe UI", system-ui, -apple-system, sans-serif;            /* everything else */
+  --fs-2xs: 11px;   /* chips, tiny labels */
+  --fs-xs: 12px;    /* captions, tab labels */
+  --fs-sm: 13px;    /* secondary lines under a title */
+  --fs-md: 14px;    /* small body, buttons in rows */
+  --fs-base: 15px;  /* body in cards */
+  --fs-lg: 16px;    /* list-row titles, page body */
+  --fs-xl: 18px;
+  --fs-2xl: 20px;   /* card titles (display font) */
+  --fs-3xl: 22px;   /* section titles */
+  --fs-4xl: 26px;   /* sheet and page titles */
+  --fs-5xl: 28px;   /* big numbers */
+  --fs-6xl: 34px;
+  --fs-7xl: 40px;   /* hero numbers */
+
+  /* ---- Space (gaps) ---- */
+  --sp-1: 2px; --sp-2: 4px; --sp-3: 6px; --sp-4: 8px; --sp-5: 10px; --sp-6: 12px; --sp-7: 14px; --sp-8: 16px; --sp-10: 20px; --sp-12: 24px;
+
+  /* ---- Corners ---- */
+  --r-xs: 3px;      /* bars, tiny marks */
+  --r-sm: 6px;
+  --r-md: 8px;      /* buttons, inputs */
+  --r-lg: 10px;     /* tiles, chips with text */
+  --r-xl: 12px;     /* options in sheets */
+  --r-2xl: 14px;    /* cards */
+  --r-3xl: 18px;    /* the Today card, tips */
+  --r-pill: 999px;
+  --radius: var(--r-2xl);
+
+  /* ---- Elevation ---- */
+  --shadow: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08);   /* cards */
+  --shadow-lg: 0 12px 40px rgba(0,0,0,.3);                                 /* floating tips, dialogs */
+
+  /* ---- Motion ---- */
+  --dur-fast: .15s; --dur: .2s; --dur-slow: .3s;
+  --ease-out: cubic-bezier(.2, .7, .2, 1);
+
+  /* ---- Layers ---- */
+  --z-nav: 25; --z-sheet: 40; --z-overlay: 70; --z-paywall: 80; --z-tour: 90;
+  --bnav-h: 64px;
+}
+
+/* ---- Dark: same names, dark values ---- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0f1316; --surface: #171c20; --ink: #e6ebee; --muted: #97a2a9; --line: #2a3137; --grid: #232a30;
+    --accent: #7ea4ff; --accent-wash: #1b2945; --on-accent: #0a1222; --hero1: #2251b3; --hero2: #12295e;
+    --good: #55c48e; --good-wash: #14301f; --warn: #e2a640; --warn-wash: #33270f; --bad: #f07b64; --bad-wash: #3a1d17;
+    --s1: #3987e5; --s2: #d95926;
+    --nav-pill: #2a2c31; --nav-ic: #9a9ca3;
+    --shadow: none;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f1316; --surface: #171c20; --ink: #e6ebee; --muted: #97a2a9; --line: #2a3137; --grid: #232a30;
+  --accent: #7ea4ff; --accent-wash: #1b2945; --on-accent: #0a1222; --hero1: #2251b3; --hero2: #12295e;
+  --good: #55c48e; --good-wash: #14301f; --warn: #e2a640; --warn-wash: #33270f; --bad: #f07b64; --bad-wash: #3a1d17;
+  --s1: #3987e5; --s2: #d95926;
+  --nav-pill: #2a2c31; --nav-ic: #9a9ca3;
+  --shadow: none;
+}

@@ -11,6 +11,8 @@ on:
       - src/privacy.html
       - src/delete-account.html
       - src/pro.json
+      - src/design.html
+      - src/css/**
       - scripts/build.mjs
       - app.config.json
       - .github/workflows/pages.yml

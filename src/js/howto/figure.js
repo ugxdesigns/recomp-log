@@ -40,10 +40,14 @@
     j.S = add(j.P, dir(p.tor), p.torLen || LEN.tor);
     j.Hd = add(j.S, dir(p.tor + (p.neck || 0)), p.headLen || LEN.head);
     const ual = p.uaLen || LEN.ua;   // shorter when the upper arm points out of the picture (pressing from the side)
+    // uaT / faT: arm angles relative to the torso, so hands stay at the shoulders (bar on the back, rope by the head)
+    // while the torso leans. straightArm: the arm stays straight to the hand target (ab wheel).
+    const uaA = p.uaT != null ? p.tor + p.uaT : p.ua, faA = p.faT != null ? p.tor + p.faT : p.fa;
     if (p.elbow) { j.E = p.elbow; j.H = p.hand || add(j.E, dir(p.fa), p.faLen || LEN.fa); }
+    else if (p.hand && p.straightArm) { j.H = p.hand; const f = ual / (ual + LEN.fa); j.E = [lerp(j.S[0], j.H[0], f), lerp(j.S[1], j.H[1], f)]; }
     else if (p.hand && p.faVert) { j.H = p.hand; j.E = [p.hand[0], p.hand[1] + LEN.fa]; }   // forearm straight under the hand (pulldowns)
     else if (p.hand) { const r = ik(j.S, p.hand, ual, LEN.fa, p.eb || 1); j.E = r[0]; j.H = r[1]; }
-    else { j.E = add(j.S, dir(p.ua), ual); j.H = add(j.E, dir(p.fa), p.faLen || LEN.fa); }
+    else { j.E = add(j.S, dir(uaA), ual); j.H = add(j.E, dir(faA), p.faLen || LEN.fa); }
     if (p.foot2) { const r = ik(j.P, p.foot2, LEN.th, LEN.sh, p.kb2 || -1); j.K2 = r[0]; j.A2 = r[1]; j.T2 = add(j.A2, dir(p.ft2 == null ? 0 : p.ft2), LEN.ft); }
     else if (p.th2 != null) { j.K2 = add(j.P, dir(p.th2), LEN.th); j.A2 = add(j.K2, dir(p.sh2), LEN.sh); j.T2 = add(j.A2, dir(p.ft2 == null ? 0 : p.ft2), LEN.ft); }
     if (p.hand2) { const r = ik(j.S, p.hand2, LEN.ua, LEN.fa, p.eb2 || 1); j.E2 = r[0]; j.H2 = r[1]; }

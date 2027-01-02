@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Recomp Log · Design system</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>/*@STYLES*/</style>
+<style>
+  /* Page chrome for this reference only (not part of the app). */
+  .ds { max-width: 760px; margin: 0 auto; padding: 20px 16px 80px; }
+  .ds-bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: var(--sp-4); align-items: center; padding: 10px 0; background: var(--bg); }
+  .ds-bar select { height: 36px; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; padding: 0 8px; }
+  .ds h1 { font-size: var(--fs-6xl); text-transform: uppercase; }
+  .ds h2.ds-h { font-size: var(--fs-4xl); text-transform: uppercase; margin: 28px 0 6px; }
+  .ds .ds-note { color: var(--muted); font-size: var(--fs-md); margin: 0 0 12px; }
+  .ds-sw { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--sp-4); }
+  .ds-sw div { border-radius: var(--r-lg); overflow: hidden; background: var(--surface); box-shadow: var(--shadow); border: 1px solid var(--line); font-size: var(--fs-xs); }
+  .ds-sw i { display: block; height: 44px; }
+  .ds-sw span { display: block; padding: 6px 8px; font-family: ui-monospace, monospace; }
+  .ds-row { display: flex; flex-wrap: wrap; gap: var(--sp-4); align-items: center; margin-bottom: 10px; }
+  .ds-type div { display: flex; align-items: baseline; gap: 12px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+  .ds-type code, .ds code { font-size: var(--fs-xs); color: var(--muted); min-width: 92px; }
+  .ds-box { background: var(--accent-wash); border-radius: var(--r-sm); }
+</style>
+</head>
+<body>
+<div class="ds">
+  <h1>Design system</h1>
+  <p class="ds-note">Every token and component the app uses, drawn with the app's own CSS. Change a value in <code>src/css/tokens.css</code> and it changes here and in the app. Rules are in <code>DESIGN.md</code>.</p>
+  <div class="ds-bar">
+    <select id="ds-theme" aria-label="Light or dark"><option value="">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select>
+    <select id="ds-accent" aria-label="Colour"></select>
+  </div>
+
+  <h2 class="ds-h">Colour</h2>
+  <p class="ds-note">Surfaces and text, the accent (the colour theme), status colours (always with a word or icon) and charts.</p>
+  <div class="ds-sw" id="ds-colours"></div>
+
+  <h2 class="ds-h">Type</h2>
+  <p class="ds-note">Two families: <b>Barlow Condensed</b> (titles and big numbers) and <b>Barlow</b> (everything else). Sentence case everywhere; titles in the display font are shown in capitals by CSS.</p>
+  <div class="card ds-type" id="ds-type"></div>
+
+  <h2 class="ds-h">Space and corners</h2>
+  <div class="card"><div id="ds-space"></div><div class="ds-row" id="ds-radius" style="margin-top:12px"></div></div>
+
+  <h2 class="ds-h">Buttons</h2>
+  <div class="card"><div class="ds-row"><button class="btn">Primary</button><button class="btn sec">Secondary</button><button class="btn alt">Outline</button><button class="btn ghost">Ghost</button><button class="btn" disabled>Disabled</button><button class="linklike">Link</button></div>
+    <div class="ds-row"><button class="btn sm">Small</button><button class="btn danger">Danger</button><span class="seg sm" role="group"><button aria-pressed="true">kg</button><button aria-pressed="false">lb</button></span></div></div>
+
+  <h2 class="ds-h">Cards and section headings</h2>
+  <h3 class="pgroup first">Section heading</h3>
+  <div class="card"><div class="section-h"><h2>Card title</h2><span class="muted small">Side note</span></div><p class="small" style="margin:0">Card body text. One idea per card; the title says what it is.</p></div>
+  <details class="card acc" style="margin-top:12px"><summary><span><b>Folding card</b><small>One line saying what's inside</small></span></summary><p class="small" style="margin:10px 0 0">For long lists and things set once. Starts folded.</p></details>
+
+  <h2 class="ds-h">Settings lists</h2>
+  <p class="ds-note">On/off → switch · two short values → small toggle · three or more → value and ›, picked from a sheet · Pro → PRO tag.</p>
+  <div class="card slist">
+    <div class="srow"><span class="sr-t"><b>Two values</b><small>Small inline toggle</small></span><div class="seg sm" role="group"><button aria-pressed="true">kg</button><button aria-pressed="false">lb</button></div></div>
+    <button class="srow"><span class="sr-t"><b>Three or more</b><small>Opens a picker</small></span><span class="sr-v">Full · 6 min</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    <label class="srow"><span class="sr-t"><b>On or off</b><small>A switch</small></span><input type="checkbox" class="switch" checked></label>
+    <button class="srow"><span class="sr-t"><b>Pro feature</b><small>Tapping shows what Pro is</small></span><span class="pro-badge">PRO</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    <details class="card acc"><summary><span><b>Expands in place</b><small>A folding row</small></span></summary><p class="small" style="margin:8px 0 0">Content.</p></details>
+  </div>
+
+  <h2 class="ds-h">Chips and status</h2>
+  <div class="card"><div class="ds-row"><span class="chip up">▲ Up</span><span class="chip hold">Hold</span><span class="chip stay">Same</span><span class="chip down">▼ Down</span><span class="chip new">New</span><span class="pro-badge">PRO</span></div></div>
+
+  <h2 class="ds-h">Banners</h2>
+  <div class="stack"><div class="banner light-on"><div><b>Light day.</b> About 15% lighter.</div><button class="btn ghost">Turn off</button></div>
+    <div class="today-row n1 rec-card easy offer"><button class="rt rec easy" aria-expanded="false"><span class="dot"></span><b>Take it easier</b><small>5h 52m sleep</small></button><div class="rec-offer"><span>Recovery is a bit low today.</span><button class="btn">Make it a light day</button></div></div></div>
+
+  <h2 class="ds-h">Today card</h2>
+  <div class="today" style="padding:18px"><div class="today-eyebrow">Today · Week 7 of 13</div><h2 style="color:#fff">Pull · Back, biceps</h2><p style="margin:4px 0 12px;opacity:.85">8 exercises</p><button class="start-btn">Start workout</button></div>
+</div>
+<script>
+  const root = document.documentElement, cs = () => getComputedStyle(root);
+  const colours = ['--bg', '--surface', '--ink', '--muted', '--line', '--grid', '--accent', '--accent-wash', '--on-accent', '--hero1', '--hero2', '--good', '--good-wash', '--warn', '--warn-wash', '--bad', '--bad-wash', '--s1', '--s2', '--nav-pill', '--nav-ic'];
+  function draw() {
+    document.getElementById('ds-colours').innerHTML = colours.map(v => '<div><i style="background:var(' + v + ')"></i><span>' + v + '<br>' + cs().getPropertyValue(v).trim() + '</span></div>').join('');
+    const fs = ['2xs', 'xs', 'sm', 'md', 'base', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl', '6xl', '7xl'];
+    document.getElementById('ds-type').innerHTML = fs.map(k => '<div><code>--fs-' + k + ' ' + cs().getPropertyValue('--fs-' + k).trim() + '</code><span style="font-size:var(--fs-' + k + ');font-family:' + (['2xl', '3xl', '4xl', '5xl', '6xl', '7xl'].includes(k) ? 'var(--display);font-weight:700' : 'var(--body)') + '">Bench press 80 kg</span></div>').join('');
+    document.getElementById('ds-space').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 10, 12].map(n => '<div class="ds-row" style="margin:0"><code>--sp-' + n + '</code><i class="ds-box" style="width:calc(var(--sp-' + n + ') * 4);height:12px;display:block"></i><code>' + cs().getPropertyValue('--sp-' + n).trim() + '</code></div>').join('');
+    document.getElementById('ds-radius').innerHTML = ['xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl', 'pill'].map(k => '<div style="text-align:center"><i style="display:block;width:56px;height:40px;background:var(--accent);border-radius:var(--r-' + k + ')"></i><code>--r-' + k + '</code></div>').join('');
+  }
+  const accents = ['blue', 'indigo', 'emerald', 'orange', 'burgundy', 'black'].concat(/*@PALETTES*/[]);
+  const sel = document.getElementById('ds-accent'); sel.innerHTML = accents.map(a => '<option>' + a + '</option>').join('');
+  sel.onchange = () => { if (sel.value === 'blue') root.removeAttribute('data-accent'); else root.setAttribute('data-accent', sel.value); draw(); };
+  document.getElementById('ds-theme').onchange = e => { if (e.target.value) root.setAttribute('data-theme', e.target.value); else root.removeAttribute('data-theme'); draw(); };
+  draw();
+</script>
+</body>
+</html>
