@@ -26,7 +26,7 @@ Images: `store/images/`. Text: `store/listing/` (open a file, select all, copy, 
 | Full description (4000 max) | `listing/full-description.txt` |
 | App icon (512 × 512) | `images/icon-512.png` |
 | Feature graphic (1024 × 500) | `images/feature-graphic-1024x500.png` |
-| Phone screenshots (2–8) | `images/phone-1-plan.png` … `images/phone-8-colours.png`, in number order (1.6.0 design: plan builder, warm-up, HIIT timer, achievements, colour themes; centred captions; remove the old ones first in Play Console → Main store listing) |
+| Phone screenshots (2–8) | `images/phone-1-howto.png` … `images/phone-8-import.png`, in number order (1.7.0: How to figure, grip, plan builder, Today, workout, warm-up, progress, import; remove the old ones first in Play Console → Main store listing). To remake them: `node scripts/build.mjs --preview && node scripts/store-shots.mjs` |
 
 Tablet screenshots are optional; leave them empty.
 
