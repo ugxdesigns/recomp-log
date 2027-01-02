@@ -154,10 +154,3 @@ function bindWarmup() {
     if (e.target.closest('[data-wu-start]')) { const day = R.days.find(d => d.key === state.day), k = warmKind(day); if (k) openWarmup(k, warmPref() === 'short' ? 'short' : 'full'); }
   });
 }
-function warmCardHtml() {
-  const p = warmPref(), lu = settings().liftUnit === 'lb' ? 'lb' : 'kg';
-  return '<div class="card"><div class="set-line"><div><b>Weights in</b><small>For every exercise, unless you pick a unit on its card</small></div><div class="seg" role="group" aria-label="Weights in">'
-    + ['kg', 'lb'].map(u => '<button type="button" data-liftunit-set="' + u + '" aria-pressed="' + (lu === u) + '">' + u + '</button>').join('') + '</div></div></div>'
-    + '<div class="card"><div class="set-line"><div><b>Warm-up</b><small>Guided warm-up before your first exercise, fitted to the day</small></div><div class="seg" role="group" aria-label="Warm-up">'
-    + [['full', 'Full · 6 min'], ['short', 'Short · 3 min'], ['off', 'Off']].map(o => '<button type="button" data-warm-set="' + o[0] + '" aria-pressed="' + (p === o[0]) + '">' + o[1] + '</button>').join('') + '</div></div></div>';
-}

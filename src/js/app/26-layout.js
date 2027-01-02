@@ -9,7 +9,7 @@ function renderProgressPane() {
 }
 function bindLayout() {
   // Swipe down to close any sheet (change plan, library, history, day picker), when it's scrolled to the top.
-  ['#plan-sheet', '#lib-sheet', '#hist-sheet', '#day-sheet'].forEach(sel => {
+  ['#plan-sheet', '#lib-sheet', '#hist-sheet', '#day-sheet', '#choice-sheet'].forEach(sel => {
     const sh = $(sel), panel = sh && sh.querySelector('.sheet-panel'); if (!panel) return;
     let t0 = null;
     const scroller = () => { let el = panel; const inner = panel.querySelector('.sheet-body, .sheet-scroll'); if (inner && inner.scrollHeight > inner.clientHeight) el = inner; return el; };
@@ -62,22 +62,14 @@ function ringSvg(frac) {
   return '<svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="ring-bg"/><circle cx="18" cy="18" r="15" class="ring-fg" stroke-dasharray="' + (c * f).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 18 18)"/></svg>';
 }
 function todayRowHtml() {
-  const u = bodyU(), ws = weighIns(state.body), last = ws[ws.length - 1], today = todayIso(), done = last && last.date === today;
-  const show = kg => fmtKg(Math.round(fromKg(kg, u) * 10) / 10);
-  const r = recToday(), D = hcData(), st = D.steps && D.steps[today], open = ui.rowOpen || '';
+  // One slim row: the recovery check. Steps and weigh-ins live under Progress → Body.
+  const r = recToday(), open = ui.rowOpen || '';
   const tiles = [];
   if (r) tiles.push('<button type="button" class="rt rec ' + r.level + '" data-row="rec" aria-expanded="' + (open === 'rec') + '"><span class="dot" aria-hidden="true"></span><b>' + REC_WORD[r.level] + '</b><small>' + (r.sleep ? hm(r.sleep) + ' sleep' : 'Recovery') + '</small></button>');
-  if (hcHas('steps')) tiles.push('<button type="button" class="rt steps" data-row="steps" aria-expanded="' + (open === 'steps') + '">' + ringSvg((st || 0) / stepGoal()) + '<b class="num">' + (st != null ? st.toLocaleString() : '—') + '</b><small>of ' + stepGoal().toLocaleString() + ' steps</small></button>');
-  // Weigh-ins live under Progress → Body (not on Today).
   let detail = '';
   if (open === 'rec' && r) detail = '<div class="row-detail card"><ul class="plain small">' + recReasons(r).map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>'
     + '<p class="small muted" style="margin:6px 0 0">' + (r.level === 'good' ? 'Train as planned.' : r.level === 'easy' ? 'A light day would help: same plan, a bit lighter.' : 'Your body could use a rest. If you train, keep it light.') + '</p>'
     + (lightDay() || r.level !== 'good' ? '' : '<p class="small" style="margin:6px 0 0">Sore or tired anyway? <button type="button" class="linklike" data-lightday="1">Make it a light day</button></p>') + '</div>';
-  else if (open === 'steps') {
-    const days = []; for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push(localDay(d.toISOString())); }
-    const vals = days.map(d => D.steps[d] || 0), mx = Math.max(stepGoal(), ...vals), avg = Math.round(vals.reduce((a, b) => a + b, 0) / 7);
-    detail = '<div class="row-detail card"><div class="mini-bars" aria-label="Steps, last 7 days">' + days.map((d, i) => '<span title="' + d + ': ' + vals[i].toLocaleString() + '"><i style="height:' + Math.max(4, Math.round(vals[i] / mx * 100)) + '%"' + (vals[i] >= stepGoal() ? ' class="hit"' : '') + '></i><em>' + 'SMTWTFS'[new Date(d + 'T12:00:00').getDay()] + '</em></span>').join('') + '<b class="goal-line" style="bottom:' + Math.round(stepGoal() / mx * 100) + '%"></b></div><p class="small muted" style="margin:6px 0 0">7-day average ' + avg.toLocaleString() + '. Goal and trend under Profile → Connections and Progress → Body.</p></div>';
-  }
   return '<div class="today-row n' + tiles.length + '">' + tiles.join('') + '</div>' + detail;
 }
 function weighFormHtml(u, last, today, show) {
@@ -91,8 +83,8 @@ function weighFormHtml(u, last, today, show) {
 function renderQuickWeigh() {
   const el = $('#qw-card'); if (!el) return;
   if (!state.profile || state.readonly) { el.innerHTML = ''; return; }
-  // Today shows only what Health Connect brings (recovery, steps). Weigh-ins are logged under Progress → Body.
-  el.innerHTML = hcOn() && (hcHas('steps') || recToday()) ? todayRowHtml() : '';
+  // Today shows only the recovery check from Health Connect. Weigh-ins and steps are under Progress → Body.
+  el.innerHTML = hcOn() && recToday() ? todayRowHtml() : '';
 }
 
 // Plans made before 1.7.0 had the Pull and Push finishers as notes. Turn them into real exercises once.

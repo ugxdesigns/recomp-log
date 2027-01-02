@@ -116,18 +116,19 @@ function renderProgress() {
     + '<div class="wtile"><span class="t-label">Sets</span><b>' + thisW.total + '</b><span class="t-sub">' + (lastW ? 'Last week ' + lastW.total : '&nbsp;') + '</span></div>'
     + '<div class="wtile"><span class="t-label">New bests</span><b>' + wkBests.length + '</b><span class="t-sub">' + (recent.length ? recent.length + ' in 4 weeks' : '&nbsp;') + '</span></div></div>'
     + (function () { const sk = weekStreak(); return sk.weeks ? '<p class="streak-line"><span aria-hidden="true">🔥</span> <b>' + sk.weeks + '-week streak</b> of ' + sk.goal + '+ workouts' + (sk.thisMet ? '' : ' · ' + Math.max(0, sk.goal - thisW.sessions) + ' more this week keeps it going') + '</p>' : ''; })();
-  const bestList = recent.length ? '<h3 class="sub-h">Recent bests</h3><ul class="bests">' + recent.slice(0, 5).map(x => {
+  const bestList = recent.length ? '<div class="card"><div class="section-h"><h2>Recent bests</h2><span class="muted small">Last 4 weeks</span></div><ul class="bests">' + recent.slice(0, 5).map(x => {
     const p = x.l.s[x.b.i]; const du = unitFor(x.l.ex); const sh = inUnit(x.l.ex, [p.sets[0]], du)[0];
     return '<li><span><b>' + esc(x.l.ex.name) + '</b><small>' + fmtDate(p.date) + ' · ' + esc(fmtSet(x.l.ex, sh)) + (x.l.ex.load === 'cardio' || !sh.w ? '' : ' ' + du) + '</small></span><span class="chip up">▲ ' + esc(gainText(x.l, x.b)) + '</span></li>';
-  }).join('') + '</ul>' : '';
+  }).join('') + '</ul></div>' : '';
   const gs = MUSCLES.map(m => m[0]).filter(g => (thisW.sets[g] || 0) + ((lastW && lastW.sets[g]) || 0) > 0);
   const bmax = Math.max.apply(null, [1].concat(gs.map(g => Math.max(thisW.sets[g] || 0, (lastW && lastW.sets[g]) || 0))));
-  const bars = gs.length ? '<h3 class="sub-h">Sets by muscle group</h3><p class="muted small" style="margin:0 0 8px">Sets logged this week' + (lastW ? ', against last week (the grey mark).' : '.') + '</p><div class="mbars">' + gs.map(g => {
+  const bars = gs.length ? '<p class="muted small" style="margin:0 0 8px">Sets logged this week' + (lastW ? ', against last week (the grey mark).' : '.') + '</p><div class="mbars">' + gs.map(g => {
     const v = thisW.sets[g] || 0, lv = lastW ? (lastW.sets[g] || 0) : null;
     return '<div class="mbar"><span class="mb-name">' + esc(groupShort(g)) + '</span><span class="mb-track">' + (v ? '<span class="mb-fill" style="width:' + (v / bmax * 100).toFixed(1) + '%"></span>' : '') + (lv ? '<span class="mb-tick" style="left:' + (lv / bmax * 100).toFixed(1) + '%"></span>' : '') + '</span><span class="mb-val num">' + v + (lv != null ? ' <small>vs ' + lv + '</small>' : '') + '</span></div>';
   }).join('') + '</div>' : '';
   const mtrend = muscleTrendHtml(cw, look);
-  const card1 = '<div class="card"><div class="section-h"><h2>This week</h2><span class="muted small">Week ' + cw + (isDeload(thisW.win[0], G) ? ' · deload' : '') + '</span></div>' + tiles + outsideHtml(thisW.win) + bestList + bars + (mtrend ? proLocked('muscles', mtrend) : '') + '</div>';
+  const card1 = '<div class="card"><div class="section-h"><h2>This week</h2><span class="muted small">Week ' + cw + (isDeload(thisW.win[0], G) ? ' · deload' : '') + '</span></div>' + tiles + outsideHtml(thisW.win) + '</div>';
+  const setsCard = bars || mtrend ? '<div class="card"><div class="section-h"><h2>Sets per muscle</h2></div>' + bars + (mtrend ? proLocked('muscles', mtrend) : '') + '</div>' : '';
   // ---- Strength by muscle group ----
   const groups = MUSCLES.map(m => m[0]).filter(g => lifts.some(l => l.g === g));
   if (state.progressGroup !== 'all' && groups.indexOf(state.progressGroup) === -1) state.progressGroup = 'all';
@@ -136,14 +137,14 @@ function renderProgress() {
   const mains = lifts.filter(l => l.ex.kind === 'main' && l.status !== 'new');
   const gt = groups.filter(g => trends[g].status !== 'new');
   const lead = (mains.length ? 'Main lifts: ' + mains.filter(l => l.status !== 'down').length + ' of ' + mains.length + ' up or holding. ' : '') + (gt.length ? 'Muscle groups: ' + gt.filter(g => trends[g].status !== 'down').length + ' of ' + gt.length + ' up or holding.' : 'Trends appear once an exercise has two workouts.') + (G.direction === 'lose' && (mains.length || gt.length) ? ' In a calorie deficit, holding is a win.' : '');
-  const mtiles = '<div class="mtiles">' + groups.map(g => {
+  // One compact row per muscle group: name, trend line, change, status. Tap to see its exercises.
+  const mtiles = '<div class="mrows">' + groups.map(g => {
     const t = trends[g], st = STATUS[t.status] || STATUS.new, n = lifts.filter(l => l.g === g).length;
-    return '<button type="button" class="mtile" data-pgrp="' + g + '" aria-pressed="' + (pg === g) + '"><span class="mt-name">' + esc(groupShort(g)) + '</span>'
-      + '<span class="mt-top"><span class="mt-val num">' + (t.pct == null ? '—' : (Math.abs(t.pct) < 0.05 ? '0' : signed(t.pct, 1)) + '%') + '</span><span class="chip ' + st[0] + '">' + st[1] + '</span></span>'
-      + spark(t.points.map(p => p.y), 120, 30) + '<span class="mt-sub">' + n + ' exercise' + (n > 1 ? 's' : '') + '</span></button>';
+    return '<button type="button" class="mrow" data-pgrp="' + g + '" aria-pressed="' + (pg === g) + '"><span class="mr-name"><b>' + esc(groupShort(g)) + '</b><small>' + n + ' exercise' + (n > 1 ? 's' : '') + '</small></span>'
+      + spark(t.points.map(p => p.y), 72, 24) + '<span class="mr-val num">' + (t.pct == null ? '—' : (Math.abs(t.pct) < 0.05 ? '0' : signed(t.pct, 1)) + '%') + '</span><span class="chip ' + st[0] + '">' + st[1] + '</span></button>';
   }).join('') + '</div>';
   const card2 = '<div class="card"><div class="section-h"><h2>Strength by muscle</h2></div><p class="small" style="margin:0 0 10px">' + esc(lead) + '</p>' + mtiles
-    + '<p class="muted small" style="margin:10px 0 0">Typical (median) change in strength across each group’s exercises that you’ve done at least twice, each measured from its own first workout. Tap a group to see just its exercises. Deload weeks are left out.</p></div>';
+    + '<p class="muted small" style="margin:10px 0 0">Change in estimated strength since each exercise’s first workout (the middle value across the group; deload weeks left out). Tap a group for its exercises.</p></div>';
   // ---- Exercises ----
   const pool = pg === 'all' ? lifts : lifts.filter(l => l.g === pg);
   if (state.progressEx && !pool.some(l => l.ex.id === state.progressEx)) state.progressEx = null;
@@ -160,8 +161,11 @@ function renderProgress() {
       list += '<div class="exdetail"><div id="p-legend"></div><div class="chart" id="p-chart"></div><div class="tablebox" style="margin-top:10px"><table><thead><tr><th>Date</th><th>Sets</th><th>' + esc(l.s[0].m.label) + '</th></tr></thead><tbody>' + hist + '</tbody></table></div></div>';
     }
   });
-  const card3 = '<div class="card" id="p-exercises"><div class="section-h"><h2>Exercises</h2>' + (pg !== 'all' ? '<span class="small">' + esc(MUSCLE_LABEL[pg]) + ' · <button type="button" class="linkbtn" data-pgrp="all">Show all</button></span>' : '') + '</div>'
-    + '<p class="muted small" style="margin:0 0 6px">Latest top set, and the change in strength since your first workout. Tap one for its chart and every workout.</p><div class="exlist">' + list + '</div></div>';
+  // Every exercise: folded away by default (it's long); opens when you tap a muscle above or pick an exercise.
+  const exOpen = !!(ui.pexOpen || state.progressEx || pg !== 'all');
+  const card3 = '<details class="card acc" id="p-exercises" data-acc="pex"' + (exOpen ? ' open' : '') + '><summary><span><b>All exercises</b><small>' + (pg !== 'all' ? esc(MUSCLE_LABEL[pg]) + ' · ' + pool.length + ' of ' + lifts.length : lifts.length + ' exercise' + (lifts.length > 1 ? 's' : '')) + ' · chart and every workout</small></span></summary>'
+    + (pg !== 'all' ? '<p class="small" style="margin:10px 0 0">Showing ' + esc(MUSCLE_LABEL[pg]) + ' · <button type="button" class="linkbtn" data-pgrp="all">Show all</button></p>' : '')
+    + '<p class="muted small" style="margin:10px 0 6px">Latest top set, and the change in strength since your first workout. Tap one for its chart and every workout.</p><div class="exlist">' + list + '</div></details>';
   // ---- Sessions per week ----
   const weeks = [];
   for (let w = 1; w <= tw; w++) {
@@ -173,7 +177,11 @@ function renderProgress() {
   const card4 = '<div class="card"><div class="section-h"><h2>Workouts per week</h2></div><div class="chart" id="wk-chart"></div>'
     + '<p class="muted small" style="margin:6px 0 0">' + (avgS != null ? fmt1(avgS) + ' workouts a week on average across finished weeks.' : 'Your first week is in progress.') + (weeks.some(w => w.deload) ? ' D marks a deload week.' : '') + '</p></div>';
   const e1 = e1rmHtml();
-  root.innerHTML = card1 + (e1 ? proLocked('e1rm', e1) : '') + card2 + card3 + card4;
+  // Lifts, in three parts: this week at a glance; strength (how strong you're getting); volume (how much you train).
+  root.innerHTML = card1
+    + '<h3 class="pgroup">Strength</h3>' + card2 + (e1 ? proLocked('e1rm', e1) : '') + bestList
+    + '<h3 class="pgroup">Volume</h3>' + setsCard + card4
+    + '<h3 class="pgroup">Exercises</h3>' + card3;
   const sel = pool.find(l => l.ex.id === state.progressEx);
   if (sel) drawLiftChart(sel);
   barChart($('#wk-chart'), { bars: weeks, goal: goalN, height: 170, aria: 'Workouts logged in each week of the plan', fmt: v => v + ' workout' + (v === 1 ? '' : 's') });

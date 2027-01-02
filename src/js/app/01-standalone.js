@@ -92,12 +92,13 @@ function feedbackHref() {
   const body = '\n\n\n---\nPlease keep this so we can help:\nRecomp Log ' + versionText() + '\nPhone: ' + phoneText() + '\nSigned in: ' + (signedIn() ? 'yes' : 'no');
   return 'mailto:' + CONTACT_EMAIL + '?subject=' + encodeURIComponent('Recomp Log feedback (' + APP_VERSION + ')') + '&body=' + encodeURIComponent(body);
 }
-function feedbackCard() {
+// Send feedback as one row of the Help list (opens the email app).
+function feedbackRow() {
   if (!CONTACT_EMAIL) return '';
-  return '<div class="card"><div class="set-line"><div><b>Send feedback</b><small>Found a bug or have an idea? Your version and phone are filled in.</small></div><a class="btn" href="' + esc(feedbackHref()) + '" data-feedback>Email us</a></div></div>';
+  return '<a class="srow" href="' + esc(feedbackHref()) + '" data-feedback><span class="sr-t"><b>Send feedback</b><small>Found a bug or have an idea? Your version and phone are filled in.</small></span><span class="sr-v">Email</span>' + CHEV + '</a>';
 }
-function helpCard() {
-  return feedbackCard() + '<details class="card acc" data-acc="help"' + (ui.helpOpen ? ' open' : '') + '><summary><span><b>Troubleshooting</b><small>Rest alerts, lock-screen timer test, app version</small></span></summary><div class="stack" style="margin-top:12px">'
+function troubleCardHtml() {
+  return '<details class="card acc" data-acc="help"' + (ui.helpOpen ? ' open' : '') + '><summary><span><b>Troubleshooting</b><small>Rest alerts, lock-screen timer test, app version</small></span></summary><div class="stack" style="margin-top:12px">'
     + (NA && NA.native ? '<p class="small" style="margin:0">Rest alerts: <span id="alert-status" class="muted">checking…</span></p><div id="alert-fix"></div>' : '')
     + crashToggleHtml()
     + '<p class="muted small" style="margin:0"><a href="privacy.html">Privacy policy</a> · <span data-version>' + versionText() + '</span></p>'

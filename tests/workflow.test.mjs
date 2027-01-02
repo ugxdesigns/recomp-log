@@ -409,8 +409,12 @@ try {
     ok(await p2.locator('#wu').isVisible(), 'it can be started again from the list');
     await p2.click('#wu [data-wu="skip"]'); await wait(p2, 300);
     await p2.click('#fx-close'); await wait(p2); await p2.click('#tab-profile'); await wait(p2);
-    await p2.click('[data-warm-set="off"]'); await wait(p2);
+    ok((await p2.locator('#profile-root [data-warm-set]').count()) === 0 && /Warm-up.*(Full · 6 min|Short · 3 min)/.test(await p2.textContent('[data-choice="warm"]')), 'Profile shows the warm-up as one row with its value (no wide toggle)');
+    await p2.click('[data-choice="warm"]'); await wait(p2, 300);
+    ok(await p2.locator('#choice-sheet').isVisible() && (await p2.locator('#choice-sheet [role="radio"]').count()) === 3 && /3 minutes/.test(await p2.textContent('#choice-sheet')), 'tapping it opens a short picker that says what each choice does');
+    await p2.click('#choice-sheet [data-warm-set="off"]'); await wait(p2, 400);
     ok((await p2.evaluate(() => localStorage.getItem('recomp-warmup'))) === 'off', 'the warm-up can be turned off in Profile');
+    ok(await p2.locator('#choice-sheet').isHidden() && /Off/.test(await p2.textContent('[data-choice="warm"]')), 'picking closes the sheet and the row shows the new value');
     ok(!p2.errors.length, 'no page errors with the warm-up', p2.errors.join(' | '));
     await p2.context().close();
   }
@@ -418,19 +422,30 @@ try {
   {
     const pg = await fresh();
     await pg.click('#tab-profile'); await wait(pg);
-    ok((await pg.locator('[data-accent-set]').count()) === 6, '6 colours to pick from');
+    ok((await pg.locator('#profile-root [data-accent-set]').count()) === 0 && (await pg.locator('[data-colours]').count()) === 1, 'Colour is one row in Profile');
+    await pg.click('[data-colours]'); await wait(pg, 300);
+    ok((await pg.locator('#choice-sheet [data-accent-set]').count()) === 25 && (await pg.locator('#choice-sheet .pal-group').count()) === 5, '25 colours to pick from, in 5 groups');
     const btnBg = () => pg.evaluate(() => { const b = document.createElement('button'); b.className = 'btn'; document.body.appendChild(b); const c = getComputedStyle(b).backgroundColor; b.remove(); return c; });
     const before = await btnBg();
     await pg.click('[data-accent-set="burgundy"]'); await wait(pg);
     const after = await btnBg();
     ok(after === 'rgb(140, 29, 58)' && after !== before, 'picking Burgundy recolours buttons', before + ' → ' + after);
-    ok((await pg.getAttribute('[data-accent-set="burgundy"]', 'aria-checked')) === 'true', 'the picked colour is marked');
+    ok((await pg.getAttribute('#choice-sheet [data-accent-set="burgundy"]', 'aria-pressed')) === 'true', 'the picked colour is marked');
     await pg.reload(); await wait(pg, 600);
     ok((await pg.evaluate(() => document.documentElement.getAttribute('data-accent'))) === 'burgundy', 'the colour is kept after restarting');
-    await pg.click('#tab-profile'); await wait(pg); await pg.click('[data-theme-set="dark"]'); await wait(pg);
+    await pg.click('#tab-profile'); await wait(pg); await pg.click('[data-choice="theme"]'); await wait(pg, 300); await pg.click('#choice-sheet [data-theme-set="dark"]'); await wait(pg, 400);
     ok((await pg.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim())) === '#f3a0b7', 'dark mode uses the light-on-dark version of the colour');
-    await pg.click('[data-accent-set="blue"]'); await wait(pg);
+    await pg.click('[data-colours]'); await wait(pg, 300); await pg.click('#choice-sheet [data-accent-set="teal"]'); await wait(pg);
+    ok((await pg.evaluate(() => localStorage.getItem('recomp-accent'))) === 'teal' && /Teal/.test(await pg.textContent('[data-colours]')), 'a new colour (Teal) saves and shows on the row');
+    await pg.click('#choice-sheet [data-accent-set="blue"]'); await wait(pg);
     ok((await pg.evaluate(() => document.documentElement.hasAttribute('data-accent'))) === false, 'Blue goes back to the original');
+    // After launch, as a free user: a Pro colour can be tried on, and closing puts Blue back.
+    await pg.evaluate(() => localStorage.setItem('recomp-pro-preview', '1'));
+    await pg.click('#choice-sheet [data-accent-set="rose"]'); await wait(pg);
+    ok((await pg.evaluate(() => document.documentElement.getAttribute('data-accent'))) === 'rose' && /Rose is a Pro colour/.test(await pg.textContent('#choice-sheet .pal-try')) && (await pg.evaluate(() => localStorage.getItem('recomp-accent'))) === null, 'a free user can try on a Pro colour (not saved), with Keep it with Pro');
+    await pg.click('#choice-sheet .sheet-head [data-sheet-close]'); await wait(pg, 400);
+    ok((await pg.evaluate(() => document.documentElement.hasAttribute('data-accent'))) === false, 'closing the colours puts the saved colour back');
+    await pg.evaluate(() => localStorage.setItem('recomp-pro-preview', '0'));
     ok(!pg.errors.length, 'no page errors with colours', pg.errors.join(' | '));
     await pg.context().close();
   }
@@ -444,7 +459,7 @@ try {
     await pg.click('.ht-x'); await wait(pg, 300);
     ok(await pg.locator('#howto-sheet').isHidden() && (await pg.locator('#log-cards .cur .cues').count()) === 0, 'closing it goes back to the workout');
     await pg.click('#fx-close'); await wait(pg); await pg.click('#tab-profile'); await wait(pg);
-    await pg.click('[data-tips-set="off"]'); await wait(pg); await pg.click('#tab-log'); await wait(pg); await pg.click('#start-btn'); await wait(pg);
+    await pg.click('[data-choice="tips"]'); await wait(pg, 300); await pg.click('#choice-sheet [data-tips-set="off"]'); await wait(pg, 400); await pg.click('#tab-log'); await wait(pg); await pg.click('#start-btn'); await wait(pg);
     ok((await pg.locator('#log-cards .cur [data-howto]').count()) === 0, 'Form tips Off hides the button');
     ok(!pg.errors.length, 'no page errors with form tips', pg.errors.join(' | '));
     await pg.context().close();
@@ -506,7 +521,7 @@ try {
     ok((await pg.locator('#view-log #qw-form').count()) === 0 && (await pg.locator('#view-log .qw').count()) === 0, 'Today has no weigh-in (it lives under Progress → Body)');
     ok((await pg.locator('#view-log #recap-card').count()) === 0, 'the weekly recap moved off Today');
     await pg.click('#tab-profile'); await wait(pg);
-    const groups = await pg.$$eval('.pgroup', xs => xs.map(x => x.textContent));
+    const groups = await pg.$$eval('#profile-root .pgroup', xs => xs.map(x => x.textContent));
     ok(groups.join(',') === 'You,Workouts,Appearance,Connections,Your data,Help', 'Profile is grouped: You, Workouts, Appearance, Connections, Your data, Help', groups.join(','));
     ok((await pg.locator('#profile-root details[data-acc="badges"]').count()) === 0, 'achievements are no longer in Profile');
     ok(!pg.errors.length, 'no page errors with the new layout', pg.errors.join(' | '));
@@ -575,18 +590,17 @@ try {
     ok((await pg.textContent('#hc-card')).includes('9,000'), 'the step goal can be changed');
     await pg.click('#tab-log'); await wait(pg, 400);
     const row = await pg.evaluate(() => [...document.querySelectorAll('.today-row .rt')].map(t => t.textContent));
-    ok(row.length === 2 && /Rest day\?|Take it easier/.test(row[0]) && /5,200/.test(row[1]) && /9,000/.test(row[1]), 'Today shows one slim row: recovery and steps against the goal (no weigh-in)', row.join(' | '));
+    ok(row.length === 1 && /Rest day\?|Take it easier/.test(row[0]) && !/5,200/.test(row[0]), 'Today shows one slim line: the recovery check only (steps and weigh-ins are under Progress → Body)', row.join(' | '));
     const sug = await pg.evaluate(() => [...document.querySelectorAll('#log-cards .card[data-card]')].map(c => c.textContent).join(' | '));
     ok(!/Go up/.test(sug), 'on a low-recovery day nothing says Go up', sug.slice(0, 300));
     ok(await pg.locator('#log-banners .lightbar.tired').isVisible() && (await pg.textContent('#log-banners')).includes('light day'), 'low recovery suggests a light day');
     await pg.click('.today-row [data-row="rec"]'); await wait(pg);
     ok(/Slept 4h 50m \(usually 7h 30m\)/.test(await pg.textContent('.row-detail')) && /Resting heart rate 64 bpm/.test(await pg.textContent('.row-detail')), 'tapping recovery says why (sleep and resting heart rate against usual)');
-    await pg.click('.today-row [data-row="steps"]'); await wait(pg);
-    ok((await pg.locator('.row-detail .mini-bars i').count()) === 7, 'tapping steps shows the last 7 days');
     await pg.click('#tab-progress'); await wait(pg, 300);
     ok(/Also from other apps: 1 workout, 32 min \(Run 32 min\)/.test(await pg.textContent('#pane-lifts')), 'a run from Samsung Health shows in This week');
     await pg.click('#ptab-body'); await wait(pg, 300);
     ok((await pg.locator('#pane-body .steps28 i').count()) === 28, 'Body has a 4-week steps chart');
+    ok(/5,200/.test(await pg.textContent('#pane-body .steps-today')) && /9,000/.test(await pg.textContent('#pane-body .steps-today')), 'Body shows today’s steps against the goal');
     // Finish and rate a workout: it's saved to Health Connect once.
     await pg.click('#tab-log'); await wait(pg); await pg.click('#start-btn'); await wait(pg, 400);
     await pg.locator('#log-cards .cur [data-done]').first().click(); await wait(pg, 300);
@@ -637,6 +651,32 @@ try {
     await wait(pg, 500);
     ok(await pg.locator('#plan-sheet').isHidden(), 'swiping down closes Change my plan');
     ok(!pg.errors.length, 'no page errors with Pro', pg.errors.join(' | '));
+    await pg.context().close();
+  }
+  // ---- 2.0: layout: Lifts in sections, long lists folded, grouped settings, icon-only menu ----
+  {
+    const pg = await fresh();
+    const nav = await pg.evaluate(() => [...document.querySelectorAll('#bnav [role="tab"]')].map(b => [b.getAttribute('aria-label'), getComputedStyle(b.querySelector('.bl')).width, getComputedStyle(b.querySelector('.ic-f')).display, b.getAttribute('aria-selected')]));
+    ok(nav.map(x => x[0]).join(',') === 'Today,Progress,Plan,Profile' && nav.every(x => x[1] === '1px') && nav[0][2] !== 'none' && nav[0][3] === 'true' && nav.slice(1).every(x => x[2] === 'none'), 'the menu is icons only (labels for screen readers); the current tab has the solid icon', JSON.stringify(nav));
+    await pg.click('#tab-progress'); await wait(pg, 300);
+    const heads = await pg.$$eval('#progress-root .pgroup', xs => xs.map(x => x.textContent));
+    ok(heads.join(',') === 'Strength,Volume,Exercises', 'Lifts: This week, then Strength, Volume and Exercises', heads.join(','));
+    ok((await pg.locator('#progress-root .mrow').count()) >= 5 && (await pg.locator('#progress-root .mtile').count()) === 0, 'strength by muscle is one compact row per muscle');
+    ok((await pg.locator('#p-exercises[open]').count()) === 0 && /\d+ exercises/.test(await pg.textContent('#p-exercises summary')), 'the long list of exercises starts folded, with a count');
+    await pg.click('#progress-root .mrow >> nth=0'); await wait(pg, 300);
+    ok((await pg.locator('#p-exercises[open]').count()) === 1 && (await pg.locator('#p-exercises [data-pgrp="all"]').count()) === 1, 'tapping a muscle opens the list with just its exercises');
+    await pg.click('#ptab-body'); await wait(pg, 300);
+    ok((await pg.locator('#b-entries[open]').count()) === 0 && /\d+ entries · latest/.test(await pg.textContent('#b-entries summary')), 'Body: every weigh-in starts folded, with a count and the latest date');
+    await pg.click('#b-entries summary'); await wait(pg);
+    ok((await pg.locator('#b-entries tbody tr').count()) >= 5, 'opening it shows the table');
+    await pg.click('#tab-profile'); await wait(pg);
+    ok((await pg.locator('#profile-root .slist').count()) >= 4 && (await pg.locator('#profile-root .seg').count()) === 1, 'Profile settings are grouped lists; the only inline toggle is kg / lb');
+    await pg.click('#profile-root [data-liftunit-set="lb"]'); await wait(pg);
+    ok((await pg.getAttribute('#profile-root [data-liftunit-set="lb"]', 'aria-pressed')) === 'true', 'kg / lb still switches in one tap');
+    await pg.click('#profile-root [data-liftunit-set="kg"]'); await wait(pg);
+    await pg.click('[data-choice="warm"]'); await wait(pg, 300); await pg.keyboard.press('Escape'); await wait(pg, 300);
+    ok(await pg.locator('#choice-sheet').isHidden(), 'Escape closes the picker');
+    ok(!pg.errors.length, 'no page errors with the 2.0 layout', pg.errors.join(' | '));
     await pg.context().close();
   }
   // ---- 1.8.0: permissions step (sign-up and once after updating) ----

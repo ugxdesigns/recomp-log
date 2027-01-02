@@ -201,11 +201,6 @@ function cuesHtml(ex) {
 function tipsPref() { try { const v = localStorage.getItem('recomp-tips'); return v === 'new' || v === 'off' ? v : 'button'; } catch (e) { return 'button'; } }
 function setTipsPref(v) { try { localStorage.setItem('recomp-tips', v); } catch (e) {} }
 function cuesOpen(ex, c) { const v = ui.cues && ui.cues[ex.id]; return v == null ? tipsPref() === 'new' && !(c.hist && c.hist.length) : v; }
-function tipsCardHtml() {
-  const p = tipsPref();
-  return '<div class="card"><div class="set-line"><div><b>Form tips</b><small>Short “how to” cues for each exercise</small></div><div class="seg" role="group" aria-label="Form tips">'
-    + [['new', 'Open on new'], ['button', 'Button only'], ['off', 'Off']].map(o => '<button type="button" data-tips-set="' + o[0] + '" aria-pressed="' + (p === o[0]) + '">' + o[1] + '</button>').join('') + '</div></div></div>';
-}
 function howToRow(ex, c, lastTxt) {
   const has = tipsPref() !== 'off' && !!(cuesFor(ex) || moveFor(ex)), open = has && !!cuesFor(ex) && cuesOpen(ex, c);
   if (!has) return lastTxt ? '<div class="last num">' + esc(lastTxt) + '</div>' : '';

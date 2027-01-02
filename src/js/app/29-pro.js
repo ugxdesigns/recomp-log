@@ -13,7 +13,7 @@ const PRO_FEATURES = {
   muscles: ['Sets per muscle over time', 'Your weekly sets for every muscle over 6 weeks, with a target range.'],
   zones: ['Heart-rate zones', 'Time in each zone for cardio and intervals, from your watch.'],
   planEdit: ['Edit your plan', 'Swap exercises, reorder, and add or remove days.'],
-  themes: ['Colour themes', 'Five more colours for the app.'],
+  themes: ['Colour themes', '24 more colours for the app, in light and dark.'],
   sync: ['Sync across devices', 'Your log backed up to your account and on every phone you sign in to.'],
 };
 
@@ -57,7 +57,12 @@ async function proInit() {
   }
   renderProUi();
 }
-function proSetInfo(info) { if (!info) return; try { localStorage.setItem(PRO_INFO, JSON.stringify(info)); } catch (e) {} renderProUi(); }
+function proSetInfo(info) {
+  if (!info) return; try { localStorage.setItem(PRO_INFO, JSON.stringify(info)); } catch (e) {}
+  // Bought Pro while trying on a colour: keep that colour.
+  if (info.active && typeof colours !== 'undefined' && colours.trying) { setAccent(colours.trying); colours.trying = null; const l = $('#choice-list'); if (l && $('#choice-sheet').dataset.key === 'colour') l.innerHTML = colourSheetHtml(); }
+  renderProUi();
+}
 // Whoever already used sync or heart-rate zones before launch keeps them for 3 months.
 function proRecordGrace() {
   if (!state.profile || state.readonly || proGrace()) return;
@@ -82,7 +87,12 @@ function proRowHtml() {
     return '<div class="card pro-row on"><div><span class="pro-badge">PRO</span><b>Recomp Log Pro · ' + plan + '</b><small>' + esc(sub) + '</small></div>' + (life ? '' : '<button type="button" class="btn sec" data-pro-manage>Manage</button>') + '</div>';
   }
   const gEnd = graceEnds(), gOn = g && gEnd && todayIso() < gEnd && (g.sync || g.zones);
-  return '<div class="card pro-row"><div><b>Recomp Log Pro</b><small>' + (gOn ? 'You keep ' + [g.sync && 'sync', g.zones && 'heart-rate zones'].filter(Boolean).join(' and ') + ' free until ' + fmtDate(gEnd) + '.' : 'Recomp Dashboard, 1-rep-max trends, sync and more.') + '</small></div><button type="button" class="btn" data-pro-see="">See Pro</button></div>';
+  // One card, worded around the person's own goal and log: the question Pro answers for them.
+  const dir = (state.profile.goal && state.profile.goal.direction) || 'lose';
+  const q = { lose: 'Losing fat, not muscle?', gain: 'Building muscle, not just weight?', maintain: 'Getting stronger at the same weight?' }[dir] || 'Losing fat, not muscle?';
+  const n = Object.keys(state.sessions).filter(k => hasLogged(state.sessions[k])).length, w = weighIns(state.body).length;
+  const yours = n >= 3 && w >= 3 ? 'Your ' + n + ' workouts and ' + w + ' weigh-ins' : 'Your workouts and weigh-ins';
+  return '<div class="card pro-row pitch"><div><span class="pro-badge">PRO</span><b>' + esc(q) + '</b><small>' + (gOn ? 'You keep ' + [g.sync && 'sync', g.zones && 'heart-rate zones'].filter(Boolean).join(' and ') + ' free until ' + fmtDate(gEnd) + '. ' : '') + esc(yours) + ' in one clear answer, plus strength and volume trends, sync and more.</small></div><button type="button" class="btn" data-pro-see="">See Pro</button></div>';
 }
 
 // ---- Paywall ----
@@ -92,7 +102,7 @@ const PRO_LIST = [
   ['Sync across devices', 'Backed up to your account, on every phone'],
   ['Heart-rate zone analysis', 'Time in each zone from your watch'],
   ['Edit your plan', 'Swap, reorder, add or remove days'],
-  ['Colour themes', 'Five more colours'],
+  ['Colour themes', '24 more colours, in light and dark'],
 ];
 // Prices to show if the store can't be reached (the buttons are disabled then).
 const PRO_FALLBACK = [{ type: 'ANNUAL', priceString: '$19.99', perMonth: '$1.67', trialDays: 7 }, { type: 'MONTHLY', priceString: '$2.99' }, { type: 'LIFETIME', priceString: '$49.99' }];
@@ -150,8 +160,8 @@ function bindPro() {
   // Plan editing: tapping a locked control shows what Pro is instead.
   document.addEventListener('click', e => {
     const lockedPlan = !pro('planEdit') && e.target.closest('[data-ract="day-add"],[data-ract="day-del"],[data-ract="day-up"],[data-ract="day-down"],[data-ract="ex-add"],[data-ract="ex-del"],[data-ract="ex-up"],[data-ract="ex-down"],[data-ract="ex-edit"],[data-ract="ex-swap"]');
-    const lockedTheme = !pro('themes') && e.target.closest('[data-accent-set]:not([data-accent-set="blue"])');
-    if (lockedPlan || lockedTheme) { e.preventDefault(); e.stopImmediatePropagation(); openPaywall(lockedPlan ? 'planEdit' : 'themes'); }
+    // (Colours aren't blocked here: a Pro colour can be tried on in the colour sheet.)
+    if (lockedPlan) { e.preventDefault(); e.stopImmediatePropagation(); openPaywall('planEdit'); }
   }, true);
   document.addEventListener('click', async e => {
     const see = e.target.closest('[data-pro-see]'); if (see) { openPaywall(see.dataset.proSee); return; }

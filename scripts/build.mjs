@@ -27,7 +27,7 @@ const appJs = "(function () {\n'use strict';\n" + appFiles.map(f => '// ==== ' +
 let html = read('src/index.html');
 // How-to figures (src/js/howto): drawn in code, shared as window.HowToFigure / HowToMoves / HowToGrip.
 const howtoJs = ['figure', 'moves', 'moves2', 'resolve', 'grips'].map(f => read('src/js/howto/' + f + '.js')).join('\n');
-for (const [mark, body] of [['/*@STYLES*/', read('src/css/app.css')], ['/*@HOWTO*/', howtoJs], ['/*@ENGINE*/', read('src/js/engine.js')], ['/*@APP*/', appJs]]) {
+for (const [mark, body] of [['/*@STYLES*/', read('src/css/app.css') + '\n' + read('src/css/palettes.css')], ['/*@HOWTO*/', howtoJs], ['/*@ENGINE*/', read('src/js/engine.js')], ['/*@APP*/', appJs]]) {
   if (!html.includes(mark)) throw new Error('Missing ' + mark + ' in src/index.html');
   html = html.replace(mark, () => body);
 }

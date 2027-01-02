@@ -48,10 +48,10 @@ function healthCardHtml() {
   const g = hcGranted(), keys = ['weight', 'steps', 'sleep', 'heartRate', 'workouts', 'saveWorkouts'];
   const chips = keys.map(k => { const on = k === 'sleep' ? (hcHas('sleep') || hcHas('restingHeartRate') || hcHas('heartRateVariability')) : g.indexOf(k) !== -1; return '<span class="hc-chip' + (on ? ' on' : '') + '">' + (on ? '✓ ' : '') + (k === 'sleep' ? 'Recovery' : HC_LABELS[k]) + '</span>'; }).join('');
   const missing = keys.some(k => g.indexOf(k) === -1 && !(k === 'sleep' && (hcHas('restingHeartRate') || hcHas('heartRateVariability'))));
-  const save = hcHas('saveWorkouts') ? '<div class="set-line"><div><b>Save my workouts</b><small>So Samsung Health, Fit and others see them</small></div><div class="seg" role="group" aria-label="Save my workouts">' + ['on', 'off'].map(v => '<button type="button" data-hcsave="' + v + '" aria-pressed="' + ((v === 'on') === hcSaveOn()) + '">' + (v === 'on' ? 'On' : 'Off') + '</button>').join('') + '</div></div>' : '';
-  const goal = hcHas('steps') ? '<div class="set-line"><div><b>Daily step goal</b><small>On your Today screen</small></div><div class="stepper"><button type="button" class="btn ghost sm" data-stepgoal="-1000" aria-label="Lower the step goal">−</button><b class="num">' + stepGoal().toLocaleString() + '</b><button type="button" class="btn ghost sm" data-stepgoal="1000" aria-label="Raise the step goal">+</button></div></div>' : '';
+  const save = hcHas('saveWorkouts') ? '<label class="srow"><span class="sr-t"><b>Save my workouts</b><small>So Samsung Health, Fit and others see them</small></span><input type="checkbox" class="switch" data-hcsave' + (hcSaveOn() ? ' checked' : '') + ' aria-label="Save my workouts to Health Connect"></label>' : '';
+  const goal = hcHas('steps') ? '<div class="srow"><span class="sr-t"><b>Daily step goal</b><small>Shown under Progress → Body</small></span><div class="stepper"><button type="button" class="btn ghost sm" data-stepgoal="-1000" aria-label="Lower the step goal">−</button><b class="num">' + stepGoal().toLocaleString() + '</b><button type="button" class="btn ghost sm" data-stepgoal="1000" aria-label="Raise the step goal">+</button></div></div>' : '';
   return '<div class="card stack" id="hc-card"><div class="set-line"><div><b>Health Connect</b><small>Connected' + (hcData().at ? ' · checked ' + timeAgo(hcData().at) : '') + '</small></div><button type="button" class="btn sec" data-hc="sync"' + (hc.busy ? ' disabled' : '') + '>' + (hc.busy ? 'Checking…' : 'Check now') + '</button></div>'
-    + '<div class="hc-chips">' + chips + '</div>' + goal + save + st
+    + '<div class="hc-chips">' + chips + '</div>' + (goal || save ? '<div class="hc-set">' + goal + save + '</div>' : '') + st
     + '<p class="small" style="margin:0"><button type="button" class="linklike" data-hc="settings">' + (missing ? 'Turn on more in Health Connect' : 'Manage in Health Connect') + '</button></p></div>';
 }
 function timeAgo(iso) { const m = Math.round((Date.now() - Date.parse(iso)) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; }
@@ -132,8 +132,8 @@ function hcSaveWorkout(key, sess) {
 }
 
 function bindHealth() {
+  document.addEventListener('change', e => { if (e.target.matches && e.target.matches('[data-hcsave]')) { try { localStorage.setItem(HC_SAVE, e.target.checked ? 'on' : 'off'); } catch (er) {} } });
   document.addEventListener('click', async e => {
-    const sv = e.target.closest('[data-hcsave]'); if (sv) { try { localStorage.setItem(HC_SAVE, sv.dataset.hcsave); } catch (er) {} renderHealth(); return; }
     const sg = e.target.closest('[data-stepgoal]'); if (sg) { const v = Math.max(2000, Math.min(30000, stepGoal() + +sg.dataset.stepgoal)); updateSettings(st => { st.stepGoal = v; }); renderHealth(); logSig = ''; return; }
     const b = e.target.closest('[data-hc]'); if (!b) return;
     const a = b.dataset.hc;

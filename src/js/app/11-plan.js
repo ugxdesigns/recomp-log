@@ -96,7 +96,7 @@ function renderPlan() {
     + '<div class="card rebuild"><div><b>Change my plan</b><small>New goal, days, equipment, time or cardio? Get a fresh set of days in a few taps.</small></div><button type="button" class="btn alt" data-ract="rebuild">Change</button></div>'
     + dayCards
     + '<div><button type="button" class="btn alt" data-ract="day-add">+ Add day</button></div>'
-    + '<p class="muted small">Swapping or removing an exercise keeps its history under Progress. Goal, units and backups are under Profile.</p>';
+    + '<p class="muted small">Swapping or removing an exercise keeps its history under Progress. Goal and dates are under Progress → Body; units and backups under Profile.</p>';
   if (ui.focusName) { const el = root.querySelector('.ex-edit [data-rf="name"]'); if (el) el.focus(); ui.focusName = false; }
 }
 function introSteps() {
@@ -104,7 +104,7 @@ function introSteps() {
     + '<li><b>Start your workout.</b> You get one exercise at a time with the weight and reps to aim for.</li>'
     + '<li><b>Tap ✓ after each set.</b> Did something different? Change the numbers first. The rest timer starts on its own.</li>'
     + '<li><b>Rate the workout at the end.</b> Next time’s suggestions adjust to how it felt.</li>'
-    + '<li><b>Weigh in a few mornings a week</b> on the Today screen. Your trend is under Progress → Body.</li></ol>';
+    + '<li><b>Weigh in a few mornings a week</b> under Progress → Body. Your trend is right below it.</li></ol>';
 }
 function howToHtml() {
   return '<details class="card acc" id="howto" data-acc="howto"' + (ui.howOpen ? ' open' : '') + '><summary><span><b>How Recomp Log works</b><small>The basics, and how the weights and reps are worked out</small></span></summary><div class="howto small">'

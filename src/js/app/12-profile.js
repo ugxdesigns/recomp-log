@@ -33,29 +33,29 @@ function renderProfile() {
   const logged = Object.keys(state.sessions).filter(k => hasLogged(state.sessions[k])).length;
   const ws = weighIns(state.body);
   const th = themePref();
-  root.innerHTML = '<h3 class="pgroup first">You</h3><div class="card prof-head"><span class="av big">' + esc(initial) + '</span><div class="ph-main">' + (ui.nameEdit
+  const lu = settings().liftUnit === 'lb' ? 'lb' : 'kg';
+  root.innerHTML = '<h3 class="pgroup first">You</h3><div class="card prof-card"><div class="prof-head"><span class="av big">' + esc(initial) + '</span><div class="ph-main">' + (ui.nameEdit
       ? '<form id="pn-form" class="pn-form"><label class="sr-only" for="pn-in">Your name</label><input id="pn-in" class="in" type="text" maxlength="30" autocomplete="nickname" value="' + esc(state.profile.name || nm || '') + '" placeholder="Your name">'
         + '<button class="icon-btn pri" type="submit" aria-label="Save name">' + ICON_CHECK + '</button><button class="icon-btn" type="button" data-name-cancel aria-label="Cancel">' + ICON_X + '</button></form>'
       : '<div class="ph-name"><h2>' + esc(nm || 'Your profile') + '</h2>' + (state.readonly ? '' : '<button type="button" class="icon-btn ghost" data-name-edit aria-label="' + (state.profile.name ? 'Edit your name' : 'Add your name') + '">' + ICON_PEN + '</button>') + '</div>') + '<div class="muted small">'
     + (signedIn() ? esc(u.email) + '<br><span class="ok-dot">●</span> Synced to your account' : 'Saved on this phone only · <button type="button" class="linklike" data-acc-open>Sign in to back up</button>') + '</div></div></div>'
-    + '<div class="stat-row"><div class="stat"><b class="num">' + logged + '</b><span>workouts</span></div><div class="stat"><b class="num">' + ws.length + '</b><span>weigh-ins</span></div><div class="stat"><b class="num">' + R.days.length + '</b><span>training days</span></div></div>'
+    + '<div class="stat-row"><div class="stat"><b class="num">' + logged + '</b><span>workouts</span></div><div class="stat"><b class="num">' + ws.length + '</b><span>weigh-ins</span></div><div class="stat"><b class="num">' + R.days.length + '</b><span>training days</span></div></div></div>'
     + proRowHtml()
     + '<h3 class="pgroup">Workouts</h3>'
-    + warmCardHtml()
-    + tipsCardHtml()
-    + proLocked('zones', zonesCardHtml())
+    + slist([
+      toggleRow('Weights in', 'Unless an exercise has its own unit', 'Weights in', 'data-liftunit-set', ['kg', 'lb'], lu),
+      choiceRow('warm', 'Before your first exercise'),
+      choiceRow('tips', 'How-to cues on each exercise'),
+      pro('zones') ? zonesCardHtml() : proRow('zones', 'Heart-rate zones', 'Time in each zone, from your watch')])
     + '<h3 class="pgroup">Appearance</h3>'
-    + '<div class="card"><div class="set-line"><div><b>Light or dark</b><small>Auto follows your phone</small></div><div class="seg" role="group" aria-label="Theme">'
-    + [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']].map(o => '<button type="button" data-theme-set="' + o[0] + '" aria-pressed="' + (th === o[0]) + '">' + o[1] + '</button>').join('') + '</div></div>' + accentRowHtml() + '</div>'
+    + slist([choiceRow('theme', 'Auto follows your phone'), colourRowHtml()])
     + '<h3 class="pgroup">Connections</h3>'
     + '<div id="health-card">' + healthCardHtml() + '</div>'
-    + remCardHtml()
+    + slist([remCardHtml()])
     + '<h3 class="pgroup">Your data</h3>'
-    + appCard()
-    + transferCardHtml()
+    + slist([appCard(), transferCardHtml()])
     + '<h3 class="pgroup">Help</h3>'
-    + howToHtml()
-    + helpCard();
+    + slist([howToHtml(), feedbackRow(), troubleCardHtml()]);
   if (ui.helpOpen) updateAlertStatus();
   updateNotifState();
 }
@@ -88,9 +88,9 @@ function bindProfile() {
     const d = e.target;
     if (d.matches && d.matches('details[data-acc="howto"]')) ui.howOpen = d.open;
   }, true);
+  // The theme is picked from a sheet (outside the Profile list), so listen on the whole page.
+  document.addEventListener('click', e => { const t = e.target.closest('[data-theme-set]'); if (t) { setTheme(t.dataset.themeSet); renderProfile(); } });
   root.addEventListener('click', e => {
-    const t = e.target.closest('[data-theme-set]');
-    if (t) { setTheme(t.dataset.themeSet); renderProfile(); return; }
     if (e.target.closest('[data-tips="reset"]')) { tipsReset(); flashNotice('The guide and tips will show again on Today.'); }
   });
   document.addEventListener('submit', e => {

@@ -18,6 +18,15 @@ The full list of builds (date, commit, result, download link) is in [`releases/R
 
 Build 55 · test build. Includes everything in 1.8.0.
 
+**Build 56 · layout clean-up (test build):**
+- **Bottom menu:** icons only, the current tab in a soft pill with a solid icon (names stay for screen readers).
+- **Progress → Lifts** in sections: This week · **Strength** (strength by muscle as one compact row per muscle, 1-rep-max trends, recent bests) · **Volume** (sets per muscle, workouts per week) · **Exercises** (the full list, folded; tapping a muscle opens it with just that muscle).
+- **Progress → Body:** goal, numbers, 2-week check, weight chart, then the Recomp dashboard, steps (now with today against your goal) and **All weigh-ins** (folded, with a count).
+- **Today:** steps moved to Progress → Body; Today keeps one slim recovery line.
+- **Profile:** settings are grouped lists instead of wide toggles. On/off is a switch, kg/lb a small toggle, and anything with 3+ choices shows its value and opens a short picker that says what each choice does. Name and numbers share one card. The Pro card is worded around your goal (for example “Losing fat, not muscle?”).
+- **Colours:** 25 colours in five groups (Blues, Greens, Warm, Pinks and purples, Neutrals), light and dark, all checked for contrast. After Pro launches, Blue is free and a free user can try any other colour on before buying (it goes back when the sheet closes).
+- Fixed: the Recomp dashboard's small trend lines replaced the ones in Strength by muscle.
+
 - **Pro is built in, with the launch switch off:**
   - **Switch:** the app reads `pro.json` on the project website. While `"enabled"` is false, every Pro feature stays open to everyone, as before. Turning it on needs no new release.
   - **Purchases:** through RevenueCat (Google Play Billing), with the `pro` entitlement = an active subscription or lifetime. Stays unlocked offline; Restore purchases; Manage opens Google Play.

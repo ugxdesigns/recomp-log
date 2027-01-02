@@ -26,8 +26,8 @@ function bindShell() {
     if (e.target.closest('[data-go="log"]')) { go('log'); return; }
     const g = e.target.closest('[data-pgrp]');
     if (g) {
-      const fromTile = g.classList.contains('mtile');
-      state.progressGroup = fromTile && state.progressGroup === g.dataset.pgrp ? 'all' : g.dataset.pgrp; state.progressEx = null; renderProgress();
+      const fromTile = g.classList.contains('mrow');
+      state.progressGroup = fromTile && state.progressGroup === g.dataset.pgrp ? 'all' : g.dataset.pgrp; state.progressEx = null; if (fromTile) ui.pexOpen = true; renderProgress();
       if (fromTile) { const t = $('#p-exercises'); if (t) t.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' }); }
       return;
     }
@@ -37,6 +37,7 @@ function bindShell() {
       const r = document.querySelector('[data-pex="' + CSS.escape(x.dataset.pex) + '"]'); if (r) r.scrollIntoView({ behavior: 'auto', block: 'nearest' });
     }
   });
+  document.addEventListener('toggle', e => { const d = e.target; if (d.matches && d.matches('details[data-acc="pex"]')) { ui.pexOpen = d.open; if (!d.open && state.progressGroup !== 'all') { state.progressGroup = 'all'; state.progressEx = null; } } if (d.matches && d.matches('details[data-acc="entries"]')) ui.entriesOpen = d.open; }, true);
   $('#body-root').addEventListener('click', onBodyClick);
   $('#setup-root').addEventListener('submit', onSetupSubmit);
   $('#setup-root').addEventListener('change', e => { if (e.target.name === 'dir') syncSetupDir(); if (e.target.name === 'bu') $('#su-wl').textContent = 'Current weight (' + e.target.value + ')'; });

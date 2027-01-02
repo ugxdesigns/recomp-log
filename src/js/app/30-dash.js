@@ -1,9 +1,9 @@
 // ---------- 1.9.0 · Pro views: Recomp Dashboard (Body), 1-rep-max trends (Lifts), sets per muscle over time ----------
-function spark(vals, w, h, cls) {
+function dspark(vals, w, h, cls) {
   const v = vals.filter(x => x != null); if (v.length < 2) return '';
   const lo = Math.min(...v), hi = Math.max(...v), rg = hi - lo || 1, n = vals.length;
   const pts = vals.map((x, i) => x == null ? null : [(i / (n - 1)) * (w - 4) + 2, h - 2 - ((x - lo) / rg) * (h - 4)]).filter(Boolean);
-  return '<svg class="spark ' + (cls || '') + '" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ') + '"/></svg>';
+  return '<svg class="dspark ' + (cls || '') + '" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ') + '"/></svg>';
 }
 function pct(a, b) { return a > 0 && b != null ? (b - a) / a * 100 : null; }
 function sgn(x, d) { return x == null ? '—' : (x > 0 ? '+' : x < 0 ? '−' : '±') + Math.abs(x).toFixed(d == null ? 1 : d); }
@@ -44,10 +44,10 @@ function dashHtml() {
   const tile = (k, v, d, sp) => '<div class="dtile"><span class="t-label">' + k + '</span><b class="num">' + v + '</b><span class="t-sub">' + d + '</span>' + (sp || '') + '</div>';
   return '<div class="card dash"><div class="section-h"><h2>Recomp dashboard</h2><div class="seg sm" role="group" aria-label="Weeks">' + [4, 8, 12].map(n => '<button type="button" data-dash="' + n + '" aria-pressed="' + (W === n) + '">' + n + ' wk</button>').join('') + '</div></div>'
     + '<p class="dash-verdict">' + esc(verdict) + '</p><div class="dtiles">'
-    + tile('Weight', w1 ? fmt1(show(w1)) + '<small> ' + u + '</small>' : '—', dw != null ? sgn(dw) + ' ' + u : 'Not enough weigh-ins', spark(wk, 80, 22))
+    + tile('Weight', w1 ? fmt1(show(w1)) + '<small> ' + u + '</small>' : '—', dw != null ? sgn(dw) + ' ' + u : 'Not enough weigh-ins', dspark(wk, 80, 22))
     + tile('Body fat', bf1 != null ? fmt1(bf1) + '<small>%</small>' : '—', dbf != null ? sgn(dbf) + ' points' : 'Add a body-fat reading')
     + tile('Lean mass', lean1 ? fmt1(show(lean1)) + '<small> ' + u + '</small>' : '—', dl != null ? sgn(dl) + ' ' + u : 'Needs body fat')
-    + tile('Strength', s1 != null ? sgn(s1, 0) + '<small>%</small>' : '—', st.n ? 'Est. 1-rep max, ' + st.n + ' main lift' + (st.n > 1 ? 's' : '') : 'Log your main lifts', spark(st.pts, 80, 22, 'st'))
+    + tile('Strength', s1 != null ? sgn(s1, 0) + '<small>%</small>' : '—', st.n ? 'Est. 1-rep max, ' + st.n + ' main lift' + (st.n > 1 ? 's' : '') : 'Log your main lifts', dspark(st.pts, 80, 22, 'st'))
     + (st1 != null ? tile('Steps', st1.toLocaleString(), st0 ? sgn(pct(st0, st1), 0) + '% a day' : 'a day this week') : '')
     + '</div></div>';
 }

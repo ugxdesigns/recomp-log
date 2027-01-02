@@ -8,7 +8,7 @@ async function init() {
   bindHealth();
   bindPerms();
   bindPro();
-  bindDash();
+  bindDash(); bindSettings();
   render();
   restoreTimer();
   // On the phone the app starts with the welcome / sign-in flow; in a desktop browser (previews and tests) it keeps everything in this browser.
