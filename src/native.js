@@ -15,7 +15,7 @@
   var LN = reg('LocalNotifications'), FS = reg('Filesystem'), SH = reg('Share'), RT = reg('RestTimer'), APP = reg('App');
   var AUTH = reg('FirebaseAuthentication'), DB = reg('FirebaseFirestore');
   var BARS = reg('SystemBars');
-  var HEALTH = reg('Health'), CRASH = reg('FirebaseCrashlytics'), WIDGET = reg('HomeWidget');
+  var HEALTH = reg('Health'), HX = reg('HealthExtra'), CRASH = reg('FirebaseCrashlytics'), WIDGET = reg('HomeWidget');
 
   // ---- Firestore, shaped like the small database API the app already uses (doc/collection, set/delete/onSnapshot) ----
   function normErr(e) {
@@ -245,6 +245,53 @@
       return HEALTH.readSamples({ dataType: 'heartRate', startDate: new Date(startMs).toISOString(), endDate: new Date(endMs).toISOString(), limit: 5000 }).then(function (r) {
         return ((r && r.samples) || []).map(function (x) { return { t: Date.parse(x.startDate || x.endDate), bpm: +x.value }; }).filter(function (x) { return x.t > 0 && x.bpm > 0; });
       }, function () { return []; });
+    },
+    // ---- Health Connect, everything at once (1.8.0) ----
+    // Names: weight, bodyFat, heartRate, steps, sleep, restingHeartRate, heartRateVariability, workouts (read); saveWorkouts (write).
+    // { available, granted: [names] }. Older app builds without HealthExtra fall back to the Health plugin (read types only).
+    healthStatus: function () {
+      if (!HEALTH) return Promise.resolve({ available: false, granted: [] });
+      if (HX) return HX.status().catch(function () { return { available: false, granted: [] }; });
+      var rd = ['weight', 'bodyFat', 'heartRate', 'steps', 'sleep', 'restingHeartRate', 'heartRateVariability'];
+      return HEALTH.checkAuthorization({ read: rd.concat(['workouts']), write: [] }).then(function (r) { return { available: true, granted: (r && r.readAuthorized) || [] }; }, function () { return { available: false, granted: [] }; });
+    },
+    // One Health Connect screen for every type. Same result shape as healthStatus.
+    healthConnectAll: function () {
+      if (!HEALTH) return Promise.resolve({ available: false, granted: [] });
+      if (HX) return HX.requestAll().catch(function () { return { available: true, granted: [] }; });
+      var rd = ['weight', 'bodyFat', 'heartRate', 'steps', 'sleep', 'restingHeartRate', 'heartRateVariability'];
+      return HEALTH.requestAuthorization({ read: rd.concat(['workouts']), write: [] }).then(function (r) { return { available: true, granted: (r && r.readAuthorized) || [] }; }, function () { return { available: true, granted: [] }; });
+    },
+    // Daily totals: [{ date: 'YYYY-MM-DD' (local), value }]. type: 'steps'.
+    healthDaily: function (type, sinceIso) {
+      if (!HEALTH) return Promise.resolve([]);
+      return HEALTH.queryAggregated({ dataType: type, startDate: sinceIso, endDate: new Date().toISOString(), bucket: 'day', aggregation: 'sum' }).then(function (r) {
+        return ((r && (r.samples || r.results)) || []).map(function (x) { return { start: x.startDate, value: +(x.value != null ? x.value : (x.values && x.values.sum)) || 0 }; });
+      }, function () { return []; });
+    },
+    // Raw samples of any type since sinceIso: [{ value, start, end, source, stages }].
+    healthSamples: function (type, sinceIso) {
+      if (!HEALTH) return Promise.resolve([]);
+      return HEALTH.readSamples({ dataType: type, startDate: sinceIso, endDate: new Date().toISOString(), limit: 1000 }).then(function (r) {
+        return ((r && r.samples) || []).map(function (x) { return { value: +x.value, start: x.startDate, end: x.endDate, source: x.sourceId || x.sourceName || '', stages: x.stages || null }; });
+      }, function () { return []; });
+    },
+    // Workouts logged by other apps since sinceIso: [{ id, type, start, end, mins, kcal, km, source }]. Recomp Log's own are left out.
+    healthWorkouts: function (sinceIso) {
+      if (!HEALTH || !HEALTH.queryWorkouts) return Promise.resolve([]);
+      return HEALTH.queryWorkouts({ startDate: sinceIso, endDate: new Date().toISOString(), limit: 200 }).then(function (r) {
+        return ((r && r.workouts) || []).filter(function (w) { return (w.sourceId || w.sourceName) !== 'com.recomplog.app'; }).map(function (w) {
+          var st = Date.parse(w.startDate), en = Date.parse(w.endDate);
+          return { id: w.platformId || (w.startDate + '|' + (w.sourceId || '')), type: w.workoutType || 'other', start: w.startDate, end: w.endDate,
+            mins: Math.round(((w.duration ? w.duration : (en - st) / 1000) || 0) / 60), kcal: w.totalEnergyBurned ? Math.round(w.totalEnergyBurned) : null,
+            km: w.totalDistance ? Math.round(w.totalDistance / 10) / 100 : null, source: w.sourceName || w.sourceId || '' };
+        });
+      }, function () { return []; });
+    },
+    // Save a finished workout: { id, start, end (ms), title, kind }. Resolves true when saved.
+    healthSaveWorkout: function (w) {
+      if (!HX) return Promise.resolve(false);
+      return HX.saveWorkout(w).then(function () { return true; }, function () { return false; });
     },
     healthSettings: function () { if (HEALTH && HEALTH.openHealthConnectSettings) HEALTH.openHealthConnectSettings().catch(noop); },
     // Weekly reminders. list: [{ id, title, body, weekday (1 = Sunday … 7 = Saturday), hour, minute }].

@@ -27,7 +27,8 @@ async function fresh(opts = {}) {
   const pg = await ctx.newPage();
   pg.errors = []; pg.on('pageerror', e => pg.errors.push(String(e)));
   // Mark every badge as already seen so a pop-up never covers what a test taps (the badge test resets this).
-  await pg.goto(APP_URL); await pg.evaluate(SEED); await pg.evaluate(() => localStorage.setItem('recomp-badges-seen', JSON.stringify(['first','w10','w25','w50','w100','week','s4','s8','s12','b1','b25','b100','t10','t100','weigh10','weigh50','ss','back','goal','w250','s26','month','b250','pu1','pu10','sqbw','benchbw','dl15','t250','t500','sets500','sets1000','cmin300','cmin1000','ss10','try10','try25','kb1','hiit1','z2','allgroups','weigh100','wkweek','bfgoal']))); await pg.evaluate(() => localStorage.setItem('recomp-warmup', 'off')); await pg.reload(); await pg.waitForTimeout(700);
+  // The permissions step is marked as seen too (its own test resets it).
+  await pg.goto(APP_URL); await pg.evaluate(SEED); await pg.evaluate(() => localStorage.setItem('recomp-perms-v1', '1')); await pg.evaluate(() => localStorage.setItem('recomp-badges-seen', JSON.stringify(['first','w10','w25','w50','w100','week','s4','s8','s12','b1','b25','b100','t10','t100','weigh10','weigh50','ss','back','goal','w250','s26','month','b250','pu1','pu10','sqbw','benchbw','dl15','t250','t500','sets500','sets1000','cmin300','cmin1000','ss10','try10','try25','kb1','hiit1','z2','allgroups','weigh100','wkweek','bfgoal']))); await pg.evaluate(() => localStorage.setItem('recomp-warmup', 'off')); await pg.reload(); await pg.waitForTimeout(700);
   return pg;
 }
 const wait = (pg, ms = 250) => pg.waitForTimeout(ms);
@@ -307,7 +308,7 @@ try {
     const pg = await fresh();
     await pg.evaluate(() => { const real = Date.now; window.__off = 0; Date.now = () => real() + window.__off; });
     await pg.evaluate(() => { const N = window.NativeApp; N.native = true; N.health = true; N.restStart = () => {}; N.restStop = () => {}; N.intervalStart = (end, label, ph) => { window.__iv = ph; }; N.intervalStop = () => { window.__ivStop = (window.__ivStop || 0) + 1; };
-      N.healthHrCheck = async () => true; N.healthHr = async (a, b) => { const xs = []; for (let t = a; t <= b; t += 5000) xs.push({ t: t, bpm: 118 }); return xs; }; localStorage.setItem('recomp-health-hr', '1'); });
+      N.healthHrCheck = async () => true; N.healthHr = async (a, b) => { const xs = []; for (let t = a; t <= b; t += 5000) xs.push({ t: t, bpm: 118 }); return xs; }; localStorage.setItem('recomp-hc-granted', JSON.stringify(['heartRate'])); });
     // Age 40 → max 180, Zone 2 108–126
     await pg.click('#tab-profile'); await wait(pg);
     await pg.click('details[data-acc="zones"] > summary'); await wait(pg);
@@ -509,7 +510,7 @@ try {
     ok((await pg.locator('#view-log #recap-card').count()) === 0, 'the weekly recap moved off Today');
     await pg.click('#tab-profile'); await wait(pg);
     const groups = await pg.$$eval('.pgroup', xs => xs.map(x => x.textContent));
-    ok(groups.join(',') === 'You,Workouts,Appearance,Your data,Help', 'Profile is grouped: You, Workouts, Appearance, Your data, Help', groups.join(','));
+    ok(groups.join(',') === 'You,Workouts,Appearance,Connections,Your data,Help', 'Profile is grouped: You, Workouts, Appearance, Connections, Your data, Help', groups.join(','));
     ok((await pg.locator('#profile-root details[data-acc="badges"]').count()) === 0, 'achievements are no longer in Profile');
     ok(!pg.errors.length, 'no page errors with the new layout', pg.errors.join(' | '));
     await pg.context().close();
@@ -549,18 +550,75 @@ try {
     ok(!pg.errors.length, 'no page errors in these fixes', pg.errors.join(' | '));
     await pg.context().close();
   }
-  // ---- 1.7.0: Health Connect in one card ----
+  // ---- 1.8.0: Health Connect, one button for everything; Today row; recovery; steps; outside workouts ----
   {
     const pg = await fresh();
-    await pg.evaluate(() => { const N = window.NativeApp; N.native = true; N.health = true; N.healthAvailable = async () => ({ available: true }); N.healthHrConnect = async () => true; N.healthConnect = async () => true; N.healthCheck = async () => true; N.healthRead = async () => ({ weight: [], bodyFat: [] }); });
+    await pg.evaluate(() => {
+      const N = window.NativeApp, day = n => { const d = new Date(); d.setDate(d.getDate() - n); d.setHours(8, 0, 0, 0); return d.toISOString(); };
+      N.native = true; N.health = true; N.healthAvailable = async () => ({ available: true });
+      window.__asked = 0; N.healthConnectAll = async () => { window.__asked++; return { available: true, granted: ['weight', 'bodyFat', 'steps', 'sleep', 'restingHeartRate', 'heartRateVariability', 'workouts', 'heartRate', 'saveWorkouts'] }; };
+      N.healthStatus = async () => ({ available: true, granted: JSON.parse(localStorage.getItem('recomp-hc-granted') || '[]') });
+      N.healthDaily = async () => Array.from({ length: 14 }, (_, i) => ({ start: day(13 - i), value: i === 13 ? 5200 : 9000 }));
+      // Last night 4h 50m against usual 7h 30m; resting HR up 9 against a 30-day baseline.
+      N.healthSamples = async t => t === 'sleep' ? Array.from({ length: 8 }, (_, i) => ({ value: i === 7 ? 290 : 450, start: day(7 - i), end: day(7 - i) }))
+        : t === 'restingHeartRate' ? Array.from({ length: 21 }, (_, i) => ({ value: i === 20 ? 64 : 55, start: day(20 - i), end: day(20 - i) })) : [];
+      N.healthWorkouts = async () => [{ id: 'run1', type: 'running', start: day(0), end: day(0), mins: 32, source: 'com.sec.android.app.shealth' }];
+      window.__saved = []; N.healthSaveWorkout = async w => { window.__saved.push(w); return true; };
+      N.healthSettings = () => { window.__settings = 1; };
+    });
     await pg.click('#tab-profile'); await wait(pg);
-    ok((await pg.locator('#profile-root #hc-card').count()) === 1 && (await pg.textContent('#hc-card')).includes('Weigh-ins') && (await pg.textContent('#hc-card')).includes('Heart rate'), 'Health Connect is one card in Profile, with weigh-ins and heart rate');
-    ok((await pg.locator('#pane-body #hc-card').count()) === 0, 'it’s no longer split between Progress → Body and Profile');
-    await pg.click('#hc-card [data-hrs="on"]'); await wait(pg, 400);
-    ok((await pg.textContent('#hc-card')).includes('Heart rate: on'), 'heart rate connects from the same card');
-    await pg.click('#hc-card [data-hc="connect"]'); await wait(pg, 500);
-    ok((await pg.textContent('#hc-card')).includes('Weigh-ins: on'), 'and so do weigh-ins');
-    ok(!pg.errors.length, 'no page errors with the Health Connect card', pg.errors.join(' | '));
+    const groups = await pg.evaluate(() => [...document.querySelectorAll('#profile-root .pgroup')].map(h => h.textContent));
+    ok(groups.join('|') === 'You|Workouts|Appearance|Connections|Your data|Help', 'Profile groups: You, Workouts, Appearance, Connections, Your data, Help', groups.join('|'));
+    ok((await pg.locator('#profile-root #hc-card [data-hc="connect"]').count()) === 1 && (await pg.locator('#profile-root [data-hrs="on"]').count()) === 0, 'Health Connect has one Connect button (no separate heart-rate button)');
+    await pg.click('#hc-card [data-hc="connect"]'); await wait(pg, 700);
+    ok(await pg.evaluate(() => window.__asked) === 1, 'one tap asks for everything once');
+    const card = await pg.textContent('#hc-card');
+    ok(/Connected/.test(card) && /Weigh-ins/.test(card) && /Steps/.test(card) && /Recovery/.test(card) && /Save my workouts/.test(card) && /8,000/.test(card), 'connected card lists what’s on, the step goal (8,000) and Save my workouts', card.slice(0, 200));
+    await pg.click('#hc-card [data-stepgoal="1000"]'); await wait(pg);
+    ok((await pg.textContent('#hc-card')).includes('9,000'), 'the step goal can be changed');
+    await pg.click('#tab-log'); await wait(pg, 400);
+    const row = await pg.evaluate(() => [...document.querySelectorAll('.today-row .rt')].map(t => t.textContent));
+    ok(row.length === 3 && /Rest day\?|Take it easier/.test(row[0]) && /5,200/.test(row[1]) && /9,000/.test(row[1]), 'Today shows one slim row: recovery, steps against the goal, weigh-in', row.join(' | '));
+    ok(await pg.locator('#log-banners .lightbar.tired').isVisible() && (await pg.textContent('#log-banners')).includes('light day'), 'low recovery suggests a light day');
+    await pg.click('.today-row [data-row="rec"]'); await wait(pg);
+    ok(/Slept 4h 50m \(usually 7h 30m\)/.test(await pg.textContent('.row-detail')) && /Resting heart rate 64 bpm/.test(await pg.textContent('.row-detail')), 'tapping recovery says why (sleep and resting heart rate against usual)');
+    await pg.click('.today-row [data-row="steps"]'); await wait(pg);
+    ok((await pg.locator('.row-detail .mini-bars i').count()) === 7, 'tapping steps shows the last 7 days');
+    await pg.click('.today-row [data-row="wi"]'); await wait(pg);
+    ok(await pg.locator('.row-detail #qw-form').isVisible(), 'tapping weigh-in opens the weigh-in form');
+    await pg.click('#tab-progress'); await wait(pg, 300);
+    ok(/Also from other apps: 1 workout, 32 min \(Run 32 min\)/.test(await pg.textContent('#pane-lifts')), 'a run from Samsung Health shows in This week');
+    await pg.click('#ptab-body'); await wait(pg, 300);
+    ok((await pg.locator('#pane-body .steps28 i').count()) === 28, 'Body has a 4-week steps chart');
+    // Finish and rate a workout: it's saved to Health Connect once.
+    await pg.click('#tab-log'); await wait(pg); await pg.click('#start-btn'); await wait(pg, 400);
+    await pg.locator('#log-cards .cur [data-done]').first().click(); await wait(pg, 300);
+    await pg.click('#rest button:has-text("Skip")').catch(() => {});
+    await pg.evaluate(() => document.querySelector('#log-rate [data-rate]').click()); await wait(pg, 300);
+    await pg.evaluate(() => document.querySelector('#log-rate [data-rate]:not([aria-pressed="true"])').click()); await wait(pg, 300);
+    const sv = await pg.evaluate(() => window.__saved);
+    ok(sv.length === 1 && /^recomp-/.test(sv[0].id) && sv[0].end > sv[0].start && sv[0].kind === 'strength', 'a rated workout is saved to Health Connect once (changing the rating doesn’t save it again), as strength training', JSON.stringify(sv));
+    ok(!pg.errors.length, 'no page errors with Health Connect', pg.errors.join(' | '));
+    await pg.context().close();
+  }
+  // ---- 1.8.0: permissions step (sign-up and once after updating) ----
+  {
+    const pg = await fresh();
+    // Mock the Android bridge from page start, so the app sees it when it opens (as after an update).
+    await pg.addInitScript(() => { let na; Object.defineProperty(window, 'NativeApp', { configurable: true, get() { return na; }, set(v) { na = v; const N = v;
+      N.native = true; N.health = true; window.__notif = false; N.alertStatus = async () => ({ notify: window.__notif, exact: window.__notif }); N.fixAlerts = async () => { window.__notif = true; };
+      N.healthAvailable = async () => ({ available: true }); N.healthConnectAll = async () => ({ available: true, granted: ['weight', 'steps'] }); N.healthStatus = async () => ({ available: true, granted: ['weight', 'steps'] });
+      N.healthDaily = async () => []; N.healthSamples = async () => []; N.healthWorkouts = async () => []; } }); });
+    await pg.evaluate(() => localStorage.removeItem('recomp-perms-v1')); await pg.reload(); await wait(pg, 3500);
+    ok(await pg.locator('#perm-screen').isVisible() && (await pg.locator('#perm-screen .perm-row').count()) === 2, 'after updating, the permissions step shows once: notifications and Health Connect, each with a reason');
+    await pg.click('#perm-screen [data-perm="notif"]'); await wait(pg, 300);
+    await pg.click('#perm-screen [data-perm="hc"]'); await wait(pg, 500);
+    ok((await pg.locator('#perm-screen .perm-ok').count()) === 2, 'turning each on shows ✓ On');
+    await pg.click('#perm-screen [data-perm="done"]'); await wait(pg);
+    ok((await pg.locator('#perm-screen').count()) === 0 && await pg.evaluate(() => localStorage.getItem('recomp-perms-v1')) === '1', 'Continue closes it, and it won’t show again');
+    await pg.reload(); await wait(pg, 3500);
+    ok((await pg.locator('#perm-screen').count()) === 0, 'it never shows twice');
+    ok(!pg.errors.length, 'no page errors on the permissions step', pg.errors.join(' | '));
     await pg.context().close();
   }
   // ---- Coming back after a break: banner, optional reason, easier workouts ----

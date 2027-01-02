@@ -145,3 +145,14 @@ console.log(fails ? fails + ' FAILED' : 'ALL PASS'); process.exit(fails ? 1 : 0)
 { const d6=E.buildPlan({goal:'recomp',days:6,where:'gym',mins:75,cardio:'none'}); const core=d6.reduce((a,d)=>a+d.ex.filter(e=>E.muscleOf(e)==='core').reduce((b,e)=>b+e.sets,0),0); ok(core<=15,'6-day plans: core stays around 12 sets a week',core);
   const nb=E.buildPlan({goal:'recomp',days:4,where:'db',mins:60,cardio:'none',bench:false}), names=nb.flatMap(d=>d.ex.map(e=>e.name)).join('|'); ok(!/Incline|Bulgarian|step-up|hip thrust|Seated/i.test(names),'no bench: no incline, Bulgarian, step-up, hip thrust or seated moves',names);
   const wb=E.buildPlan({goal:'recomp',days:4,where:'db',mins:60,cardio:'none'}); ok(/Incline dumbbell press/.test(wb.flatMap(d=>d.ex.map(e=>e.name)).join('|')),'with a bench (the default): incline press stays'); }
+
+// ---- Recovery check ----
+{ const D='2027-01-10', back=n=>{const o=[];for(let i=1;i<=n;i++){const x=new Date(D+'T12:00:00');x.setDate(x.getDate()-i);o.push(x.toISOString().slice(0,10));}return o;};
+  const fill=(v,n)=>back(n).reduce((m,d)=>(m[d]=v,m),{});
+  ok(E.recoveryCheck({},D)===null,'recovery: no data, no check');
+  let r=E.recoveryCheck({sleep:Object.assign(fill(450,7),{[D]:440}),rhr:Object.assign(fill(55,30),{[D]:56}),hrv:Object.assign(fill(60,30),{[D]:58})},D);
+  ok(r.level==='good','recovery: normal night and heart → good',r);
+  r=E.recoveryCheck({sleep:Object.assign(fill(450,7),{[D]:350})},D); ok(r.level==='easy'&&r.flags.sleep===1,'recovery: short night alone → take it easier',r);
+  r=E.recoveryCheck({sleep:Object.assign(fill(450,7),{[D]:280}),rhr:Object.assign(fill(55,30),{[D]:64})},D); ok(r.level==='rest','recovery: very short night and high resting HR → rest',r);
+  r=E.recoveryCheck({rhr:Object.assign(fill(55,3),{[D]:70})},D); ok(r===null,'recovery: too few days for a heart baseline → no check');
+  r=E.recoveryCheck({hrv:Object.assign(fill(60,30),{[D]:42})},D); ok(r.level==='easy'&&r.flags.hrv===2,'recovery: HRV well below normal alone → take it easier',r); }

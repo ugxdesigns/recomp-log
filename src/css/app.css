@@ -1076,3 +1076,51 @@ details[data-acc="xfer"] .filebtn { display: flex; align-items: center; justify-
 .bp-btns .btn.big { height: 52px; }
 .fieldset[hidden] { display: none; }
 .auth-err { display: block; margin-top: 6px; font-size: 12px; color: var(--muted); word-break: break-word; }
+
+/* ---- 1.8.0 · Today row (recovery, steps, weigh-in) ---- */
+.today-row { display: grid; gap: 8px; margin: 0 0 10px; }
+.today-row.n1 { grid-template-columns: 1fr; }
+.today-row.n2 { grid-template-columns: 1fr 1fr; }
+.today-row.n3 { grid-template-columns: 1fr 1fr 1fr; }
+.rt { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 72px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--ink); text-align: left; font: inherit; cursor: pointer; }
+.rt b { font-size: 15px; line-height: 1.2; }
+.rt small { color: var(--muted); font-size: 12px; line-height: 1.25; }
+.rt[aria-expanded="true"] { border-color: var(--accent); }
+.rt .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--good); margin-bottom: 4px; }
+.rt.rec.easy .dot { background: var(--warn); }
+.rt.rec.rest .dot { background: var(--bad); }
+.rt.steps { position: relative; padding-right: 44px; }
+.rt .ring { position: absolute; right: 10px; top: 10px; width: 28px; height: 28px; }
+.ring-bg { fill: none; stroke: var(--line); stroke-width: 4; }
+.ring-fg { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; }
+.rt.wi.done b { color: var(--ink); }
+.row-detail { margin: -2px 0 10px; }
+.row-detail.card { padding: 12px 14px; }
+ul.plain { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.mini-bars { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; height: 72px; align-items: end; padding-bottom: 16px; }
+.mini-bars span { position: relative; height: 100%; display: flex; align-items: flex-end; justify-content: center; }
+.mini-bars i { display: block; width: 100%; max-width: 22px; border-radius: 4px 4px 0 0; background: var(--accent-wash); }
+.mini-bars i.hit { background: var(--accent); }
+.mini-bars em { position: absolute; bottom: -16px; font-style: normal; font-size: 11px; color: var(--muted); }
+.mini-bars .goal-line { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--muted); margin-bottom: 16px; }
+/* Health Connect card */
+.hc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.hc-chip { font-size: 12px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.hc-chip.on { border-color: transparent; background: var(--accent-wash); color: var(--ink); }
+.stepper { display: flex; align-items: center; gap: 8px; }
+.stepper .btn.sm { height: 34px; min-width: 34px; padding: 0 8px; }
+.steps28 { position: relative; display: grid; grid-template-columns: repeat(28, 1fr); gap: 2px; height: 80px; align-items: end; }
+.steps28 i { display: block; border-radius: 2px 2px 0 0; background: var(--accent-wash); }
+.steps28 i.hit { background: var(--accent); }
+.steps28 .goal-line { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--muted); }
+/* Permissions step */
+.perm-screen { position: fixed; inset: 0; z-index: 90; background: var(--bg); display: flex; align-items: center; justify-content: center; padding: calc(24px + var(--sa-top)) 20px calc(24px + var(--sa-bottom)); overflow-y: auto; }
+.perm-card { width: 100%; max-width: 440px; display: grid; gap: 14px; }
+.perm-card h2 { font-family: var(--display); text-transform: uppercase; font-size: 30px; margin: 0; }
+.perm-card > p { margin: -6px 0 6px; }
+.perm-row { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.perm-row b { display: block; font-size: 16px; }
+.perm-row small { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+.perm-ok { color: var(--good); font-weight: 600; white-space: nowrap; }
+.perm-card .btn.big { margin-top: 8px; }
+#hc-card .set-line .seg { width: auto; flex: 0 0 auto; }

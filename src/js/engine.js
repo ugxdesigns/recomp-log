@@ -1154,6 +1154,39 @@ function buildPlan(o) {
   days.forEach(d => d.ex.forEach(e => { delete e._slot; const b = 'p-' + slugOf(e.name); used[b] = (used[b] || 0) + 1; e.id = used[b] > 1 ? b + '-' + used[b] : b; }));
   return days;
 }
+// ---- Recovery check (1.8.0) ----
+// From Health Connect daily summaries: h = { sleep: {date: minutes asleep, filed under the morning}, rhr: {date: bpm}, hrv: {date: ms} }.
+// Returns null without data, else { level: 'good' | 'easy' | 'rest', sleep, sleepBase, rhr, rhrBase, hrv, hrvBase, flags: { sleep, rhr, hrv } }
+// where each flag is 0 (fine), 1 (a bit off) or 2 (well off). Baselines: sleep over the 7 nights before, RHR and HRV over 30 days (7+ days needed).
+function recoveryCheck(h, date) {
+  h = h || {};
+  const back = n => { const out = []; const d = new Date(date + 'T12:00:00'); for (let i = 1; i <= n; i++) { const x = new Date(d); x.setDate(d.getDate() - i); out.push(x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0')); } return out; };
+  const vals = (m, list) => list.map(k => m && m[k]).filter(v => v > 0);
+  const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+  const out = { level: null, sleep: null, sleepBase: null, rhr: null, rhrBase: null, hrv: null, hrvBase: null, flags: {} };
+  let score = 0, any = false;
+  const sl = h.sleep && h.sleep[date];
+  if (sl > 0) {
+    any = true; out.sleep = sl; const b = vals(h.sleep, back(7)); out.sleepBase = b.length >= 3 ? Math.round(avg(b)) : null;
+    const f = sl < 300 || (out.sleepBase && sl < out.sleepBase - 120) ? 2 : sl < 360 || (out.sleepBase && sl < out.sleepBase - 60) ? 1 : 0;
+    out.flags.sleep = f; score -= f;
+  }
+  const y = back(1)[0];
+  const r = h.rhr && (h.rhr[date] || h.rhr[y]), rb = vals(h.rhr, back(30));
+  if (r > 0 && rb.length >= 7) {
+    any = true; out.rhr = r; out.rhrBase = Math.round(avg(rb));
+    const f = r - out.rhrBase >= 8 ? 2 : r - out.rhrBase >= 5 ? 1 : 0; out.flags.rhr = f; score -= f;
+  }
+  const v = h.hrv && (h.hrv[date] || h.hrv[y]), vb = vals(h.hrv, back(30));
+  if (v > 0 && vb.length >= 7) {
+    any = true; out.hrv = v; out.hrvBase = Math.round(avg(vb));
+    const q = v / out.hrvBase, f = q < 0.75 ? 2 : q < 0.85 ? 1 : 0; out.flags.hrv = f; score -= f;
+  }
+  if (!any) return null;
+  out.level = score <= -3 ? 'rest' : score <= -1 ? 'easy' : 'good';
+  return out;
+}
+
 function buildSummary(o) {
   const days = buildPlan(o), hiit = days.filter(d => d.ex.some(e => e.load === 'hiit')).length, z2 = days.filter(d => d.ex.some(e => e.zone)).length;
   const ms = days.map(dayMinutes), lo = Math.min.apply(null, ms), hi = Math.max.apply(null, ms), r5 = x => Math.max(5, Math.round(x / 5) * 5);
@@ -1166,7 +1199,7 @@ if (typeof module !== 'undefined') module.exports = {
   addDays, daysBetween, weekOf, totalWeeks, isDeload, roundTo, fmtKg, e1rm,
   setRange, plannedSets, historyFor, suggest, platesPerSide, sessionMetric, trendStatus, weighIns,
   rollingAvg, paceCheck, bodyAdvice, planWeight, niceStep, fmtDate, dow, MUSCLES, muscleOf, guessMuscle, groupTrend,
-  FINISHERS, OLD_FINISHER_NOTES, BELLS, snapBell, nextBell, ZONES, maxHrFor, zoneRange, zoneOf, hrSummary, buildPlan, buildSummary, dayMinutes, SPLITS, BUILD_GOALS, BUILD_WHERE, BUILD_CARDIO, SLOT_EX,
+  FINISHERS, OLD_FINISHER_NOTES, BELLS, snapBell, nextBell, ZONES, maxHrFor, zoneRange, zoneOf, hrSummary, buildPlan, buildSummary, dayMinutes, recoveryCheck, SPLITS, BUILD_GOALS, BUILD_WHERE, BUILD_CARDIO, SLOT_EX,
   weekRange, cycleEnd, EQUIP, altLoads, variantId, baseIdOf, variantName, makeVariant, bestsIn, oneDb, est, loadFor, repsAt, tuneFor, lightIn, fatigueFlag,
 };
 

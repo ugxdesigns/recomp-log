@@ -126,7 +126,7 @@ function renderProgress() {
     const v = thisW.sets[g] || 0, lv = lastW ? (lastW.sets[g] || 0) : null;
     return '<div class="mbar"><span class="mb-name">' + esc(groupShort(g)) + '</span><span class="mb-track">' + (v ? '<span class="mb-fill" style="width:' + (v / bmax * 100).toFixed(1) + '%"></span>' : '') + (lv ? '<span class="mb-tick" style="left:' + (lv / bmax * 100).toFixed(1) + '%"></span>' : '') + '</span><span class="mb-val num">' + v + (lv != null ? ' <small>vs ' + lv + '</small>' : '') + '</span></div>';
   }).join('') + '</div>' : '';
-  const card1 = '<div class="card"><div class="section-h"><h2>This week</h2><span class="muted small">Week ' + cw + (isDeload(thisW.win[0], G) ? ' · deload' : '') + '</span></div>' + tiles + bestList + bars + '</div>';
+  const card1 = '<div class="card"><div class="section-h"><h2>This week</h2><span class="muted small">Week ' + cw + (isDeload(thisW.win[0], G) ? ' · deload' : '') + '</span></div>' + tiles + outsideHtml(thisW.win) + bestList + bars + '</div>';
   // ---- Strength by muscle group ----
   const groups = MUSCLES.map(m => m[0]).filter(g => lifts.some(l => l.g === g));
   if (state.progressGroup !== 'all' && groups.indexOf(state.progressGroup) === -1) state.progressGroup = 'all';
@@ -192,4 +192,15 @@ function drawLiftChart(sel) {
   let x0 = pts[0].date, x1 = pts[pts.length - 1].date;
   if (x0 === x1) { x0 = addDays(x0, -3); x1 = addDays(x1, 3); }
   lineChart($('#p-chart'), { series: series, xMin: x0, xMax: x1, height: 220, aria: sel.ex.name + ': ' + series[0].name + ' by workout' });
+}
+
+// ---- 1.8.0 · Workouts from other apps (Health Connect) this week: one quiet line ----
+const OUT_NAMES = { running: 'Run', walking: 'Walk', biking: 'Ride', cycling: 'Ride', bikingStationary: 'Bike', swimming: 'Swim', hiking: 'Hike', yoga: 'Yoga', elliptical: 'Elliptical', rowing: 'Row', highIntensityIntervalTraining: 'HIIT', dancing: 'Dance', pilates: 'Pilates' };
+function outsideHtml(win) {
+  if (typeof hcHas !== 'function' || !hcHas('workouts') || !win) return '';
+  const D = hcData().out || {}, list = Object.keys(D).map(k => D[k]).filter(w => { const d = localDay(w.start); return d >= win[0] && d <= win[1]; }).sort((a, b) => a.start < b.start ? -1 : 1);
+  if (!list.length) return '';
+  const mins = list.reduce((a, w) => a + (w.mins || 0), 0);
+  const names = list.map(w => (OUT_NAMES[w.type] || 'Workout') + ' ' + w.mins + ' min').join(' · ');
+  return '<p class="small muted out-line" style="margin:8px 0 0">Also from other apps: ' + list.length + ' workout' + (list.length > 1 ? 's' : '') + ', ' + mins + ' min (' + esc(names) + ')</p>';
 }

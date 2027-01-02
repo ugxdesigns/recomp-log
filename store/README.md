@@ -75,3 +75,21 @@ Tablet screenshots are optional; leave them empty.
 ## Updating the images
 
 The screenshots use a made-up profile ("Alex") so no real data appears on the store. To change a caption or picture, ask Claude to regenerate them.
+
+
+## Health apps declaration (1.8.0)
+
+Play Console → App content → Health apps. Tick these and use one line each:
+
+| Data type | Access | What to write |
+|---|---|---|
+| Weight, Body fat | Read | Adds measurements from the user's scale to their weigh-ins and body-fat trend. |
+| Heart rate | Read | Shows time in each heart-rate zone for cardio and interval exercises the user logs. |
+| Steps | Read | Shows daily steps against the user's step goal and a weekly trend. |
+| Sleep | Read | Part of a daily recovery check that suggests a lighter workout after poor sleep. |
+| Resting heart rate | Read | Part of the daily recovery check (compared with the user's 30-day normal). |
+| Heart rate variability | Read | Part of the daily recovery check (compared with the user's 30-day normal). |
+| Exercise | Read | Counts workouts logged in other apps (e.g. runs) in the user's weekly summary. |
+| Exercise | Write | Saves workouts finished in Recomp Log so the user's other health apps can see them. |
+
+Data safety: add Health info → steps, sleep, heart rate (incl. resting and HRV), exercise. Collected: yes (on the device; in the user's account only if they sign in). Shared: no. Optional: yes.

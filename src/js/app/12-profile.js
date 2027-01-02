@@ -33,24 +33,33 @@ function renderProfile() {
   root.innerHTML = '<h3 class="pgroup first">You</h3><div class="card prof-head"><span class="av big">' + esc(initial) + '</span><div class="ph-main">' + (ui.nameEdit ? '<form id="pn-form" class="pn-form"><label class="sr-only" for="pn-in">Your name</label><input id="pn-in" class="in" type="text" maxlength="30" autocomplete="nickname" value="' + esc(state.profile.name || '') + '" placeholder="Your name"><button class="btn" type="submit">Save</button><button class="btn sec" type="button" data-name-cancel>Cancel</button></form>' : '<div class="ph-name"><h2>' + esc(nm || 'Your profile') + '</h2>' + (state.readonly ? '' : '<button type="button" class="linklike small" data-name-edit>' + (state.profile.name ? 'Edit' : 'Add your name') + '</button>') + '</div>') + '<div class="muted small">'
     + (signedIn() ? esc(u.email) + '<br><span class="ok-dot">●</span> Synced to your account' : 'Saved on this phone only · <button type="button" class="linklike" data-acc-open>Sign in to back up</button>') + '</div></div></div>'
     + '<div class="stat-row"><div class="stat"><b class="num">' + logged + '</b><span>workouts</span></div><div class="stat"><b class="num">' + ws.length + '</b><span>weigh-ins</span></div><div class="stat"><b class="num">' + R.days.length + '</b><span>training days</span></div></div>'
-    + zonesCardHtml()
     + '<h3 class="pgroup">Workouts</h3>'
     + warmCardHtml()
     + tipsCardHtml()
-    + remCardHtml()
+    + zonesCardHtml()
     + '<h3 class="pgroup">Appearance</h3>'
     + '<div class="card"><div class="set-line"><div><b>Light or dark</b><small>Auto follows your phone</small></div><div class="seg" role="group" aria-label="Theme">'
     + [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']].map(o => '<button type="button" data-theme-set="' + o[0] + '" aria-pressed="' + (th === o[0]) + '">' + o[1] + '</button>').join('') + '</div></div>' + accentRowHtml() + '</div>'
-    + '<h3 class="pgroup">Your data</h3>'
+    + '<h3 class="pgroup">Connections</h3>'
     + '<div id="health-card">' + healthCardHtml() + '</div>'
+    + remCardHtml()
+    + '<h3 class="pgroup">Your data</h3>'
     + appCard()
     + transferCardHtml()
     + '<h3 class="pgroup">Help</h3>'
     + howToHtml()
     + helpCard();
   if (ui.helpOpen) updateAlertStatus();
+  updateNotifState();
+}
+// Notifications: On, or a Turn on button that asks (or opens Android settings if it was refused before).
+async function updateNotifState() {
+  const el = $('#notif-state'); if (!el || !(NA && NA.alertStatus)) return;
+  const st = await NA.alertStatus(); if (!st) { el.textContent = ''; return; }
+  el.innerHTML = st.notify ? '<span class="ok-dot">●</span> On' : '<button type="button" class="btn sm" data-notif-on>Turn on</button>';
 }
 function bindProfile() {
+  document.addEventListener('click', async e => { if (!e.target.closest('[data-notif-on]')) return; await NA.fixAlerts(); setTimeout(updateNotifState, 800); });
   document.addEventListener('toggle', e => { const d = e.target; if (d.matches && d.matches('details[data-acc="goal"]')) ui.goalOpen = d.open; }, true);
   // Name: an Edit button on the profile card.
   document.addEventListener('click', e => {
@@ -118,17 +127,18 @@ function remRowHtml(k, title, sub) {
     + '</div>';
 }
 function remCardHtml() {
-  return '<details class="card acc" data-acc="rem"' + (ui.remOpen ? ' open' : '') + '><summary><span><b>Reminders</b><small>' + esc(remSummary()) + '</small></span></summary><div class="stack" style="margin-top:12px">'
+  return '<details class="card acc" data-acc="rem"' + (ui.remOpen ? ' open' : '') + '><summary><span><b>Notifications</b><small>' + esc(remSummary()) + '</small></span></summary><div class="stack" style="margin-top:12px">'
+    + (NA && NA.native ? '<div class="set-line"><div><b>Rest timer alerts</b><small>Sound and vibration when a rest ends, even with the app closed</small></div><span id="notif-state" class="muted small">…</span></div>' : '')
     + remRowHtml('train', 'Training days', 'A nudge with the workout that’s up next')
     + remRowHtml('weigh', 'Weigh-ins', 'Mornings, before breakfast')
     + (NA && NA.native ? '' : '<p class="muted small" style="margin:0">Reminders work in the Android app.</p>')
     + '<p class="muted small" id="rem-status" style="margin:0"></p></div></details>';
 }
-function remSummary() { const r = remGet(); const on = [r.train.on && 'training days', r.weigh.on && 'weigh-ins'].filter(Boolean); return on.length ? 'On for ' + on.join(' and ') : 'Off'; }
+function remSummary() { const r = remGet(); const on = [r.train.on && 'training days', r.weigh.on && 'weigh-ins'].filter(Boolean); return 'Rest timer alerts' + (on.length ? ', reminders for ' + on.join(' and ') : ''); }
 async function remChanged(ask) {
   const res = await applyReminders(ask);
   const st = $('#rem-status');
-  if (st) st.textContent = res === 'denied' ? 'Notifications are off for Recomp Log. Turn them on in Troubleshooting below, then try again.' : res === 'error' ? 'Couldn’t set the reminders. Try again.' : '';
+  if (st) st.textContent = res === 'denied' ? 'Notifications are off for Recomp Log. Tap Turn on above, then try again.' : res === 'error' ? 'Couldn’t set the reminders. Try again.' : '';
   const sm = document.querySelector('details[data-acc="rem"] summary small'); if (sm) sm.textContent = remSummary();
 }
 function bindReminders() {

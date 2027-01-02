@@ -4,7 +4,8 @@
 function hrSet() { return settings().hr || {}; }
 function myMaxHr() { const h = hrSet(); return maxHrFor(h.age, h.max); }
 const HR_KEY = 'recomp-health-hr';
-function hrOn() { try { return localStorage.getItem(HR_KEY) === '1'; } catch (e) { return false; } }
+// Heart rate comes with the one Health Connect connection (1.8.0).
+function hrOn() { return hcHas('heartRate'); }
 function hrFlag(v) { try { localStorage.setItem(HR_KEY, v ? '1' : '0'); } catch (e) {} }
 function bpmText(lo, hi, max) { const a = zoneRange(lo, max), b = zoneRange(hi, max); return a && b ? a[0] + '–' + b[1] + ' bpm' : ''; }
 // The line under a cardio or interval card: which zone to aim for, in heart rate if we can, always in effort.
@@ -38,7 +39,7 @@ function hrLineHtml(ex, c) {
 async function fetchHr(exId) {
   const sess = state.sessions[sessKey()], e = sess && sess.ex && sess.ex[exId], win = e && e.hrWin;
   if (!win || !(NA && NA.health) || !hrOn()) return;
-  if (!(await NA.healthHrCheck())) { hrFlag(false); renderZonesCard(); renderLog(true); return; }
+  if (!(await NA.healthHrCheck())) { hcSetGranted(hcGranted().filter(k => k !== 'heartRate')); renderZonesCard(); renderLog(true); return; }
   const xs = await NA.healthHr(win.start - 60000, win.end + 60000);
   const sum = hrSummary(xs, win.start, win.end, myMaxHr());
   updateSession(s => { if (!s.ex[exId]) return; s.ex[exId] = Object.assign({}, s.ex[exId], { hr: sum ? Object.assign(sum, { at: Date.now() }) : { none: true, at: Date.now() } }); });
@@ -56,7 +57,7 @@ const hrUi = { status: '', busy: false };
 function zonesCardHtml() {
   const h = hrSet(), max = myMaxHr();
   const zones = max ? '<div class="zone-grid">' + ZONES.map(z => { const r = zoneRange(z[0], max); return '<div class="zg z' + z[0] + '"><b>' + z[1] + '</b><span class="num">' + r[0] + '–' + r[1] + '</span><small>' + z[2] + '</small></div>'; }).join('') + '</div>' : '';
-  const hc = NA && NA.health ? '<p class="small muted" style="margin:0">' + (hrOn() ? 'Heart rate from Health Connect is on.' : 'Have a watch or band? Connect heart rate under Your data → Health Connect.') + '</p>' : '';
+  const hc = NA && NA.health ? '<p class="small muted" style="margin:0">' + (hrOn() ? 'Heart rate from Health Connect is on.' : 'Have a watch or band? Connect Health Connect under Connections.') + '</p>' : '';
   return '<details class="card acc" data-acc="zones"' + (ui.zonesOpen ? ' open' : '') + '><summary><span><b>Heart-rate zones</b><small>' + (max ? 'Max ' + max + ' bpm' + (h.max ? '' : ', estimated from age') : 'Add your age to see zones in bpm') + (hrOn() ? ' · Health Connect on' : '') + '</small></span></summary><div class="stack" style="margin-top:12px">'
     + '<p class="small muted" style="margin:0">Without a heart-rate monitor, zones go by effort: Zone 2 is when you can still talk in full sentences.</p>'
     + '<div class="form2"><label>Age<input class="in" data-hrs-age inputmode="numeric" value="' + (h.age || '') + '" placeholder="optional"></label>'
@@ -75,14 +76,6 @@ function bindZones() {
   });
   document.addEventListener('click', async e => {
     const f = e.target.closest('[data-hrfetch]'); if (f) { f.disabled = true; f.textContent = 'Checking…'; fetchHr(f.dataset.hrfetch); return; }
-    const b = e.target.closest('[data-hrs]'); if (!b) return;
-    if (b.dataset.hrs === 'off') { hrFlag(false); hrUi.status = 'Stopped. To remove the access fully, use Manage access in Health Connect.'; ui.zonesOpen = true; renderZonesCard(); return; }
-    hrUi.busy = true; hrUi.status = ''; renderZonesCard();
-    const av = await NA.healthAvailable();
-    if (!(av && av.available)) { hrUi.busy = false; hrUi.status = 'Health Connect isn’t available on this phone. On Android 13 or older, install it from the Play Store.'; renderZonesCard(); return; }
-    const ok = await NA.healthHrConnect(); hrUi.busy = false;
-    hrFlag(ok); hrUi.status = ok ? 'Connected. Heart rate shows on cardio and intervals once you log them.' : 'No access given. You can allow heart rate for Recomp Log in Health Connect.';
-    ui.zonesOpen = true; renderZonesCard(); logSig = '';
   });
 }
 

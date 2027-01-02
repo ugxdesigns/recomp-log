@@ -163,7 +163,7 @@ function renderToday(info) {
   // New badges show once the workout is over and rated (never mid-workout, never over the rating card).
   // A workout that's never rated shows them the next time the app opens on another day.
   const curS = state.sessions[sessKey()], midWorkout = !!(curS && hasLogged(curS) && !curS.rating && state.date === todayIso());
-  clearTimeout(ui.badgeT); if (!ui.focus && !midWorkout) ui.badgeT = setTimeout(checkBadges, 700);
+  clearTimeout(ui.badgeT); if (!ui.focus && !midWorkout && !$('#perm-screen')) ui.badgeT = setTimeout(() => { if (!$('#perm-screen')) checkBadges(); }, 700);
   const btn = $('#start-btn');
   const total = info.total, n = info.n, any = info.any;
   btn.hidden = !total;
@@ -179,7 +179,7 @@ function renderToday(info) {
   } else dc.innerHTML = '';
 }
 function bindToday() {
-  $('#start-btn').addEventListener('click', () => { startFocus(); maybeWarmup(); });
+  $('#start-btn').addEventListener('click', () => { if (!state.readonly) { const cs = state.sessions[sessKey()]; if (!(cs && cs.startAt) && state.date === todayIso()) updateSession(x => { x.startAt = new Date().toISOString(); }); } startFocus(); maybeWarmup(); });
   $('#fx-prev').addEventListener('click', () => { if (ui.wrap) focusTo(focusIds().length - 1); else focusTo(ui.fIdx - 1); });
   $('#fx-next').addEventListener('click', () => focusTo(ui.fIdx + 1));
   $('#fx-close').addEventListener('click', () => { ui.focus = false; ui.wrap = false; ui.pendingFocus = null; renderLog(true); });

@@ -14,6 +14,22 @@ The full list of builds (date, commit, result, download link) is in [`releases/R
 
 ---
 
+## 1.8.0 (Health Connect in one tap, a tidier layout, permissions at sign-up)
+
+Build 53 · test build. Includes everything in 1.7.0.
+
+- **Health Connect, one button:** one Connect asks for everything at once on Health Connect's own screen, and you switch off anything you don't want there. It replaces the separate weigh-in and heart-rate buttons. New:
+  - **Steps:** today against a daily goal (8,000 by default, changeable), and a 4-week chart under Progress → Body.
+  - **Recovery check:** last night's sleep against your usual, plus resting heart rate and HRV against your 30-day normal → Recovered / Take it easier / Rest day?. When it's low, Today suggests a light day; it never changes the plan by itself.
+  - **Workouts from other apps:** a run or class from Samsung Health, Fit and others shows in Progress → This week.
+  - **Your workouts saved to Health Connect** when you rate them, so other health apps see them. There's an On/Off switch.
+  - The app reads only when it's open, and keeps one summary per day on your phone, not raw readings.
+- **Today, one slim row:** recovery, steps and weigh-in sit side by side; tap any to see more. Without Health Connect, Today keeps the weigh-in card.
+- **Profile regrouped:** You · Workouts (warm-up, form tips, heart-rate zones) · Appearance · **Connections** (Health Connect, Notifications) · Your data · Help.
+- **Permissions step:** the last step of sign-up asks for notifications and Health Connect, each with one line on why. It can be skipped, and existing users see it once after updating.
+- **Privacy policy** updated for the new Health Connect data.
+- **Play Console, before uploading:** add steps, sleep, resting heart rate, HRV and exercise (read and write) to App content → Health apps, and the new types to Data safety. Suggested wording is in `store/README.md`.
+
 ## 1.7.0 (test build: how to, bring your history, quicker start)
 
 Build 52 · for testers on your phone only, not for Play until after production. Includes everything in 1.6.0.

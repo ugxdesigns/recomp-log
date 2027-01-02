@@ -75,4 +75,6 @@ function onSetupSubmit(e) {
   state.dayManual = false;
   render();
   go(tpl === 'blank' ? 'plan' : 'log');
+  // Last step: notifications and Health Connect, each with a reason (skippable).
+  setTimeout(showPerms, 400);
 }

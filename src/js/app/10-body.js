@@ -37,6 +37,7 @@ function renderBody() {
   const hasPlan = startW && (G.direction === 'maintain' || G.goalWeight != null);
   root.innerHTML = goalCardHtml() + tiles + check
     + '<div class="card"><div class="section-h"><h2>Weight vs plan</h2></div><div class="legend"><span><i class="key-dot bg-s1"></i>Weigh-in</span><span><i class="key-line bg-s1"></i>7-day average</span>' + (hasPlan ? '<span><i class="key-line bg-s2"></i>' + (G.direction === 'maintain' ? 'Maintenance weight' : 'Plan pace') + '</span>' : '') + '</div><div class="chart" id="b-chart"></div></div>'
+    + stepsCardHtml()
     + table;
   const xMin = ws.length && ws[0].date < G.baseline ? ws[0].date : G.baseline;
   const xMax = latest && latest.date > G.end ? latest.date : G.end;
@@ -97,4 +98,18 @@ function storeBody(date, prev) {
   save(state.mode === 'remote' ? bodyPath(date) : 'local/body', prev, 0);
   // Skipped the weight at sign-up? The first weigh-in becomes the starting weight.
   if (prev && prev.weight > 0 && state.profile && state.profile.goal && state.profile.goal.startWeight == null) { const p = clone(state.profile); p.goal.startWeight = prev.weight; saveProfile(p, 0); }
+}
+
+// ---- 1.8.0 · Steps from Health Connect: last 4 weeks, with the 7-day average against the week before ----
+function stepsCardHtml() {
+  if (typeof hcHas !== 'function' || !hcHas('steps')) return '';
+  const D = hcData().steps || {}, today = todayIso(), days = [];
+  for (let i = 27; i >= 0; i--) days.push(addDays(today, -i));
+  const vals = days.map(d => D[d] || 0); if (!vals.some(v => v > 0)) return '';
+  const avg = a => Math.round(a.reduce((x, y) => x + y, 0) / a.length), a7 = avg(vals.slice(-7)), p7 = avg(vals.slice(-14, -7)), goal = stepGoal(), mx = Math.max(goal, ...vals);
+  const diff = p7 ? Math.round((a7 - p7) / p7 * 100) : null;
+  return '<div class="card"><div class="section-h"><h2>Steps</h2><span class="muted small">Last 4 weeks</span></div>'
+    + '<p style="margin:0 0 8px"><b class="num">' + a7.toLocaleString() + '</b> <span class="muted small">a day this week' + (diff != null ? ' · ' + (diff >= 0 ? '+' : '') + diff + '% vs last week' : '') + ' · goal ' + goal.toLocaleString() + '</span></p>'
+    + '<div class="steps28" aria-label="Daily steps, last 4 weeks">' + days.map((d, i) => '<i title="' + fmtDate(d) + ': ' + vals[i].toLocaleString() + '" style="height:' + Math.max(3, Math.round(vals[i] / mx * 100)) + '%"' + (vals[i] >= goal ? ' class="hit"' : '') + '></i>').join('') + '<b class="goal-line" style="bottom:' + Math.round(goal / mx * 100) + '%"></b></div>'
+    + '<p class="small muted" style="margin:6px 0 0">Walking more is the easiest way to burn extra calories without eating into your recovery.</p></div>';
 }

@@ -334,9 +334,11 @@ function renderLog(force) {
       ? '<div class="banner light-on" role="status"><div><b>Light day.</b> About 15% lighter, bottom of the range, nothing near failure.' + (nNormal ? ' ' + nNormal + ' exercise' + (nNormal > 1 ? 's' : '') + ' at normal weights.' : ' Any exercise that feels fine can stay at normal weights.') + '</div><button type="button" class="btn ghost" data-lightday="0">Turn off</button></div>'
       : fatigueFlag(state.sessions, state.date) && !hasLogged(sess)
         ? '<div class="lightbar tired"><span>Your last few workouts felt like a lot. A light day today would help you recover.</span><button type="button" class="btn" data-lightday="1">Make it a light day</button></div>'
-        : '<div class="lightbar"><span>Tired, sore, or a joint acting up?</span><button type="button" class="btn ghost" data-lightday="1">Make it a light day</button></div>');
+        : (() => { const rc = state.date === todayIso() && typeof recToday === 'function' ? recToday() : null;
+            if (rc) return rc.level === 'good' || hasLogged(sess) ? '' : '<div class="lightbar tired"><span>' + (rc.level === 'rest' ? 'You’re not well recovered today.' : 'Recovery is a bit low today.') + ' A light day would help.</span><button type="button" class="btn" data-lightday="1">Make it a light day</button></div>';
+            return '<div class="lightbar"><span>Tired, sore, or a joint acting up?</span><button type="button" class="btn ghost" data-lightday="1">Make it a light day</button></div>'; })());
   }
-  $('#log-banners').innerHTML = banners.join('');
+  $('#log-banners').innerHTML = banners.filter(Boolean).join('');
   $('#log-cards').innerHTML = warmRowHtml() + orderedIds(dp).map(id => cardHtml(R.ex[id], deload)).join('');
   $('#log-empty').innerHTML = (dp.ex || []).length ? '' : '<div class="card empty">' + esc(dp.name || 'This day') + ' has no exercises yet. <button type="button" class="btn" data-go="plan" style="margin-left:6px">Add some on the Plan tab</button></div>';
   renderDayProgress();
@@ -373,12 +375,17 @@ function commitCard(exId) {
 function updateSession(fn) {
   const key = sessKey();
   const sess = state.sessions[key] ? clone(state.sessions[key]) : { date: state.date, day: state.day, ex: {} };
+  const wasRated = !!sess.rating;
   sess.date = state.date; sess.day = state.day; sess.ex = sess.ex || {};
   fn(sess);
+  // When the workout started and finished (for Health Connect): start at Start or the first set, end at the last change before rating.
+  const now = new Date().toISOString();
+  if (hasLogged(sess)) { if (!sess.startAt) sess.startAt = now; if (!wasRated) sess.endAt = now; }
   sess.week = weekOf(state.date, G.start); sess.deload = isDeload(state.date, G); sess.updatedAt = new Date().toISOString(); sess.v = 5;
   state.sessions = Object.assign({}, state.sessions); state.sessions[key] = sess;
   logSig = JSON.stringify([state.day, state.date, state.sessions, settings(), R.days, ui.expanded]);
   save(sessPath(key), sess);
+  if (sess.rating && !wasRated && typeof hcSaveWorkout === 'function') hcSaveWorkout(key, sess);
 }
 function laterIds() { const s = state.sessions[sessKey()]; return (s && s.later) || []; }
 function skipIds() { const s = state.sessions[sessKey()]; return (s && s.skip) || []; }

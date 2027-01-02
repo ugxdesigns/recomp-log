@@ -2,6 +2,7 @@
 // One step back per press, innermost first. Returns true when it handled the press; false means "leave the app".
 function handleBack() {
   // 0. The interval timer, then a badge pop-up
+  if ($('#perm-screen')) { closePerms(); return true; }
   if (howToOpen()) { closeHowTo(); return true; }
   if (wuOpen()) { wuDone(true); return true; }
   if (ivOpen()) { ivClose($('#iv [data-iv="close"]')); return true; }
