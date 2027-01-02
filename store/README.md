@@ -64,7 +64,13 @@ Tablet screenshots are optional; leave them empty.
 4. Save → Review release → Start rollout.
 5. Record it in `releases/README.md` (Play Store column, build marked on Play).
 
-**Right after the upload:** Test and release → App integrity → App signing → copy the SHA-1 and SHA-256 of the *App signing key certificate* → Firebase → Project settings → Your apps → Recomp Log → Add fingerprint (both). Google sign-in from the Play Store needs these.
+**Right after the upload, and again after any change on the App signing page:**
+1. Test and release → App integrity → App signing → **Copy all certificate fingerprints**. This copies every key Play signs with: the current key (Classical and Post-quantum), **every previous app signing key**, and the upload key. Copying only the top key is how Play testers got locked out in Jan 2027: a previous key's SHA-1 was missing.
+2. Firebase → Project settings → Your apps → Recomp Log → Add fingerprint: every SHA-1 and every SHA-256 from that list. Keep the old ones.
+3. Check the pairs: Firebase should show as many SHA-1s as SHA-256s. A SHA-256 with no SHA-1 partner means a key is half-registered, and Google sign-in checks the SHA-1.
+4. Google Cloud → Google Auth Platform → Clients: there should be one Android client per SHA-1. If one is missing after a few minutes, create it (Android, `com.recomplog.app`, that SHA-1).
+5. Before inviting testers, install from the Play Store on your own phone and sign in. The builds from GitHub are signed with the upload key, so they can sign in even when Play's copy can't.
+6. Download the new `google-services.json` and give it to Claude to put in the project.
 
 ## Updating the images
 
