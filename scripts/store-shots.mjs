@@ -26,8 +26,8 @@ const SHOTS = [
   { file: 'phone-4-today', title: 'Know what to lift today', sub: 'Your next workout, one tap away' },
   { file: 'phone-5-workout', title: 'One exercise at a time', sub: 'A starting weight for every lift, in kg or lb' },
   { file: 'phone-6-warmup', title: 'Warm up the right way', sub: 'A guided warm-up, fitted to each day' },
-  { file: 'phone-7-progress', title: 'Watch every lift grow', sub: 'Recent bests and sets per muscle, week by week' },
-  { file: 'phone-8-import', title: 'Bring your history', sub: 'Import from Strong or Hevy, export any time' },
+  { file: 'phone-7-progress', title: 'Watch every lift grow', sub: 'Strength by muscle, week by week' },
+  { file: 'phone-8-dashboard', title: 'Losing fat, not muscle?', sub: 'Weight, body fat and strength in one view' },
 ];
 
 const b = await chromium.launch({ channel: 'chrome' });
@@ -35,12 +35,13 @@ const wait = (pg, ms = 300) => pg.waitForTimeout(ms);
 async function app(opts = {}) {
   const ctx = await b.newContext({ viewport: { width: 412, height: 826 }, deviceScaleFactor: 2, colorScheme: opts.dark ? 'dark' : 'light' });
   const pg = await ctx.newPage(); pg.on('pageerror', e => console.log('page error:', e.message));
+  await pg.route('**/pro.json*', r => r.fulfill({ body: '{"enabled":false}', contentType: 'application/json' }));
   await pg.goto(URL0);
   if (opts.fresh) await pg.evaluate(() => localStorage.clear());
   else {
     await pg.evaluate(SEED);
     // No pop-ups over the screens; form tips on for everyone.
-    await pg.evaluate(() => { localStorage.setItem('recomp-badges-seen', JSON.stringify(['first','w10','w25','w50','w100','week','s4','s8','s12','b1','b25','b100','t10','t100'])); localStorage.setItem('recomp-tips', 'on'); });
+    await pg.evaluate(() => { localStorage.setItem('recomp-badges-seen', JSON.stringify(['first','w10','w25','w50','w100','week','s4','s8','s12','b1','b25','b100','t10','t100'])); localStorage.setItem('recomp-tips', 'on'); localStorage.setItem('recomp-perms-v1', '1'); localStorage.setItem('recomp-pro-preview', '0'); });
   }
   await pg.reload(); await wait(pg, 900);
   await dismiss(pg);
@@ -86,10 +87,10 @@ async function startWorkout(pg) {
   await shot(pg, 'phone-6-warmup'); }
 // 7. Progress.
 { const pg = await app(); await pg.click('#tab-progress'); await wait(pg, 600); await shot(pg, 'phone-7-progress'); }
-// 8. Export and import (Profile).
-{ const pg = await app(); await pg.click('#tab-profile'); await wait(pg, 500);
-  await pg.evaluate(() => { const d = document.querySelector('[data-acc="xfer"]'); if (d) { d.open = true; d.scrollIntoView({ block: 'start' }); window.scrollBy(0, -80); } });
-  await shot(pg, 'phone-8-import'); }
+// 8. The Recomp dashboard (Progress → Body).
+{ const pg = await app(); await pg.click('#tab-progress'); await wait(pg, 400); await pg.click('#ptab-body'); await wait(pg, 600);
+  await pg.evaluate(() => { const d = document.querySelector('#pane-body .dash'); if (d) { d.scrollIntoView({ block: 'start' }); window.scrollBy(0, -16); } });
+  await shot(pg, 'phone-8-dashboard'); }
 
 // Frame each screen: 1080×1920, blue gradient, caption, phone.
 const font = f => 'data:font/woff2;base64,' + fs.readFileSync(path.join(www, 'fonts', f)).toString('base64');
