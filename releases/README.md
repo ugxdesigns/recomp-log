@@ -29,6 +29,7 @@ The build number is the GitHub Actions run number. Play uses it as the version c
 
 | Build | Date | Version | Commit | Result | What it was | Status |
 |---|---|---|---|---|---|---|
+| 67 | 2 Jan 2027 | 1.9.0 | `746b2dc` | ✅ | Rebrand: Recomp Log is now Fortilean; one-time note for existing users | **for Play with the Fortilean listing** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/53333882851) |
 | 62 | 2 Jan 2027 | 1.9.0 | — | ✅ | How-to arm fixes, tidy on return, design system, first-run tour | **uploaded to closed testing** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/53325585909) |
 | 58 | 2 Jan 2027 | 1.9.0 | `df5ad60` | ✅ | Recovery and light-day offer in one card on Today; free users go back to Blue at Pro launch; light-day link fix | **test only for now** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/53319480361) |
 | 57 | 2 Jan 2027 | 1.9.0 | `049d8e4` | ✅ | Same app as 56 (build list update only) | skip · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/53315835172) |
