@@ -1,4 +1,4 @@
-# Recomp Log: version history
+# Fortilean (formerly Recomp Log): version history
 
 Each release has a **version name** (what users see, for example 1.0.0) and a **build number** (the GitHub Actions run number, which Play uses as the version code and which always goes up).
 Build files are named `recomp-log-<version>-build<number>.aab`, so the file you upload tells you exactly which version it is.
@@ -17,6 +17,11 @@ The full list of builds (date, commit, result, download link) is in [`releases/R
 ## 1.9.0 (Pro built in, switched off; fixes from 1.8.0 testing)
 
 Build 55 · test build. Includes everything in 1.8.0.
+
+**Rebrand build · Recomp Log is now Fortilean (test build):**
+- The app, launcher label, home-screen widget, welcome and sign-up screens, header wordmark (Forti + lean in the accent colour), paywall (Fortilean Pro), help text, notifications, Health Connect entries, feedback email, backups and CSV exports now say Fortilean. Privacy and account-deletion pages too (same web addresses).
+- Existing users see “Recomp Log is now Fortilean. Same app, same workouts and data.” once on Today; new sign-ups don't.
+- Backups made before the rename still load. Unchanged on purpose: package ID `com.recomplog.app`, Pro product IDs, saved data.
 
 **Build 62 · how-to fixes, tidy on return, design system (test build):**
 - **How-to arm fixes:** overhead triceps extensions (dumbbell, kettlebell, cable) now bend behind the head instead of swinging forward; straight-arm pulldown, ski erg and dumbbell pullover keep the arms long; back squat, Smith squat, hack squat and band good morning hold the bar/handles at the shoulders with elbows down; cable crunch keeps the rope by the head; low-to-high cable fly rises with a soft bend; ab wheel keeps the arms straight; high knees pump the arms properly. Burpee tabata now shows the burpee, not high knees.

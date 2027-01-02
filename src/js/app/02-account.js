@@ -134,7 +134,7 @@ function renderWelcome() {
       + '<div class="wl-switch">New here? <button type="button" data-auth="signup">Create an account</button></div>'
       + '<button type="button" class="wl-skip" data-auth="local">Use without an account</button>' + legal;
   } else {
-    html = '<div class="wl-logo">' + APP_MARK + '</div><h2>Recomp Log</h2>'
+    html = '<div class="wl-logo">' + APP_MARK + '</div><h2>Fortilean</h2>'
       + '<p class="wl-tag">The workout log that tells you what to lift next.</p>'
       + '<ul class="wl-points"><li><b>1</b>Suggested weight and reps for every set</li><li><b>2</b>Rest timer right on your lock screen</li><li><b>3</b>Progress for every lift and muscle group</li></ul>'
       + '<div class="wl-actions"><button type="button" class="btn" data-auth="signup">Get started</button>'

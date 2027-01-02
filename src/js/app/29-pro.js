@@ -87,7 +87,7 @@ function proRowHtml() {
     const life = /lifetime/i.test(i.product) || !i.expires;
     const plan = life ? 'Lifetime' : /year|annual/i.test(i.product) ? 'Yearly' : /month/i.test(i.product) ? 'Monthly' : 'Pro';
     const sub = life ? 'Yours for good. Thank you!' : (i.period === 'TRIAL' ? 'Free trial · ' : '') + (i.willRenew ? 'Renews ' : 'Ends ') + fmtDate(String(i.expires).slice(0, 10));
-    return '<div class="card pro-row on"><div><span class="pro-badge">PRO</span><b>Recomp Log Pro · ' + plan + '</b><small>' + esc(sub) + '</small></div>' + (life ? '' : '<button type="button" class="btn sec" data-pro-manage>Manage</button>') + '</div>';
+    return '<div class="card pro-row on"><div><span class="pro-badge">PRO</span><b>Fortilean Pro · ' + plan + '</b><small>' + esc(sub) + '</small></div>' + (life ? '' : '<button type="button" class="btn sec" data-pro-manage>Manage</button>') + '</div>';
   }
   const gEnd = graceEnds(), gOn = g && gEnd && todayIso() < gEnd && (g.sync || g.zones);
   // One card, worded around the person's own goal and log: the question Pro answers for them.

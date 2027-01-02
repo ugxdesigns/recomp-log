@@ -29,7 +29,7 @@ import java.time.ZoneId
 
 /**
  * Health Connect, the parts the Health plugin can't do:
- * - one permission screen for everything Recomp Log uses (so there is a single Connect button),
+ * - one permission screen for everything Fortilean uses (so there is a single Connect button),
  * - saving a finished workout as an exercise session.
  * Reading samples still goes through the Health plugin.
  */

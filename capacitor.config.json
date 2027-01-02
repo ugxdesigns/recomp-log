@@ -1,6 +1,6 @@
 {
   "appId": "com.recomplog.app",
-  "appName": "Recomp Log",
+  "appName": "Fortilean",
   "webDir": "www",
   "android": {
     "allowMixedContent": false,

@@ -125,7 +125,7 @@ async function applyReminders(ask) {
   const r = remGet(), list = [];
   const hm = t => { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); return m ? [+m[1], +m[2]] : [8, 0]; };
   const next = R.days.length && state.profile ? dayPlan(pickDay(state.sessions, todayIso(), R.days, G.start)) : null;
-  if (r.train.on) { const t = hm(r.train.time); r.train.days.forEach(d => list.push({ id: 3000 + d, title: 'Training day', body: next ? 'Up next: ' + (next.name || 'your workout') + '. Open Recomp Log to start.' : 'Open Recomp Log to start your workout.', weekday: d, hour: t[0], minute: t[1] })); }
+  if (r.train.on) { const t = hm(r.train.time); r.train.days.forEach(d => list.push({ id: 3000 + d, title: 'Training day', body: next ? 'Up next: ' + (next.name || 'your workout') + '. Open Fortilean to start.' : 'Open Fortilean to start your workout.', weekday: d, hour: t[0], minute: t[1] })); }
   if (r.weigh.on) { const t = hm(r.weigh.time); r.weigh.days.forEach(d => list.push({ id: 3010 + d, title: 'Weigh-in', body: 'Step on the scale before breakfast and log it on Today.', weekday: d, hour: t[0], minute: t[1] })); }
   try { return await NA.setReminders(list, !!ask); } catch (e) { return 'error'; }
 }
@@ -148,7 +148,7 @@ function remSummary() { const r = remGet(); const on = [r.train.on && 'training 
 async function remChanged(ask) {
   const res = await applyReminders(ask);
   const st = $('#rem-status');
-  if (st) st.textContent = res === 'denied' ? 'Notifications are off for Recomp Log. Tap Turn on above, then try again.' : res === 'error' ? 'Couldn’t set the reminders. Try again.' : '';
+  if (st) st.textContent = res === 'denied' ? 'Notifications are off for Fortilean. Tap Turn on above, then try again.' : res === 'error' ? 'Couldn’t set the reminders. Try again.' : '';
   const sm = document.querySelector('details[data-acc="rem"] summary small'); if (sm) sm.textContent = remSummary();
 }
 function bindReminders() {
@@ -180,6 +180,6 @@ function tipsReset() { ['intro', 'focus'].forEach(k => { try { localStorage.remo
 function renderIntro() {
   const host = $('#intro-card'); if (!host) return;
   if (tipSeen('intro') || ui.focus) { host.innerHTML = ''; return; }
-  host.innerHTML = '<section class="card intro"><div class="intro-h"><h3>How Recomp Log works</h3><button type="button" class="linklike" data-tip-close="intro">Got it</button></div>' + introSteps()
-    + '<p class="muted small" style="margin:8px 0 0">More detail any time in Profile → How Recomp Log works.</p></section>';
+  host.innerHTML = '<section class="card intro"><div class="intro-h"><h3>How Fortilean works</h3><button type="button" class="linklike" data-tip-close="intro">Got it</button></div>' + introSteps()
+    + '<p class="muted small" style="margin:8px 0 0">More detail any time in Profile → How Fortilean works.</p></section>';
 }

@@ -65,7 +65,7 @@ async function hcConnect() {
   if (!hc.avail) { hc.busy = false; renderHealth(); return false; }
   const r = await NA.healthConnectAll(); hc.busy = false;
   const g = (r && r.granted) || []; hcSetGranted(g);
-  hc.status = g.length ? '' : 'Nothing was allowed. You can turn things on for Recomp Log in Health Connect any time.';
+  hc.status = g.length ? '' : 'Nothing was allowed. You can turn things on for Fortilean in Health Connect any time.';
   renderHealth(); if (g.length) healthSync(true);
   return g.length > 0;
 }
@@ -128,7 +128,7 @@ function hcSaveWorkout(key, sess) {
   if (!(en > st)) return;
   const dp = dayPlan(sess.day) || {}, exs = (dp.ex || []).filter(e => sess.ex && sess.ex[e.id] && (sess.ex[e.id].sets || []).some(x => x && x.done));
   const kind = exs.length && exs.every(e => e.load === 'hiit') ? 'hiit' : exs.length && exs.every(e => e.load === 'cardio' || e.load === 'hiit') ? 'cardio' : 'strength';
-  NA.healthSaveWorkout({ id: 'recomp-' + key, start: st, end: Math.max(en, st + 60000), title: 'Recomp Log · ' + (dp.name || 'Workout'), kind: kind });
+  NA.healthSaveWorkout({ id: 'recomp-' + key, start: st, end: Math.max(en, st + 60000), title: 'Fortilean · ' + (dp.name || 'Workout'), kind: kind });
 }
 
 function bindHealth() {
@@ -154,7 +154,7 @@ function updateWidget(info) {
   const goal = weeklyGoal(), sk = weekStreak();
   const done = info && info.total > 0 && info.n >= info.total;
   const d = {
-    eyebrow: (done ? 'Done today' : state.date === todayIso() ? 'Up next' : 'Workout') + ' · Recomp Log',
+    eyebrow: (done ? 'Done today' : state.date === todayIso() ? 'Up next' : 'Workout') + ' · Fortilean',
     title: dp.name || 'Workout',
     sub: (dp.focus ? dp.focus + ' · ' : '') + (dp.ex || []).length + ' exercises',
     week: 'This week ' + ((info && info.nDone) || 0) + '/' + goal,

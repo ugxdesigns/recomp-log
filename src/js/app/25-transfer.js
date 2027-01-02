@@ -1,4 +1,4 @@
-// ---------- 1.7.0 · Export to CSV, and bring in history from Strong, Hevy or a Recomp Log CSV ----------
+// ---------- 1.7.0 · Export to CSV, and bring in history from Strong, Hevy or a Fortilean CSV ----------
 function csvCell(v) { if (v == null) return ''; const s = String(v); return /[",\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
 function csvLine(a) { return a.map(csvCell).join(','); }
 const CSV_HEAD = ['Date', 'Workout', 'Exercise', 'Equipment', 'Set', 'Weight', 'Unit', 'Reps', 'Distance', 'Distance unit', 'Seconds', 'Rounds'];
@@ -32,7 +32,7 @@ function weighInsCsv() {
 async function saveCsv(btn, name, text) {
   const old = btn.textContent; btn.disabled = true; btn.textContent = 'Preparing…';
   try {
-    if (NA && NA.native) await NA.shareFile(name, text, 'Recomp Log ' + (/weigh/.test(name) ? 'weigh-ins' : 'workouts'));
+    if (NA && NA.native) await NA.shareFile(name, text, 'Fortilean ' + (/weigh/.test(name) ? 'weigh-ins' : 'workouts'));
     else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
   } catch (e) { if (!/cancel/i.test(String(e && e.message))) flashNotice('The file couldn’t be saved. Try again.'); }
   finally { btn.disabled = false; btn.textContent = old; }
@@ -120,10 +120,10 @@ function readExport(text) {
     get = r => ({ when: r[col('date')], title: r[col('workout name')], ex: r[col('exercise name')], set: r[col('set order')], w: num(r[col('weight')]), unit: wu !== -1 ? (/lb/i.test(r[wu]) ? 'lb' : 'kg') : null,
       reps: num(r[col('reps')]), dist: num(r[col('distance')]), sec: num(r[col('seconds')]) });
   } else if (col('exercise') !== -1 && col('workout') !== -1 && col('set') !== -1) {
-    fmt = 'Recomp Log';
+    fmt = 'Fortilean';
     get = r => ({ when: r[col('date')], title: r[col('workout')], ex: r[col('exercise')], eq: r[col('equipment')], set: r[col('set')], w: num(r[col('weight')]), unit: r[col('unit')] || null,
       reps: num(r[col('reps')]), dist: num(r[col('distance')]), sec: num(r[col('seconds')]), rounds: num(r[col('rounds')]) });
-  } else throw new Error('This file isn’t one Recomp Log can read. It reads CSV exports from Strong and Hevy, and its own CSV export.');
+  } else throw new Error('This file isn’t one Fortilean can read. It reads CSV exports from Strong and Hevy, and its own CSV export.');
   const wmap = new Map(); let rowsUsed = 0, unitKnown = true;
   rows.slice(1).forEach(r => {
     const x = get(r); if (!x.ex) return;
@@ -138,7 +138,7 @@ function readExport(text) {
     w.ex.get(x.ex).sets.push(x); rowsUsed++;
   });
   const workouts = [...wmap.values()].map(w => Object.assign(w, { ex: [...w.ex.values()].filter(e => e.sets.length) })).filter(w => w.ex.length).sort((a, b) => (a.date + a.t).localeCompare(b.date + b.t));
-  return { fmt: fmt, workouts: workouts, rows: rowsUsed, unitKnown: fmt === 'Recomp Log' ? true : unitKnown };
+  return { fmt: fmt, workouts: workouts, rows: rowsUsed, unitKnown: fmt === 'Fortilean' ? true : unitKnown };
 }
 function loadFromEq(label) { const k = Object.keys(TYPES).find(t => TYPES[t].label === label); return k || null; }
 // Work out what would be imported, without changing anything.
@@ -163,7 +163,7 @@ function planImport(data, unit) {
         if (ex.load === 'cardio') return { w: s.dist != null ? +s.dist : null, r: s.sec != null ? +(s.sec / 60).toFixed(1) : s.reps, done: true };
         if (ex.load === 'hiit') return { w: null, r: s.rounds || s.reps, done: true };
         if (ex.load === 'time') return { w: s.w || 0, r: s.sec != null ? s.sec : s.reps, u: u, done: true };
-        if (ex.load === 'carry') return { w: s.w, r: s.dist != null ? Math.round(s.dist * (data.fmt === 'Recomp Log' ? 1 : 1000)) : s.reps, u: u, done: true };
+        if (ex.load === 'carry') return { w: s.w, r: s.dist != null ? Math.round(s.dist * (data.fmt === 'Fortilean' ? 1 : 1000)) : s.reps, u: u, done: true };
         if (ex.load === 'assist') return { w: s.w != null ? -Math.abs(s.w) : null, r: s.reps, u: u, done: true };
         return { w: ex.load === 'band' ? null : (s.w != null ? s.w : 0), r: s.reps, u: u, done: true };
       }).filter(s => s.r != null && s.r > 0);
@@ -249,8 +249,8 @@ function bindTransfer() {
     const u = e.target.closest('[data-xfer-unit]'); if (u && xfer.data) { xfer.unit = u.dataset.xferUnit; xfer.plan = planImport(xfer.data, xfer.unit); renderTransfer(); return; }
     const b = e.target.closest('[data-xfer]'); if (!b || b.tagName === 'INPUT') return;
     const a = b.dataset.xfer;
-    if (a === 'csv-w') saveCsv(b, 'recomp-log-workouts-' + todayIso() + '.csv', workoutsCsv());
-    else if (a === 'csv-b') saveCsv(b, 'recomp-log-weigh-ins-' + todayIso() + '.csv', weighInsCsv());
+    if (a === 'csv-w') saveCsv(b, 'fortilean-workouts-' + todayIso() + '.csv', workoutsCsv());
+    else if (a === 'csv-b') saveCsv(b, 'fortilean-weigh-ins-' + todayIso() + '.csv', weighInsCsv());
     else if (a === 'cancel') { xfer.plan = null; xfer.data = null; renderTransfer(); }
     else if (a === 'showex') { xfer.showEx = !xfer.showEx; renderTransfer(); }
     else if (a === 'go' && xfer.plan && !state.readonly) {

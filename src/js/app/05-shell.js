@@ -73,7 +73,7 @@ function setView(v) {
   document.body.classList.toggle('nonav', nonav);
   if (state.mode === 'welcome') { state.view = 'welcome'; showSection('welcome'); renderWelcome(); return; }
   if (!allLoaded() || !state.role) { state.view = 'loading'; showSection('loading'); $('#top').classList.add('bare'); return; }
-  if (needsSetup()) { state.view = 'setup'; showSection('setup'); $('#top').classList.add('bare'); $('#brand').textContent = 'Recomp Log'; $('#week-pill').hidden = true; renderSetup(); return; }
+  if (needsSetup()) { state.view = 'setup'; showSection('setup'); $('#top').classList.add('bare'); $('#brand').innerHTML = '<span class="b1">Forti</span><span>lean</span>'; $('#week-pill').hidden = true; renderSetup(); return; }
   $('#top').classList.remove('bare');
   // Body and Achievements live inside Progress now.
   if (v === 'body' || v === 'achievements') { ui.ptab = v === 'body' ? 'body' : 'ach'; v = 'progress'; }
@@ -90,7 +90,7 @@ function setView(v) {
 }
 function setTitle(v) {
   const nm = state.profile && state.profile.name;
-  $('#brand').textContent = v === 'log' ? (nm ? 'Hi, ' + nm : 'Today') : TITLES[v] || 'Recomp Log';
+  $('#brand').textContent = v === 'log' ? (nm ? 'Hi, ' + nm : 'Today') : TITLES[v] || 'Fortilean';
   $('#week-pill').hidden = true;
 }
 function render() {
@@ -134,7 +134,7 @@ async function migrateLocal(btn) {
 // ---------- header ----------
 function renderHeader() {
   const brand = $('#brand');
-  if (!state.role) brand.innerHTML = '<span class="b1">Recomp</span> <span>log</span>';
+  if (!state.role) brand.innerHTML = '<span class="b1">Forti</span><span>lean</span>';
   else { const nm = state.profile && state.profile.name; brand.innerHTML = (nm ? '<span class="b1"></span> ' : '<span class="b1">Training</span> ') + '<span>log</span>'; if (nm) brand.querySelector('.b1').textContent = nm + '’s'; }
   if (!state.role || !state.profile) return;
   const t = todayIso(); const wk = weekOf(t, G.start); const tw = totalWeeks(G);

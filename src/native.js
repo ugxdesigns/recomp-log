@@ -1,4 +1,4 @@
-// Recomp Log: bridge between the web app and Android.
+// Fortilean: bridge between the web app and Android.
 // In a plain browser this still marks the page as the standalone app (on-device storage, backups),
 // and every native call quietly does nothing.
 (function () {
@@ -317,7 +317,7 @@
         return ((r && r.samples) || []).map(function (x) { return { value: +x.value, start: x.startDate, end: x.endDate, source: x.sourceId || x.sourceName || '', stages: x.stages || null }; });
       }, function () { return []; });
     },
-    // Workouts logged by other apps since sinceIso: [{ id, type, start, end, mins, kcal, km, source }]. Recomp Log's own are left out.
+    // Workouts logged by other apps since sinceIso: [{ id, type, start, end, mins, kcal, km, source }]. Fortilean's own are left out.
     healthWorkouts: function (sinceIso) {
       if (!HEALTH || !HEALTH.queryWorkouts) return Promise.resolve([]);
       return HEALTH.queryWorkouts({ startDate: sinceIso, endDate: new Date().toISOString(), limit: 200 }).then(function (r) {
@@ -363,7 +363,7 @@
     // Hand a text file to Android's share sheet (Drive, Gmail, Files…).
     shareFile: async function (name, text, title) {
       var r = await FS.writeFile({ path: name, data: text, directory: 'CACHE', encoding: 'utf8' });
-      await SH.share({ title: title || 'Recomp Log backup', files: [r.uri], dialogTitle: title ? 'Save ' + title : 'Save your backup' });
+      await SH.share({ title: title || 'Fortilean backup', files: [r.uri], dialogTitle: title ? 'Save ' + title : 'Save your backup' });
     },
     openUrl: function (url) { window.open(url, '_blank'); },
     // Status bar icons: light icons on the dark theme, dark icons on the light one, or follow the phone.

@@ -6,11 +6,11 @@ const APP_BUILD = '';
 const CONTACT_EMAIL = ''; // filled in from app.config.json (contactEmail) by scripts/build.mjs
 const BACKUP_KEY = 'recomp-last-backup';
 function backupData() {
-  return { app: 'recomp-log', format: 1, exportedAt: new Date().toISOString(), profile: state.profile, sessions: state.sessions, body: state.body };
+  return { app: 'fortilean', format: 1, exportedAt: new Date().toISOString(), profile: state.profile, sessions: state.sessions, body: state.body };
 }
 function readBackup(o) {
-  const bad = new Error('This file isn’t a Recomp Log backup.');
-  if (!o || typeof o !== 'object' || o.app !== 'recomp-log') throw bad;
+  const bad = new Error('This file isn’t a Fortilean backup.');
+  if (!o || typeof o !== 'object' || (o.app !== 'fortilean' && o.app !== 'recomp-log')) throw bad;   // backups from before the rename still load
   if (!o.profile || typeof o.profile !== 'object' || !o.profile.routine || !Array.isArray(o.profile.routine.days)) throw bad;
   if (o.format > 1) throw new Error('This backup was made by a newer version of the app. Update the app, then try again.');
   const sessions = o.sessions && typeof o.sessions === 'object' ? o.sessions : {};
@@ -24,7 +24,7 @@ function flashNotice(msg) {
 }
 async function saveBackup(btn) {
   const text = JSON.stringify(backupData());
-  const name = 'recomp-log-backup-' + todayIso() + '.json';
+  const name = 'fortilean-backup-' + todayIso() + '.json';
   const old = btn.textContent; btn.disabled = true; btn.textContent = 'Preparing…';
   try {
     if (NA && NA.native) await NA.shareFile(name, text);
@@ -45,7 +45,7 @@ function restoreFrom(file) {
   r.onload = () => {
     let b;
     try { b = readBackup(JSON.parse(String(r.result))); }
-    catch (e) { flashNotice(e instanceof SyntaxError ? 'This file isn’t a Recomp Log backup.' : e.message); return; }
+    catch (e) { flashNotice(e instanceof SyntaxError ? 'This file isn’t a Fortilean backup.' : e.message); return; }
     const nNew = countLogged(b.sessions), wNew = Object.keys(b.body).length;
     const nOld = countLogged(state.sessions), wOld = Object.keys(state.body || {}).length;
     if ((nOld || wOld || state.profile) && !window.confirm('Replace the log on this phone (' + nOld + ' workouts, ' + wOld + ' weigh-ins) with this backup (' + nNew + ' workouts, ' + wNew + ' weigh-ins)?')) return;
@@ -89,8 +89,8 @@ function phoneText() {
   return m ? m[2].replace(/ Build\/.*$/, '').trim() + ', Android ' + m[1] : 'unknown';
 }
 function feedbackHref() {
-  const body = '\n\n\n---\nPlease keep this so we can help:\nRecomp Log ' + versionText() + '\nPhone: ' + phoneText() + '\nSigned in: ' + (signedIn() ? 'yes' : 'no');
-  return 'mailto:' + CONTACT_EMAIL + '?subject=' + encodeURIComponent('Recomp Log feedback (' + APP_VERSION + ')') + '&body=' + encodeURIComponent(body);
+  const body = '\n\n\n---\nPlease keep this so we can help:\nFortilean ' + versionText() + '\nPhone: ' + phoneText() + '\nSigned in: ' + (signedIn() ? 'yes' : 'no');
+  return 'mailto:' + CONTACT_EMAIL + '?subject=' + encodeURIComponent('Fortilean feedback (' + APP_VERSION + ')') + '&body=' + encodeURIComponent(body);
 }
 // Send feedback as one row of the Help list (opens the email app).
 function feedbackRow() {
@@ -128,7 +128,7 @@ function bindApp() {
       persistTimer(); armSound(); tick(); NA.countdown = ''; nativeRest();
       setTimeout(() => {
         const r = NA.countdown, msg = r === 'shown' ? 'Countdown sent to the lock screen. Lock your phone now.'
-          : r === 'not-allowed' ? 'Android blocked the countdown. Check Settings → Notifications → Recomp Log → Rest countdown.'
+          : r === 'not-allowed' ? 'Android blocked the countdown. Check Settings → Notifications → Fortilean → Rest countdown.'
           : r === 'unavailable' ? 'The lock-screen timer isn’t available in this version.'
           : 'Countdown not sent (' + (r || 'no answer') + '). Send this message to support.';
         flashNotice(msg);

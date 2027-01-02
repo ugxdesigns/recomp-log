@@ -112,7 +112,7 @@ function wuNative() {
   if (wu.paused || wu.ready) { NA.intervalStop(); return; }
   // One alert: the end of this move (the next one waits for Start).
   const at = wu.start + Math.max(0, wuLeft()) * 1000, nx = wu.steps[wu.i + 1];
-  NA.intervalStart(at, 'Warm-up · ' + wu.steps[wu.i].name, [nx ? { at: at, title: 'Next: ' + nx.name, body: 'Tap Start when you’re in position' } : { at: at, title: 'Warm-up done', body: 'Open Recomp Log for your first exercise' }]);
+  NA.intervalStart(at, 'Warm-up · ' + wu.steps[wu.i].name, [nx ? { at: at, title: 'Next: ' + nx.name, body: 'Tap Start when you’re in position' } : { at: at, title: 'Warm-up done', body: 'Open Fortilean for your first exercise' }]);
 }
 function wuClose() {
   clearTimeout(wu.t); wu.on = false;

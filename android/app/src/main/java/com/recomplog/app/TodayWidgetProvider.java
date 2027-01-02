@@ -22,7 +22,7 @@ public class TodayWidgetProvider extends AppWidgetProvider {
 
     static RemoteViews build(Context context) {
         SharedPreferences p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        String eyebrow = p.getString("eyebrow", "Recomp Log");
+        String eyebrow = p.getString("eyebrow", "Fortilean");
         String title = p.getString("title", "Open the app to start");
         String sub = p.getString("sub", "");
         String week = p.getString("week", "");

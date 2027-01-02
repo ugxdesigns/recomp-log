@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Recomp Log</string>
-    <string name="title_activity_main">Recomp Log</string>
+    <string name="app_name">Fortilean</string>
+    <string name="title_activity_main">Fortilean</string>
     <string name="package_name">com.recomplog.app</string>
     <string name="custom_url_scheme">com.recomplog.app</string>
     <string name="widget_label">Today\'s workout</string>

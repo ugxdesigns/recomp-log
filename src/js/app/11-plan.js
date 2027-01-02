@@ -107,7 +107,7 @@ function introSteps() {
     + '<li><b>Weigh in a few mornings a week</b> under Progress → Body. Your trend is right below it.</li></ol>';
 }
 function howToHtml() {
-  return '<details class="card acc" id="howto" data-acc="howto"' + (ui.howOpen ? ' open' : '') + '><summary><span><b>How Recomp Log works</b><small>The basics, and how the weights and reps are worked out</small></span></summary><div class="howto small">'
+  return '<details class="card acc" id="howto" data-acc="howto"' + (ui.howOpen ? ' open' : '') + '><summary><span><b>How Fortilean works</b><small>The basics, and how the weights and reps are worked out</small></span></summary><div class="howto small">'
     + introSteps()
     + '<h4 class="howto-h">How the suggestions work</h4>'
     + '<p><b>Every set is a strength reading.</b> Weight × reps gives an estimated 1-rep max. Suggestions come from it, leaving about 1 rep in the tank on top sets and straight sets and 2 on back-offs.</p>'

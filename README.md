@@ -1,6 +1,6 @@
-# Recomp Log (Android)
+# Fortilean (Android)
 
-A workout log that suggests the weight and reps for every set. Everything stays on the phone.
+Fortilean: Fitness Tracker (formerly Recomp Log). A workout log that suggests the weight and reps for every set. Everything stays on the phone.
 
 The app is a web page put together from the files in `src/` and packaged as an Android app with [Capacitor](https://capacitorjs.com).
 GitHub Actions builds the signed files for Google Play, so nothing needs to be installed on your computer.

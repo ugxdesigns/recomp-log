@@ -331,6 +331,8 @@ function renderLog(force) {
     const ws = weighIns(state.body), lw = ws[ws.length - 1], ago = lw ? daysBetween(lw.date, state.date) : null;
     // A week without a weigh-in: the weigh-in card below says so (no separate banner).
   }
+  // The rename, said once to people who used the app before it (new sign-ups never see it).
+  if (!renameSeen()) banners.unshift('<div class="banner light-on" role="status"><div><b>Recomp Log is now Fortilean.</b> Same app, same workouts and data.</div><button type="button" class="btn ghost" data-rename-ok>Got it</button></div>');
   if (!deload && (dp.ex || []).length) { const cbh = comebackBannerHtml(); if (cbh) banners.push(cbh); }
   if (!deload && (dp.ex || []).length) {
     const ld = lightDay(), sess = state.sessions[sessKey()], nNormal = ld ? ((sess && sess.normal) || []).filter(id => (dp.ex || []).some(e => e.id === id)).length : 0;
@@ -357,6 +359,7 @@ function bindLightDay() {
     renderLog(true); retarget();
   });
   $('#log-banners').addEventListener('click', e => {
+    if (e.target.closest('[data-rename-ok]')) { renameDone(); renderLog(true); return; }
     if (e.target.closest('[data-go="body"]')) { const q = $('#qw-in'); if (q && state.view === 'log') { q.scrollIntoView({ block: 'center' }); q.focus(); } else go('body'); return; }
     const b = e.target.closest('[data-lightday]'); if (!b || state.readonly) return;
     const on = b.dataset.lightday === '1';
@@ -399,6 +402,9 @@ function updateSession(fn) {
 }
 function laterIds() { const s = state.sessions[sessKey()]; return (s && s.later) || []; }
 function skipIds() { const s = state.sessions[sessKey()]; return (s && s.skip) || []; }
+const RENAME_KEY = 'recomp-renamed-fortilean';
+function renameSeen() { try { return localStorage.getItem(RENAME_KEY) === '1'; } catch (e) { return true; } }
+function renameDone() { try { localStorage.setItem(RENAME_KEY, '1'); } catch (e) {} }
 function lightDay() { const s = state.sessions[sessKey()]; return !!(s && s.lightDay); }
 // Days since any training before today (a real layoff, not just a day that comes round less often).
 function layoffDays() {

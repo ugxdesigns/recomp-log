@@ -32,7 +32,7 @@ async function fresh(opts = {}) {
   await noTour(pg);
   // Mark every badge as already seen so a pop-up never covers what a test taps (the badge test resets this).
   // The permissions step is marked as seen too (its own test resets it).
-  await pg.goto(APP_URL); await pg.evaluate(SEED); await pg.evaluate(() => localStorage.setItem('recomp-perms-v1', '1')); await pg.evaluate(() => localStorage.setItem('recomp-badges-seen', JSON.stringify(['first','w10','w25','w50','w100','week','s4','s8','s12','b1','b25','b100','t10','t100','weigh10','weigh50','ss','back','goal','w250','s26','month','b250','pu1','pu10','sqbw','benchbw','dl15','t250','t500','sets500','sets1000','cmin300','cmin1000','ss10','try10','try25','kb1','hiit1','z2','allgroups','weigh100','wkweek','bfgoal']))); await pg.evaluate(() => localStorage.setItem('recomp-warmup', 'off')); await pg.reload(); await pg.waitForTimeout(700);
+  await pg.goto(APP_URL); await pg.evaluate(SEED); await pg.evaluate(() => localStorage.setItem('recomp-perms-v1', '1')); if (!opts.rename) await pg.evaluate(() => localStorage.setItem('recomp-renamed-fortilean', '1')); await pg.evaluate(() => localStorage.setItem('recomp-badges-seen', JSON.stringify(['first','w10','w25','w50','w100','week','s4','s8','s12','b1','b25','b100','t10','t100','weigh10','weigh50','ss','back','goal','w250','s26','month','b250','pu1','pu10','sqbw','benchbw','dl15','t250','t500','sets500','sets1000','cmin300','cmin1000','ss10','try10','try25','kb1','hiit1','z2','allgroups','weigh100','wkweek','bfgoal']))); await pg.evaluate(() => localStorage.setItem('recomp-warmup', 'off')); await pg.reload(); await pg.waitForTimeout(700);
   return pg;
 }
 const wait = (pg, ms = 250) => pg.waitForTimeout(ms);
@@ -670,6 +670,18 @@ try {
     await wait(pg, 500);
     ok(await pg.locator('#plan-sheet').isHidden(), 'swiping down closes Change my plan');
     ok(!pg.errors.length, 'no page errors with Pro', pg.errors.join(' | '));
+    await pg.context().close();
+  }
+  // ---- Rename: Recomp Log is now Fortilean ----
+  {
+    const pg = await fresh({ rename: true });
+    ok((await pg.textContent('#brand')).length > 0 && (await pg.title()) === 'Fortilean', 'the app is called Fortilean', await pg.title());
+    ok(/Recomp Log is now Fortilean/.test(await pg.textContent('#log-banners')), 'people who used the app before see the new name once on Today');
+    await pg.click('#log-banners [data-rename-ok]'); await wait(pg);
+    ok(!/now Fortilean/.test(await pg.textContent('#log-banners')), 'Got it hides it');
+    await pg.reload(); await wait(pg, 800);
+    ok(!/now Fortilean/.test(await pg.textContent('#log-banners')), 'and it stays hidden');
+    ok(!pg.errors.length, 'no page errors with the rename', pg.errors.join(' | '));
     await pg.context().close();
   }
   // ---- 2.0: layout: Lifts in sections, long lists folded, grouped settings, icon-only menu ----

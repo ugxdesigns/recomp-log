@@ -110,7 +110,7 @@ function ivNative() {
   const ph = ivPhases(), list = []; let at = iv.start;
   ph.forEach(p => { at += p.len * 1000; });
   const end = at; at = iv.start;
-  ph.forEach((p, i) => { at += p.len * 1000; const nx = ph[i + 1]; if (nx) list.push({ at: at, title: nx.kind === 'work' ? 'Go! Round ' + nx.round + ' of ' + iv.rounds : 'Easy', body: nx.kind === 'work' ? nx.len + ' s hard' : nx.len + ' s to catch your breath' }); else list.push({ at: at, title: 'Intervals done', body: 'Open Recomp Log to log your rounds' }); });
+  ph.forEach((p, i) => { at += p.len * 1000; const nx = ph[i + 1]; if (nx) list.push({ at: at, title: nx.kind === 'work' ? 'Go! Round ' + nx.round + ' of ' + iv.rounds : 'Easy', body: nx.kind === 'work' ? nx.len + ' s hard' : nx.len + ' s to catch your breath' }); else list.push({ at: at, title: 'Intervals done', body: 'Open Fortilean to log your rounds' }); });
   NA.intervalStart(end, iv.rounds + ' rounds · ' + iv.on + ' s on, ' + iv.off + ' s off', list);
 }
 function ivRoundsDone() {
