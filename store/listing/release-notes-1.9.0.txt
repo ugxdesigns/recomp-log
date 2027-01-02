@@ -1,8 +1,8 @@
+- Recomp Log is now Fortilean. Same app, same workouts and data
 - New Recomp dashboard: weight, body fat, lean mass and strength together
 - Estimated 1-rep-max trend for each lift
 - Sets per muscle over 6 weeks, with a target range
 - Health Connect: steps, sleep and a daily recovery check
 - Cleaner Progress, Profile and menu; long lists fold away
-- 25 colour themes
-- A quick tour for new users
+- 25 colour themes and a quick tour for new users
 - Fixed arm movements in several how-to animations

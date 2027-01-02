@@ -10,7 +10,7 @@ This folder records every version and every build of Recomp Log. Each entry give
 
 | Version | Build to use | Branch | Play Store | Release notes |
 |---|---|---|---|---|
-| **1.9.0** (Pro built in, switched off) | **62** (55, 56, 58, 60 before) | 2 Jan 2027 | Closed testing (uploaded by Urvish) | [release-notes-1.9.0.txt](../store/listing/release-notes-1.9.0.txt) |
+| **1.9.0** (Pro built in, switched off) | **67** (55, 56, 58, 60, 62 before) | 2 Jan 2027 | Closed testing (uploaded by Urvish) | [release-notes-1.9.0.txt](../store/listing/release-notes-1.9.0.txt) |
 | **1.8.0** (Health Connect in one tap, layout, permissions step) | **54** | — | Test build; needs the Health apps declaration updated before Play | [release-notes-1.8.0.txt](../store/listing/release-notes-1.8.0.txt) |
 | **1.7.0** (How to, fitted plans, sign-in fix) | **52** | `release/1.7.0` (after release) | For closed testing (2 Jan 2027) | [release-notes-1.7.0.txt](../store/listing/release-notes-1.7.0.txt) |
 | **1.6.0** (warm up, make it yours) | **38** | `release/1.6.0` (after release) | Uploaded to closed testing, in review (1 Jan 2027) | [release-notes-1.6.0.txt](../store/listing/release-notes-1.6.0.txt) |
