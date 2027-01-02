@@ -1,0 +1,7 @@
+- New: How to for every exercise, with a moving figure and the grip
+- New: 3-step sign-up, and a plan that fits the time you pick
+- No bench at home? Plans use floor moves instead
+- Starting weights for every exercise, in kg or lb
+- Supersets, guided warm-up, gentle comeback after a break
+- Export and import (CSV, Strong, Hevy)
+- Google sign-in fixed, plus many smaller fixes

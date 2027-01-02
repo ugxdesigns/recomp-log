@@ -38,6 +38,14 @@
           }
         },
         {
+          "client_id": "740285431363-vsdgqu5ni619s79l0322o43dc455cro6.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.recomplog.app",
+            "certificate_hash": "28909899d703c1ce0f0166d7bd7b16af7054ac2a"
+          }
+        },
+        {
           "client_id": "740285431363-sdacpjkhbs7fu0ipmjpd9vpl1451v362.apps.googleusercontent.com",
           "client_type": 3
         }

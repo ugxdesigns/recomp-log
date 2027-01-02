@@ -16,7 +16,7 @@ The full list of builds (date, commit, result, download link) is in [`releases/R
 
 ## 1.7.0 (test build: how to, bring your history, quicker start)
 
-Build 51 · for testing on your phone only, not for Play until after production. Includes everything in 1.6.0.
+Build 52 · for testers on your phone only, not for Play until after production. Includes everything in 1.6.0.
 
 - **Form tips (“How to”):** 2–3 short cues for all 164 exercises (e.g. lat pulldown: thighs under the pads, pull to your upper chest, let the bar rise all the way). Custom exercises get cues by movement (anything with “squat”, “row”, “curl”…).
   - Not shown to everyone: Profile → Form tips: **Open on new** (cues open the first time you do an exercise), **Button only** (default: a small How to button, closed) or **Off**. Sign-up sets it from your experience.
@@ -88,7 +88,7 @@ Build 51 · for testing on your phone only, not for Play until after production.
   - Three-part moves now go through a middle position: kettlebell clean and press (through the rack), kettlebell snatch (through a high pull), overhead press (head back as the bar passes, then through).
   - Bench presses: forearms vertical at the bottom, bar to the lower chest (as form guides describe).
 - **Button pairs the same size:** on the achievement pop-up, “See all” is now the same size as “Nice”, and the same for the paired buttons in Plan and Export and import.
-- **When releasing 1.7.0:** change the privacy policy’s Health Connect path from “Body → Health Connect” to “Profile → Your data → Health Connect”, and mention heart rate is there too.
+- **Privacy policy:** Health Connect is now under Profile → Your data, with heart rate in the same card.
 
 ## 1.6.0 (warm up, make it yours)
 

@@ -10,7 +10,7 @@ This folder records every version and every build of Recomp Log. Each entry give
 
 | Version | Build to use | Branch | Play Store | Release notes |
 |---|---|---|---|---|
-| **1.7.0** (test build) | **51** | — | Test build for your phone only; not for Play until after production | — |
+| **1.7.0** (How to, fitted plans, sign-in fix) | **52** | `release/1.7.0` (after release) | For closed testing (2 Jan 2027) | [release-notes-1.7.0.txt](../store/listing/release-notes-1.7.0.txt) |
 | **1.6.0** (warm up, make it yours) | **38** | `release/1.6.0` (after release) | Uploaded to closed testing, in review (1 Jan 2027) | [release-notes-1.6.0.txt](../store/listing/release-notes-1.6.0.txt) |
 | **1.5.0** (your plan, your kit, your cardio) | 36 | `release/1.5.0` (after release) | ✅ Approved in closed testing, with the Health Connect declaration (weight, body fat, heart rate) | [release-notes-1.5.0.txt](../store/listing/release-notes-1.5.0.txt) |
 | **1.4.0** (feels good, brings you back) | 31 | — | Not uploaded; 1.5.0 includes all of it | [release-notes-1.4.0.txt](../store/listing/release-notes-1.4.0.txt) |
@@ -27,6 +27,7 @@ The build number is the GitHub Actions run number. Play uses it as the version c
 
 | Build | Date | Version | Commit | Result | What it was | Status |
 |---|---|---|---|---|---|---|
+| 52 | 2 Jan 2027 | 1.7.0 | (this commit) | ⏳ | 1.7.0 for testers: everything in 39–51, all four signing keys in the Firebase config, privacy policy updated | **use for 1.7.0** |
 | 51 | 2 Jan 2027 | 1.7.0 | `be5533b` | ✅ | Sign-in screen shows the exact Google sign-in error (to find why Play testers can’t sign in) | **test only, don’t upload** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/53240322387) |
 | 50 | 2 Jan 2027 | 1.7.0 | `22db880` | ✅ | Full test-run fixes: save on close, lb lifts, starting weights, plan time fit, no-bench plans, pop-up timing, multi-position figures, new grips | **test only, don’t upload** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/53227408072) |
 | 49 | 2 Jan 2027 | 1.7.0 | `76cfb22` | ✅ | How-to figures fixed after a joint-by-joint audit; middle positions for 3-part moves | **test only, don’t upload** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/53222492158) |
