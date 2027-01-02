@@ -1075,3 +1075,4 @@ details[data-acc="xfer"] .filebtn { display: flex; align-items: center; justify-
 .ed-actions .btn.ghost { height: 42px; padding: 0 16px; font-size: 15px; color: var(--ink); border-width: 1.5px; }
 .bp-btns .btn.big { height: 52px; }
 .fieldset[hidden] { display: none; }
+.auth-err { display: block; margin-top: 6px; font-size: 12px; color: var(--muted); word-break: break-word; }

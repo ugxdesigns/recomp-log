@@ -72,8 +72,11 @@ async function doGoogle(btn) {
     startCloud(u);
     go('log');
   } catch (e) {
-    const msg = /network/i.test(String(e && e.message)) ? 'No connection. Check your internet and try again.' : 'Google sign-in didn’t work. Try again.';
-    if (st) st.textContent = msg; else flashNotice(msg);
+    const raw = String((e && (e.code ? e.code + ': ' : '') + (e.message || '')) || e || '').replace(/\s+/g, ' ').trim();
+    const msg = /network/i.test(raw) ? 'No connection. Check your internet and try again.' : 'Google sign-in didn’t work. Try again.';
+    // The exact error, small, so a screenshot tells us what went wrong. It also goes to crash reports.
+    if (st) { st.textContent = msg; if (raw) { const d = document.createElement('small'); d.className = 'auth-err'; d.textContent = raw.slice(0, 160); st.appendChild(d); } } else flashNotice(msg);
+    if (NA.recordError) NA.recordError('Google sign-in failed', { error: raw.slice(0, 480) });
   } finally {
     ui.authBusy = false;
     if (btn && document.body.contains(btn)) { btn.disabled = false; btn.innerHTML = old; }

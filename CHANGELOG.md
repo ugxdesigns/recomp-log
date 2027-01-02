@@ -16,7 +16,7 @@ The full list of builds (date, commit, result, download link) is in [`releases/R
 
 ## 1.7.0 (test build: how to, bring your history, quicker start)
 
-Build 50 · for testing on your phone only, not for Play until after production. Includes everything in 1.6.0.
+Build 51 · for testing on your phone only, not for Play until after production. Includes everything in 1.6.0.
 
 - **Form tips (“How to”):** 2–3 short cues for all 164 exercises (e.g. lat pulldown: thighs under the pads, pull to your upper chest, let the bar rise all the way). Custom exercises get cues by movement (anything with “squat”, “row”, “curl”…).
   - Not shown to everyone: Profile → Form tips: **Open on new** (cues open the first time you do an exercise), **Button only** (default: a small How to button, closed) or **Off**. Sign-up sets it from your experience.
@@ -51,6 +51,7 @@ Build 50 · for testing on your phone only, not for Play until after production.
 - **Every exercise has a figure now (build 47):** all 159 in the library, not just the first 40: machines, kettlebells (with kettlebell grips: handle, both hands, horns, rack), bands (the band drawn in colour), bodyweight and core moves (side plank and windmill from the front, tilting), and cardio (walk, run, treadmill, bike, rower, stair climber, elliptical, ski erg, jump rope, swimming, battle ropes, high knees). Cardio and a few bodyweight moves have no grip slide, so the overlay shows just the motion and the tips. Intervals use the same figure as their machine.
 - **Figures for every exercise in your plan (build 48):** figures were only matched to exact library names, so exercises from the built-in plans (“Flat dumbbell press”, “Machine incline press”, “Low-to-high cable fly”…) and ones you named yourself showed tips only. Now each exercise is matched by name, known plan names, then patterns that use its equipment (so “DB RDL” gets the dumbbell Romanian deadlift, “Chest pull over” the pullover, a machine swap the machine version). Checked against all 481 names in the app: plans, plan builder, library and tips. New figures: neutral-grip pull-up and low-to-high cable fly (cables from low, hands sweep up to chest height).
   - Overhead cable triceps extension corrected: split stance with a slight lean, elbows up by your ears, head in front of the arms, straightening forward and up.
+- **Sign-in errors are specific (build 51):** if Google sign-in fails, the exact error shows in small text under the message, and goes to crash reports when they’re on.
 - **Fixes from the full test run (build 50):**
   - **Nothing lost when the app closes:** changes are saved the moment the app goes to the background or closes.
   - **lb users:** picking lb at sign-up now sets the lifting unit too. A new “Weights in” setting in Profile changes it later.
