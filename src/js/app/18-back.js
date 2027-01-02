@@ -3,6 +3,7 @@
 function handleBack() {
   // 0. The interval timer, then a badge pop-up
   if ($('#perm-screen')) { closePerms(); return true; }
+  if (tourOpen()) { endTour(); return true; }
   if (paywallOpen()) { closePaywall(); return true; }
   if (howToOpen()) { closeHowTo(); return true; }
   if (wuOpen()) { wuDone(true); return true; }

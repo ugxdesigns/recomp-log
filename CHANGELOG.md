@@ -18,6 +18,9 @@ The full list of builds (date, commit, result, download link) is in [`releases/R
 
 Build 55 · test build. Includes everything in 1.8.0.
 
+**Build 60 · first-run tour (test build, draft for review):**
+- After sign-up (and the permissions step), an 8-step tour moves around the app with a spotlight and a short tip: today's workout, the suggested weights, Start and ✓, Progress tabs, weighing in, Change my plan, Profile settings, then back to Today. Back, Next, Skip tour; shows once. Replay from Profile → Help → Take the tour.
+
 **Build 58 · (test build):**
 - **Recovery and the light-day offer are one card on Today.** A good day is one slim line (tap for why). On a low day the same card turns amber (red for “Rest day?”) with **Make it a light day** under it. No second banner.
 - Fixed: “Make it a light day” inside the recovery details did nothing.

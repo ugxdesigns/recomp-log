@@ -22,11 +22,14 @@ let fails = 0, passes = 0;
 const ok = (cond, name, extra) => { if (cond) { passes++; console.log('ok   ' + name); } else { fails++; console.log('FAIL ' + name + (extra ? ' :: ' + extra : '')); } };
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+// The first-run tour after sign-up is skipped by itself, except in the tests that set window.__keepTour.
+const noTour = pg => pg.addInitScript(() => { new MutationObserver(() => { const t = document.querySelector('#tour [data-tour="skip"]'); if (t && !window.__keepTour) t.click(); }).observe(document, { childList: true, subtree: true }); });
 async function fresh(opts = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: opts.dark ? 'dark' : 'light' });
   const pg = await ctx.newPage();
   pg.errors = []; pg.on('pageerror', e => pg.errors.push(String(e)));
   await pg.route('**/pro.json*', r => r.fulfill({ body: '{"enabled":false}', contentType: 'application/json' }));
+  await noTour(pg);
   // Mark every badge as already seen so a pop-up never covers what a test taps (the badge test resets this).
   // The permissions step is marked as seen too (its own test resets it).
   await pg.goto(APP_URL); await pg.evaluate(SEED); await pg.evaluate(() => localStorage.setItem('recomp-perms-v1', '1')); await pg.evaluate(() => localStorage.setItem('recomp-badges-seen', JSON.stringify(['first','w10','w25','w50','w100','week','s4','s8','s12','b1','b25','b100','t10','t100','weigh10','weigh50','ss','back','goal','w250','s26','month','b250','pu1','pu10','sqbw','benchbw','dl15','t250','t500','sets500','sets1000','cmin300','cmin1000','ss10','try10','try25','kb1','hiit1','z2','allgroups','weigh100','wkweek','bfgoal']))); await pg.evaluate(() => localStorage.setItem('recomp-warmup', 'off')); await pg.reload(); await pg.waitForTimeout(700);
@@ -162,7 +165,7 @@ try {
   }
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
-    const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(String(e)));
+    const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(String(e))); await noTour(pg);
     await pg.clock.setFixedTime(new Date('2027-01-12T10:00:00'));
     await pg.goto(APP_URL); await pg.evaluate(SEED); await pg.reload(); await wait(pg, 1200);
     ok(/Welcome back/.test(await pg.innerText('#nudge-card')), 'after a week off, Today says welcome back');
@@ -220,7 +223,7 @@ try {
   }
   // ---- 1.7.0: three-step sign-up: goal and experience, plan, about you (weight optional) ----
   {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } }); const pg = await ctx.newPage();
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } }); const pg = await ctx.newPage(); await noTour(pg);
     pg.errors = []; pg.on('pageerror', e => pg.errors.push(String(e)));
     await pg.goto(APP_URL); await pg.evaluate(() => localStorage.clear()); await pg.reload(); await wait(pg, 700);
     ok((await pg.locator('#setup-form input[name="bgoal"]').count()) === 5 && (await pg.locator('#setup-form input[name="exp"]').count()) === 3, 'step 1 asks the goal (5) and lifting experience (3)');
@@ -238,11 +241,22 @@ try {
     ok((await pg.textContent('#su-h')) === 'Your goal' && await pg.isChecked('#setup-form input[name="exp"][value="new"]'), 'Back keeps your answers');
     await pg.click('#su-next'); await wait(pg, 200); await pg.click('#su-next'); await wait(pg, 300);
     ok((await pg.textContent('#su-h')) === 'About you' && (await pg.textContent('#su-next')) === 'Start', 'step 3: about you, with Start');
+    await pg.evaluate(() => { window.__keepTour = true; });
     await pg.click('#su-next'); await wait(pg, 800);
     const rt = await pg.evaluate(() => { const m = JSON.parse(localStorage.getItem('recomp-profile-v1')); return { p: m.profile, body: Object.keys(m.body || {}).length, tips: localStorage.getItem('recomp-tips') }; });
     ok(rt.p.routine.template === 'build' && rt.p.routine.days.length === 3 && rt.p.routine.build.where === 'kb' && rt.p.goal.direction === 'gain', 'the built plan is saved: 3 days, kettlebells, build muscle', JSON.stringify(rt.p.routine.build));
     ok(rt.p.goal.startWeight === null && rt.body === 0, 'you can start without entering your weight');
     ok(rt.tips === 'new', '“New to lifting” turns on form tips for new exercises');
+    // First-run tour: a spotlight walks through the app, then hands back to Today.
+    await wait(pg, 700);
+    ok(await pg.locator('#tour .tr-tip').isVisible() && /1 of 8/.test(await pg.textContent('#tour')) && /Your workout for today/i.test(await pg.textContent('#tour h3')), 'after sign-up, a tour starts on Today (1 of 8)');
+    for (let i = 0; i < 3; i++) { await pg.click('#tour [data-tour="next"]'); await wait(pg, 250); }
+    ok(/4 of 8/.test(await pg.textContent('#tour')) && (await pg.getAttribute('#tab-progress', 'aria-selected')) === 'true', 'the tour moves around the app (step 4 is on Progress)');
+    await pg.click('#tour [data-tour="back"]'); await wait(pg, 250);
+    ok(/3 of 8/.test(await pg.textContent('#tour')) && (await pg.getAttribute('#tab-log', 'aria-selected')) === 'true', 'Back goes to the step before');
+    await pg.click('#tour [data-tour="skip"]'); await wait(pg, 300);
+    ok((await pg.locator('#tour').count()) === 0 && (await pg.getAttribute('#tab-log', 'aria-selected')) === 'true', 'Skip tour closes it and goes back to Today');
+    ok(await pg.evaluate(() => localStorage.getItem('recomp-tour-pending')) === null, 'the tour shows only once');
     await pg.click('#tab-log'); await wait(pg);
     ok((await pg.textContent('#log-root, body')).includes('Add your weight'), 'Today asks for your weight instead of showing an empty goal');
     await pg.click('#start-btn'); await wait(pg, 500); await pg.click('#wu [data-wu="skip"]').catch(() => {}); await wait(pg, 300);
@@ -252,7 +266,7 @@ try {
   }
   // ---- Batch fixes: lb at sign-up, bench question, starting guesses, saving on close ----
   {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } }); const pg = await ctx.newPage();
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } }); const pg = await ctx.newPage(); await noTour(pg);
     pg.errors = []; pg.on('pageerror', e => pg.errors.push(String(e)));
     await pg.goto(APP_URL); await pg.evaluate(() => localStorage.clear()); await pg.reload(); await wait(pg, 700);
     await pg.click('#setup-form input[name="bgoal"][value="muscle"]', { force: true }); await pg.click('#su-next'); await wait(pg, 300);
@@ -681,6 +695,10 @@ try {
     await pg.click('#profile-root [data-liftunit-set="kg"]'); await wait(pg);
     await pg.click('[data-choice="warm"]'); await wait(pg, 300); await pg.keyboard.press('Escape'); await wait(pg, 300);
     ok(await pg.locator('#choice-sheet').isHidden(), 'Escape closes the picker');
+    await pg.evaluate(() => { window.__keepTour = true; }); await pg.click('[data-tour-start]'); await wait(pg, 400);
+    ok(await pg.locator('#tour .tr-tip').isVisible(), 'the tour can be replayed from Profile → Help');
+    await pg.keyboard.press('Escape'); await wait(pg, 300);
+    ok((await pg.locator('#tour').count()) === 0, 'Escape ends the tour');
     ok(!pg.errors.length, 'no page errors with the 2.0 layout', pg.errors.join(' | '));
     await pg.context().close();
   }

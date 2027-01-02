@@ -76,5 +76,6 @@ function onSetupSubmit(e) {
   render();
   go(tpl === 'blank' ? 'plan' : 'log');
   // Last step: notifications and Health Connect, each with a reason (skippable).
-  setTimeout(showPerms, 400);
+  tourQueue();
+  setTimeout(async () => { await showPerms(); if (!$('#perm-screen')) maybeTour(); }, 400);
 }

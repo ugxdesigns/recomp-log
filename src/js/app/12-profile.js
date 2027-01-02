@@ -55,7 +55,7 @@ function renderProfile() {
     + '<h3 class="pgroup">Your data</h3>'
     + slist([appCard(), transferCardHtml()])
     + '<h3 class="pgroup">Help</h3>'
-    + slist([howToHtml(), feedbackRow(), troubleCardHtml()]);
+    + slist(['<button type="button" class="srow" data-tour-start><span class="sr-t"><b>Take the tour</b><small>A quick walk around the app</small></span>' + CHEV + '</button>', howToHtml(), feedbackRow(), troubleCardHtml()]);
   if (ui.helpOpen) updateAlertStatus();
   updateNotifState();
 }

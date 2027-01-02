@@ -27,7 +27,7 @@ async function showPerms() {
   document.body.appendChild(el); renderPerms();
   const b = el.querySelector('.btn'); if (b) b.focus();
 }
-function closePerms() { permsDone(); const el = $('#perm-screen'); if (el) el.remove(); renderProfile(); }
+function closePerms() { permsDone(); const el = $('#perm-screen'); if (el) el.remove(); renderProfile(); maybeTour(); }
 function bindPerms() {
   document.addEventListener('click', async e => {
     const b = e.target.closest('#perm-screen [data-perm]'); if (!b) return;
