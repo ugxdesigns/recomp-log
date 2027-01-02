@@ -100,7 +100,7 @@ function helpCard() {
   return feedbackCard() + '<details class="card acc" data-acc="help"' + (ui.helpOpen ? ' open' : '') + '><summary><span><b>Troubleshooting</b><small>Rest alerts, lock-screen timer test, app version</small></span></summary><div class="stack" style="margin-top:12px">'
     + (NA && NA.native ? '<p class="small" style="margin:0">Rest alerts: <span id="alert-status" class="muted">checking…</span></p><div id="alert-fix"></div>' : '')
     + crashToggleHtml()
-    + '<p class="muted small" style="margin:0"><a href="privacy.html">Privacy policy</a> · ' + versionText() + '</p>'
+    + '<p class="muted small" style="margin:0"><a href="privacy.html">Privacy policy</a> · <span data-version>' + versionText() + '</span></p>'
     + '</div></details>';
 }
 async function updateAlertStatus() {

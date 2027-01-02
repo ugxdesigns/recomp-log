@@ -15,7 +15,7 @@ function syncThemeColor() {
 function accentRowHtml() {
   const a = accentPref();
   return '<div class="set-line acc-line"><div><b>Colour</b><small>' + esc(ACCENTS.find(x => x[0] === a)[1]) + '</small></div><div class="swatches" role="radiogroup" aria-label="Colour">'
-    + ACCENTS.map(x => '<button type="button" role="radio" class="sw sw-' + x[0] + '" data-accent-set="' + x[0] + '" aria-checked="' + (a === x[0]) + '" aria-label="' + x[1] + '" title="' + x[1] + '"><i></i></button>').join('') + '</div></div>';
+    + ACCENTS.map(x => '<button type="button" role="radio" class="sw sw-' + x[0] + (x[0] !== 'blue' && !pro('themes') ? ' locked' : '') + '" data-accent-set="' + x[0] + '" aria-checked="' + (a === x[0]) + '" aria-label="' + x[1] + '" title="' + x[1] + '"><i></i></button>').join('') + '</div></div>';
 }
 function bindColours() {
   document.addEventListener('click', e => { const b = e.target.closest('[data-accent-set]'); if (b) { setAccent(b.dataset.accentSet); renderProfile(); const f = document.querySelector('[data-accent-set="' + b.dataset.accentSet + '"]'); if (f) f.focus(); } });

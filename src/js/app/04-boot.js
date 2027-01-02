@@ -7,6 +7,8 @@ async function init() {
   setTimeout(() => { const b = document.querySelector('.bnav .primary'); if (b) { b.classList.add('hello'); setTimeout(() => b.classList.remove('hello'), 1300); } }, 500);
   bindHealth();
   bindPerms();
+  bindPro();
+  bindDash();
   render();
   restoreTimer();
   // On the phone the app starts with the welcome / sign-in flow; in a desktop browser (previews and tests) it keeps everything in this browser.

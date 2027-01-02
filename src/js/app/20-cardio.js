@@ -5,7 +5,7 @@ function hrSet() { return settings().hr || {}; }
 function myMaxHr() { const h = hrSet(); return maxHrFor(h.age, h.max); }
 const HR_KEY = 'recomp-health-hr';
 // Heart rate comes with the one Health Connect connection (1.8.0).
-function hrOn() { return hcHas('heartRate'); }
+function hrOn() { return hcHas('heartRate') && pro('zones'); }   // zone analysis is Pro after launch
 function hrFlag(v) { try { localStorage.setItem(HR_KEY, v ? '1' : '0'); } catch (e) {} }
 function bpmText(lo, hi, max) { const a = zoneRange(lo, max), b = zoneRange(hi, max); return a && b ? a[0] + '–' + b[1] + ' bpm' : ''; }
 // The line under a cardio or interval card: which zone to aim for, in heart rate if we can, always in effort.

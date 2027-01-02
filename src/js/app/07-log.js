@@ -29,7 +29,11 @@ function cardCtx(ex, deload) {
   const light = !deload && (lightIn(sessNow, ex.id) || hurtLight);
   const lastS = lastH && state.sessions[lastH.key];
   const pace = !deload && !light && !ramp.plan && !!lastS && !lastH.light && fadedIn(lastS).indexOf(bidNow) !== -1 && !(sessNow && (sessNow.normal || []).indexOf(bidNow) !== -1);
-  const plan = (isAssist(ex) ? planAssist : planSession)(ex, hist, { unit: unit, step: step, fine: fine, deload: deload, light: light, hurt: hurtLight, actual: saved, goal: G, date: state.date, layoff: layoffDays(), ramp: deload || light ? null : ramp.plan, pace: pace, fewer: pace ? 1 : 0 });
+  const popts = { unit: unit, step: step, fine: fine, deload: deload, light: light, hurt: hurtLight, actual: saved, goal: G, date: state.date, layoff: layoffDays(), ramp: deload || light ? null : ramp.plan, pace: pace, fewer: pace ? 1 : 0 };
+  let plan = (isAssist(ex) ? planAssist : planSession)(ex, hist, popts);
+  // Health Connect: on a low-recovery day, or legs after a long run or ride yesterday, don't go up: keep last time's weights.
+  const why = plan.tag === 'up' && !deload && !light && !pace && !ramp.plan && state.date === todayIso() ? holdReason(ex) : '';
+  if (why) { plan = (isAssist(ex) ? planAssist : planSession)(ex, hist, Object.assign({}, popts, { pace: true, fewer: 0 })); if (plan.tag === 'hold') { plan.label = 'Hold today'; plan.text = why; } }
   if (pace && plan.tag === 'hold') { plan.label = 'Pace it'; plan.text = 'You ran low on energy late in your last ' + (lastH && dayName(state.sessions[lastH.key]) || 'workout') + ': same as last time, 1 set fewer.'; }
   const planned = Math.max(1, plannedSets(ex, deload) - (deload ? 0 : ramp.plan && !light ? ramp.plan.fewer : pace ? 1 : 0));
   const doneN = saved.filter(isDoneSet).length, skipN = saved.filter(isSkipSet).length;
@@ -681,4 +685,19 @@ function bindLog() {
     if (t.dataset.barother) { const v = parseNum(t.value); if (v != null && v >= 0 && v < 200) setBar(R.ex[t.dataset.barother], v); return; }
   });
   cards.addEventListener('focusout', e => { if (logStale && !(e.relatedTarget && cards.contains(e.relatedTarget))) setTimeout(() => { if (!editingLog()) renderLog(false); }, 0); });
+}
+
+// Why not to add weight today, from Health Connect (empty when there's no reason).
+const LEG_CARDIO = { running: 1, hiking: 1, biking: 1, cycling: 1, bikingStationary: 1, elliptical: 1, stairClimbing: 1, rowing: 1 };
+function holdReason(ex) {
+  if (typeof hcOn !== 'function' || !hcOn()) return '';
+  const r = recToday();
+  if (r && r.level !== 'good') return 'Recovery is low today' + (r.flags && r.flags.sleep ? ' (short night)' : r.flags && r.flags.rhr ? ' (resting heart rate is up)' : r.flags && r.flags.hrv ? ' (HRV is down)' : '') + ', so keep last time’s weights instead of going up.';
+  const g = muscleOf(ex);
+  if (g === 'quads' || g === 'hams' || g === 'calves') {
+    const since = Date.now() - 30 * 3600000, D = hcData().out || {};
+    const w = Object.keys(D).map(k => D[k]).find(o => LEG_CARDIO[o.type] && o.mins >= 40 && Date.parse(o.end || o.start) >= since);
+    if (w) return 'You did a ' + w.mins + '-min ' + ((OUT_NAMES[w.type] || 'workout').toLowerCase()) + ' in the last day, so keep leg weights where they were today.';
+  }
+  return '';
 }

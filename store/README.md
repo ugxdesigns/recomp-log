@@ -93,3 +93,29 @@ Play Console → App content → Health apps. Tick these and use one line each:
 | Exercise | Write | Saves workouts finished in Recomp Log so the user's other health apps can see them. |
 
 Data safety: add Health info → steps, sleep, heart rate (incl. resting and HRV), exercise. Collected: yes (on the device; in the user's account only if they sign in). Shared: no. Optional: yes.
+
+
+## Going live with 2.0 (Pro) on Google Play
+
+**Now, before day 14 of the closed test**
+1. **Payments profile:** Play Console → Settings → Payments profile. You can't create paid products without it. It needs your legal name, address and tax details.
+2. **Health apps declaration and Data safety** for the 1.8.0 Health Connect types (table above). Also add *Financial info → Purchase history* to Data safety for Pro.
+3. **Upload 1.9.0 to closed testing.** It includes Google Play Billing, and Play only lets you create products once a build with billing is uploaded.
+4. **Create the products** (Monetize → Products):
+   - Subscription `recomplog_pro`, with base plans `monthly` ($2.99) and `yearly` ($19.99). Add offer `trial-7d` (7 days free) on yearly only.
+   - One-time product `recomplog_pro_lifetime` ($49.99). Add a discount offer at $29.99 that ends 90 days after launch: the founder price.
+5. **RevenueCat** (revenuecat.com, free until about $2.5k a month in revenue):
+   - Create a project and add the Android app `com.recomplog.app`.
+   - Connect Google Play with a service-account JSON. RevenueCat's guide walks through Google Cloud and Play Console → Users and permissions.
+   - Create the entitlement `pro` and attach all three products. Create offering `default` with the monthly, annual and lifetime packages.
+   - Copy the **public Android SDK key** (starts with `goog_`) and give it to Claude. It goes in `app.config.json` → `revenuecatKey`.
+6. **License testing:** Play Console → Settings → License testing. Add your Gmail, so test purchases aren't charged.
+7. **Lifetime Pro for the 12 testers and you:** each person signs in once in the Pro build. Then, in RevenueCat → Customers, find them and use Grant entitlement → `pro` → Lifetime.
+
+**Day 14 (about 15 January)**
+8. **Apply for production:** Dashboard → Apply for production, and answer the questions about the closed test. Review usually takes a few days, sometimes up to 7.
+
+**Launch day (once production is approved)**
+9. **Release 2.0.0:** Claude builds it. Upload it to Production with a staged rollout: 20%, then 100% after a day or two with no crash spikes.
+10. **Turn Pro on:** Claude sets `"enabled": true` and `"founderUntil"` (launch + 90 days) in `src/pro.json`. The website updates in about a minute, and the app picks it up the next time it opens.
+11. **Store listing:** Play adds "In-app purchases" by itself. Mention Pro at the end of the description.

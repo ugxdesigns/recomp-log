@@ -26,6 +26,7 @@ async function fresh(opts = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: opts.dark ? 'dark' : 'light' });
   const pg = await ctx.newPage();
   pg.errors = []; pg.on('pageerror', e => pg.errors.push(String(e)));
+  await pg.route('**/pro.json*', r => r.fulfill({ body: '{"enabled":false}', contentType: 'application/json' }));
   // Mark every badge as already seen so a pop-up never covers what a test taps (the badge test resets this).
   // The permissions step is marked as seen too (its own test resets it).
   await pg.goto(APP_URL); await pg.evaluate(SEED); await pg.evaluate(() => localStorage.setItem('recomp-perms-v1', '1')); await pg.evaluate(() => localStorage.setItem('recomp-badges-seen', JSON.stringify(['first','w10','w25','w50','w100','week','s4','s8','s12','b1','b25','b100','t10','t100','weigh10','weigh50','ss','back','goal','w250','s26','month','b250','pu1','pu10','sqbw','benchbw','dl15','t250','t500','sets500','sets1000','cmin300','cmin1000','ss10','try10','try25','kb1','hiit1','z2','allgroups','weigh100','wkweek','bfgoal']))); await pg.evaluate(() => localStorage.setItem('recomp-warmup', 'off')); await pg.reload(); await pg.waitForTimeout(700);
@@ -502,11 +503,7 @@ try {
     await pg.goto(APP_URL.replace(/#.*$/, '') + '#body'); await wait(pg, 700);
     ok(!(await pg.locator('#pane-body').isHidden()) && (await pg.getAttribute('#tab-progress', 'aria-selected')) === 'true', 'old links to Body open Progress → Body');
     await pg.click('#tab-log'); await wait(pg);
-    ok((await pg.locator('#qw-form').count()) === 1 || (await pg.locator('.qw.done').count()) === 1, 'Today has a weigh-in card');
-    await pg.evaluate(() => { const m = JSON.parse(localStorage.getItem('recomp-profile-v1')); const t = new Date(); const k = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); delete m.body[k]; localStorage.setItem('recomp-profile-v1', JSON.stringify(m)); });
-    await pg.reload(); await wait(pg, 700);
-    await pg.fill('#qw-in', '79.6'); await pg.click('#qw-form button[type="submit"]'); await wait(pg, 400);
-    ok((await pg.textContent('.qw.done')).includes('79.6'), 'the quick weigh-in saves and confirms');
+    ok((await pg.locator('#view-log #qw-form').count()) === 0 && (await pg.locator('#view-log .qw').count()) === 0, 'Today has no weigh-in (it lives under Progress → Body)');
     ok((await pg.locator('#view-log #recap-card').count()) === 0, 'the weekly recap moved off Today');
     await pg.click('#tab-profile'); await wait(pg);
     const groups = await pg.$$eval('.pgroup', xs => xs.map(x => x.textContent));
@@ -578,14 +575,14 @@ try {
     ok((await pg.textContent('#hc-card')).includes('9,000'), 'the step goal can be changed');
     await pg.click('#tab-log'); await wait(pg, 400);
     const row = await pg.evaluate(() => [...document.querySelectorAll('.today-row .rt')].map(t => t.textContent));
-    ok(row.length === 3 && /Rest day\?|Take it easier/.test(row[0]) && /5,200/.test(row[1]) && /9,000/.test(row[1]), 'Today shows one slim row: recovery, steps against the goal, weigh-in', row.join(' | '));
+    ok(row.length === 2 && /Rest day\?|Take it easier/.test(row[0]) && /5,200/.test(row[1]) && /9,000/.test(row[1]), 'Today shows one slim row: recovery and steps against the goal (no weigh-in)', row.join(' | '));
+    const sug = await pg.evaluate(() => [...document.querySelectorAll('#log-cards .card[data-card]')].map(c => c.textContent).join(' | '));
+    ok(!/Go up/.test(sug), 'on a low-recovery day nothing says Go up', sug.slice(0, 300));
     ok(await pg.locator('#log-banners .lightbar.tired').isVisible() && (await pg.textContent('#log-banners')).includes('light day'), 'low recovery suggests a light day');
     await pg.click('.today-row [data-row="rec"]'); await wait(pg);
     ok(/Slept 4h 50m \(usually 7h 30m\)/.test(await pg.textContent('.row-detail')) && /Resting heart rate 64 bpm/.test(await pg.textContent('.row-detail')), 'tapping recovery says why (sleep and resting heart rate against usual)');
     await pg.click('.today-row [data-row="steps"]'); await wait(pg);
     ok((await pg.locator('.row-detail .mini-bars i').count()) === 7, 'tapping steps shows the last 7 days');
-    await pg.click('.today-row [data-row="wi"]'); await wait(pg);
-    ok(await pg.locator('.row-detail #qw-form').isVisible(), 'tapping weigh-in opens the weigh-in form');
     await pg.click('#tab-progress'); await wait(pg, 300);
     ok(/Also from other apps: 1 workout, 32 min \(Run 32 min\)/.test(await pg.textContent('#pane-lifts')), 'a run from Samsung Health shows in This week');
     await pg.click('#ptab-body'); await wait(pg, 300);
@@ -599,6 +596,47 @@ try {
     const sv = await pg.evaluate(() => window.__saved);
     ok(sv.length === 1 && /^recomp-/.test(sv[0].id) && sv[0].end > sv[0].start && sv[0].kind === 'strength', 'a rated workout is saved to Health Connect once (changing the rating doesn’t save it again), as strength training', JSON.stringify(sv));
     ok(!pg.errors.length, 'no page errors with Health Connect', pg.errors.join(' | '));
+    await pg.context().close();
+  }
+  // ---- 1.9.0: Pro (switch off = everything open; tester preview = locked), paywall, plan-edit lock, name edit, swipe to close ----
+  {
+    const pg = await fresh();
+    await pg.click('#tab-progress'); await wait(pg); await pg.click('#ptab-body'); await wait(pg, 400);
+    ok((await pg.locator('#pane-body .dash').count()) === 1 && (await pg.locator('#pane-body .pro-lock').count()) === 0, 'before launch, the Recomp dashboard is open to everyone');
+    ok(/On track|Holding|Getting stronger|slipping|Log a few/.test(await pg.textContent('#pane-body .dash-verdict')), 'the dashboard gives a one-line verdict');
+    await pg.click('#ptab-lifts'); await wait(pg, 300);
+    ok((await pg.locator('#pane-lifts .e1rm').count()) === 1 && (await pg.locator('#pane-lifts .mtrend').count()) === 1, 'Lifts has 1-rep-max trends and sets per muscle over 6 weeks');
+    await pg.click('#tab-profile'); await wait(pg);
+    ok((await pg.locator('.pro-row').count()) === 0, 'no Pro row before launch');
+    // Name: a pencil, then one row with the field, save and cancel.
+    await pg.click('[data-name-edit]'); await wait(pg);
+    const box = await pg.evaluate(() => { const f = document.querySelector('#pn-form'); const ys = [...f.children].filter(x => x.offsetParent && !x.classList.contains('sr-only')).map(x => Math.round(x.getBoundingClientRect().top)); return new Set(ys).size; });
+    ok(box === 1, 'editing the name is one row (field, save, cancel)');
+    await pg.fill('#pn-in', 'Sam'); await pg.press('#pn-in', 'Enter'); await wait(pg);
+    ok((await pg.textContent('.ph-name h2')) === 'Sam', 'the new name saves');
+    // Tester preview: tap the version 5 times.
+    await pg.evaluate(() => { const d = document.querySelector('details[data-acc="help"]'); if (d) d.open = true; });
+    await pg.evaluate(() => document.querySelector('[data-version]') ? 0 : 1);
+    for (let i = 0; i < 5; i++) await pg.evaluate(() => document.querySelector('[data-version]').click());
+    await wait(pg, 400);
+    ok((await pg.locator('.pro-row').count()) === 1, 'tapping the version 5 times turns on the Pro preview: a Pro row shows in Profile');
+    await pg.click('#tab-progress'); await wait(pg); await pg.click('#ptab-body'); await wait(pg, 400);
+    ok((await pg.locator('#pane-body .pro-lock .dash').count()) === 1 && /See Pro/.test(await pg.textContent('#pane-body .pro-over')), 'as a free user the dashboard is blurred with See Pro');
+    await pg.click('#pane-body [data-pro-see]'); await wait(pg, 400);
+    const pw = await pg.textContent('#pro-sheet');
+    ok(/See if your recomp is actually working/.test(pw) && /Yearly/.test(pw) && /Monthly/.test(pw) && /Lifetime/.test(pw) && /Restore purchases/.test(pw), 'See Pro opens the paywall: headline, yearly/monthly/lifetime, restore');
+    await pg.click('#pro-sheet .pw-x'); await wait(pg);
+    ok((await pg.locator('#pro-sheet').count()) === 0, 'the paywall closes');
+    await pg.click('#tab-plan'); await wait(pg, 300);
+    await pg.evaluate(() => { const b = document.querySelector('[data-ract="day-add"]'); if (b) b.click(); }); await wait(pg, 300);
+    ok((await pg.locator('#pro-sheet').count()) === 1, 'editing the plan (add a day) asks for Pro');
+    await pg.evaluate(() => closePaywall && 0).catch(() => {}); await pg.click('#pro-sheet .pw-x'); await wait(pg);
+    // Swipe down closes Change my plan.
+    await pg.click('[data-ract="rebuild"]'); await wait(pg, 400);
+    await pg.evaluate(() => { const p = document.querySelector('#plan-sheet .sheet-panel'); const mk = (type, y) => { const t = new Touch({ identifier: 1, target: p, clientX: 200, clientY: y }); p.dispatchEvent(new TouchEvent(type, { touches: type === 'touchend' ? [] : [t], changedTouches: [t], bubbles: true })); }; p.scrollTop = 0; mk('touchstart', 200); mk('touchend', 420); });
+    await wait(pg, 500);
+    ok(await pg.locator('#plan-sheet').isHidden(), 'swiping down closes Change my plan');
+    ok(!pg.errors.length, 'no page errors with Pro', pg.errors.join(' | '));
     await pg.context().close();
   }
   // ---- 1.8.0: permissions step (sign-up and once after updating) ----

@@ -34,6 +34,8 @@ for (const [mark, body] of [['/*@STYLES*/', read('src/css/app.css')], ['/*@HOWTO
 html = html.replace("const APP_VERSION = '1.0.0';", "const APP_VERSION = '" + cfg.versionName + "';");
 html = html.replace("const APP_BUILD = '';", "const APP_BUILD = '" + (process.env.GITHUB_RUN_NUMBER || '') + "';");
 html = html.replace("const CONTACT_EMAIL = '';", "const CONTACT_EMAIL = " + JSON.stringify(email) + ";");
+// RevenueCat's public Android key (safe to ship in the app). Empty until the Pro products exist.
+html = html.replace("const REVENUECAT_KEY = '';", "const REVENUECAT_KEY = " + JSON.stringify(String(cfg.revenuecatKey || '')) + ";");
 fs.writeFileSync(path.join(www, 'index.html'), html);
 copy('src/native.js', 'native.js');
 copy('node_modules/@capacitor/core/dist/capacitor.js', 'capacitor.js');
@@ -47,5 +49,7 @@ fs.writeFileSync(path.join(root, 'docs', 'privacy.html'), privacy);
 const del = fs.readFileSync(path.join(root, 'src/delete-account.html'), 'utf8').replaceAll('{{CONTACT_EMAIL}}', email || 'you@example.com');
 fs.writeFileSync(path.join(root, 'docs', 'delete-account.html'), del);
 fs.writeFileSync(path.join(www, 'delete-account.html'), del);
+// The Pro launch switch the app reads: https://ugxdesigns.github.io/recomp-log/pro.json
+fs.copyFileSync(path.join(root, 'src/pro.json'), path.join(root, 'docs', 'pro.json'));
 fs.writeFileSync(path.join(root, 'docs', 'index.html'), '<!DOCTYPE html><meta charset="utf-8"><title>Recomp Log</title><meta http-equiv="refresh" content="0; url=privacy.html"><a href="privacy.html">Privacy policy</a>\n');
 console.log('Built www/ and docs/ (version ' + cfg.versionName + ')');

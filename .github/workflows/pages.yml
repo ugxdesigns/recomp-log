@@ -1,6 +1,7 @@
 name: Publish privacy pages
 
-# Publishes the privacy policy and account-deletion pages at https://ugxdesigns.github.io/recomp-log/.
+# Publishes the privacy policy and account-deletion pages at https://ugxdesigns.github.io/recomp-log/,
+# and pro.json: the Pro launch switch the app reads ("enabled": true turns Pro on for everyone).
 # Kept apart from the Android build so a GitHub Pages hiccup never marks an app build as failed.
 # Runs only when those pages (or what they're built from) change, or from the Actions tab.
 on:
@@ -9,6 +10,7 @@ on:
     paths:
       - src/privacy.html
       - src/delete-account.html
+      - src/pro.json
       - scripts/build.mjs
       - app.config.json
       - .github/workflows/pages.yml

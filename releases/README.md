@@ -10,6 +10,7 @@ This folder records every version and every build of Recomp Log. Each entry give
 
 | Version | Build to use | Branch | Play Store | Release notes |
 |---|---|---|---|---|
+| **1.9.0** (Pro built in, switched off) | **55** | — | Test build; to closed testing once the Play steps in store/README.md are done | [release-notes-1.9.0.txt](../store/listing/release-notes-1.9.0.txt) |
 | **1.8.0** (Health Connect in one tap, layout, permissions step) | **54** | — | Test build; needs the Health apps declaration updated before Play | [release-notes-1.8.0.txt](../store/listing/release-notes-1.8.0.txt) |
 | **1.7.0** (How to, fitted plans, sign-in fix) | **52** | `release/1.7.0` (after release) | For closed testing (2 Jan 2027) | [release-notes-1.7.0.txt](../store/listing/release-notes-1.7.0.txt) |
 | **1.6.0** (warm up, make it yours) | **38** | `release/1.6.0` (after release) | Uploaded to closed testing, in review (1 Jan 2027) | [release-notes-1.6.0.txt](../store/listing/release-notes-1.6.0.txt) |
@@ -28,6 +29,7 @@ The build number is the GitHub Actions run number. Play uses it as the version c
 
 | Build | Date | Version | Commit | Result | What it was | Status |
 |---|---|---|---|---|---|---|
+| 55 | 2 Jan 2027 | 1.9.0 | (this commit) | ⏳ | Pro built in (switch off), Recomp dashboard, 1RM trends, muscle trend, data-aware suggestions, 1.8.0 fixes | **test only for now** |
 | 54 | 2 Jan 2027 | 1.8.0 | `6dcb04f` | ✅ | Health Connect in one tap (steps, recovery, outside workouts, saving workouts), Today row, Connections, permissions step | **test only for now** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/53303706975) |
 | 52 | 2 Jan 2027 | 1.7.0 | `bf90e46` | ✅ | 1.7.0 for testers: everything in 39–51, all four signing keys in the Firebase config, privacy policy updated | **use for 1.7.0** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/53246310939) |
 | 51 | 2 Jan 2027 | 1.7.0 | `be5533b` | ✅ | Sign-in screen shows the exact Google sign-in error (to find why Play testers can’t sign in) | **test only, don’t upload** · [run](https://github.com/ugxdesigns/recomp-log/actions/runs/53240322387) |

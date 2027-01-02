@@ -8,6 +8,18 @@ function renderProgressPane() {
   else { renderRecap(); renderProgress(); }
 }
 function bindLayout() {
+  // Swipe down to close any sheet (change plan, library, history, day picker), when it's scrolled to the top.
+  ['#plan-sheet', '#lib-sheet', '#hist-sheet', '#day-sheet'].forEach(sel => {
+    const sh = $(sel), panel = sh && sh.querySelector('.sheet-panel'); if (!panel) return;
+    let t0 = null;
+    const scroller = () => { let el = panel; const inner = panel.querySelector('.sheet-body, .sheet-scroll'); if (inner && inner.scrollHeight > inner.clientHeight) el = inner; return el; };
+    panel.addEventListener('touchstart', e => { const t = e.touches[0]; t0 = { x: t.clientX, y: t.clientY, top: scroller().scrollTop, inField: !!e.target.closest('input, textarea, select') }; }, { passive: true });
+    panel.addEventListener('touchend', e => {
+      if (!t0) return; const t = e.changedTouches[0], dx = t.clientX - t0.x, dy = t.clientY - t0.y;
+      if (dy > 80 && dy > Math.abs(dx) * 1.5 && t0.top <= 0 && !t0.inField) { const c = sh.querySelector('[data-sheet-close]'); if (c) c.click(); }
+      t0 = null;
+    });
+  });
   const topEl = $('#top'), onScroll = () => topEl.classList.toggle('scrolled', window.scrollY > 4);
   window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
   const tabs = $('.ptabs');
@@ -56,7 +68,7 @@ function todayRowHtml() {
   const tiles = [];
   if (r) tiles.push('<button type="button" class="rt rec ' + r.level + '" data-row="rec" aria-expanded="' + (open === 'rec') + '"><span class="dot" aria-hidden="true"></span><b>' + REC_WORD[r.level] + '</b><small>' + (r.sleep ? hm(r.sleep) + ' sleep' : 'Recovery') + '</small></button>');
   if (hcHas('steps')) tiles.push('<button type="button" class="rt steps" data-row="steps" aria-expanded="' + (open === 'steps') + '">' + ringSvg((st || 0) / stepGoal()) + '<b class="num">' + (st != null ? st.toLocaleString() : '—') + '</b><small>of ' + stepGoal().toLocaleString() + ' steps</small></button>');
-  tiles.push('<button type="button" class="rt wi' + (done ? ' done' : '') + '" data-row="wi" aria-expanded="' + (open === 'wi') + '"><b class="num">' + (done ? show(last.weight) + ' ' + u : 'Weigh in') + '</b><small>' + (done ? '✓ Today' : last ? 'Last ' + show(last.weight) + ' ' + u : 'Mornings, before food') + '</small></button>');
+  // Weigh-ins live under Progress → Body (not on Today).
   let detail = '';
   if (open === 'rec' && r) detail = '<div class="row-detail card"><ul class="plain small">' + recReasons(r).map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>'
     + '<p class="small muted" style="margin:6px 0 0">' + (r.level === 'good' ? 'Train as planned.' : r.level === 'easy' ? 'A light day would help: same plan, a bit lighter.' : 'Your body could use a rest. If you train, keep it light.') + '</p>'
@@ -65,7 +77,7 @@ function todayRowHtml() {
     const days = []; for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push(localDay(d.toISOString())); }
     const vals = days.map(d => D.steps[d] || 0), mx = Math.max(stepGoal(), ...vals), avg = Math.round(vals.reduce((a, b) => a + b, 0) / 7);
     detail = '<div class="row-detail card"><div class="mini-bars" aria-label="Steps, last 7 days">' + days.map((d, i) => '<span title="' + d + ': ' + vals[i].toLocaleString() + '"><i style="height:' + Math.max(4, Math.round(vals[i] / mx * 100)) + '%"' + (vals[i] >= stepGoal() ? ' class="hit"' : '') + '></i><em>' + 'SMTWTFS'[new Date(d + 'T12:00:00').getDay()] + '</em></span>').join('') + '<b class="goal-line" style="bottom:' + Math.round(stepGoal() / mx * 100) + '%"></b></div><p class="small muted" style="margin:6px 0 0">7-day average ' + avg.toLocaleString() + '. Goal and trend under Profile → Connections and Progress → Body.</p></div>';
-  } else if (open === 'wi') detail = '<div class="row-detail">' + weighFormHtml(u, last, today, show) + '</div>';
+  }
   return '<div class="today-row n' + tiles.length + '">' + tiles.join('') + '</div>' + detail;
 }
 function weighFormHtml(u, last, today, show) {
@@ -79,17 +91,8 @@ function weighFormHtml(u, last, today, show) {
 function renderQuickWeigh() {
   const el = $('#qw-card'); if (!el) return;
   if (!state.profile || state.readonly) { el.innerHTML = ''; return; }
-  if (hcOn() && (hcHas('steps') || recToday())) { el.innerHTML = todayRowHtml(); return; }
-  const u = bodyU(), ws = weighIns(state.body), last = ws[ws.length - 1], today = todayIso(), done = last && last.date === today;
-  const show = kg => fmtKg(Math.round(fromKg(kg, u) * 10) / 10);
-  if (done && !ui.qwEdit) {
-    el.innerHTML = '<div class="card qw done"><span class="qw-ic" aria-hidden="true">✓</span><div><b>Weighed in today: ' + show(last.weight) + ' ' + u + '</b><small>' + (ui.qwJust ? 'Saved. ' : '') + 'Trend and body fat under Progress → Body</small></div><button type="button" class="btn sec" data-qw="body">Trend</button></div>';
-    return;
-  }
-  const ago = last ? daysBetween(last.date, today) : null;
-  el.innerHTML = '<form class="card qw" id="qw-form" novalidate><div class="qw-txt"><b>Weigh-in</b><small>' + (last ? 'Last ' + show(last.weight) + ' ' + u + (ago === 0 ? ' today' : ago === 1 ? ', yesterday' : ', ' + ago + ' days ago') : 'Mornings, before food') + '</small></div>'
-    + '<label class="qw-in"><span class="sr-only">Weight in ' + u + '</span><input id="qw-in" class="in" type="text" inputmode="decimal" placeholder="' + (last ? show(last.weight) : (u === 'lb' ? '170' : '75')) + '"><span class="unit">' + u + '</span></label>'
-    + '<button class="btn" type="submit">Save</button><p class="status-line small" id="qw-status" aria-live="polite"></p></form>';
+  // Today shows only what Health Connect brings (recovery, steps). Weigh-ins are logged under Progress → Body.
+  el.innerHTML = hcOn() && (hcHas('steps') || recToday()) ? todayRowHtml() : '';
 }
 
 // Plans made before 1.7.0 had the Pull and Push finishers as notes. Turn them into real exercises once.

@@ -22,6 +22,9 @@ function setTheme(t) {
   if (NA && NA.setBars) NA.setBars(t);
   syncThemeColor();
 }
+const ICON_PEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>';
+const ICON_CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const ICON_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 function renderProfile() {
   const root = $('#profile-root');
   if (!state.role || !state.profile) { root.innerHTML = ''; return; }
@@ -30,13 +33,17 @@ function renderProfile() {
   const logged = Object.keys(state.sessions).filter(k => hasLogged(state.sessions[k])).length;
   const ws = weighIns(state.body);
   const th = themePref();
-  root.innerHTML = '<h3 class="pgroup first">You</h3><div class="card prof-head"><span class="av big">' + esc(initial) + '</span><div class="ph-main">' + (ui.nameEdit ? '<form id="pn-form" class="pn-form"><label class="sr-only" for="pn-in">Your name</label><input id="pn-in" class="in" type="text" maxlength="30" autocomplete="nickname" value="' + esc(state.profile.name || '') + '" placeholder="Your name"><button class="btn" type="submit">Save</button><button class="btn sec" type="button" data-name-cancel>Cancel</button></form>' : '<div class="ph-name"><h2>' + esc(nm || 'Your profile') + '</h2>' + (state.readonly ? '' : '<button type="button" class="linklike small" data-name-edit>' + (state.profile.name ? 'Edit' : 'Add your name') + '</button>') + '</div>') + '<div class="muted small">'
+  root.innerHTML = '<h3 class="pgroup first">You</h3><div class="card prof-head"><span class="av big">' + esc(initial) + '</span><div class="ph-main">' + (ui.nameEdit
+      ? '<form id="pn-form" class="pn-form"><label class="sr-only" for="pn-in">Your name</label><input id="pn-in" class="in" type="text" maxlength="30" autocomplete="nickname" value="' + esc(state.profile.name || nm || '') + '" placeholder="Your name">'
+        + '<button class="icon-btn pri" type="submit" aria-label="Save name">' + ICON_CHECK + '</button><button class="icon-btn" type="button" data-name-cancel aria-label="Cancel">' + ICON_X + '</button></form>'
+      : '<div class="ph-name"><h2>' + esc(nm || 'Your profile') + '</h2>' + (state.readonly ? '' : '<button type="button" class="icon-btn ghost" data-name-edit aria-label="' + (state.profile.name ? 'Edit your name' : 'Add your name') + '">' + ICON_PEN + '</button>') + '</div>') + '<div class="muted small">'
     + (signedIn() ? esc(u.email) + '<br><span class="ok-dot">●</span> Synced to your account' : 'Saved on this phone only · <button type="button" class="linklike" data-acc-open>Sign in to back up</button>') + '</div></div></div>'
     + '<div class="stat-row"><div class="stat"><b class="num">' + logged + '</b><span>workouts</span></div><div class="stat"><b class="num">' + ws.length + '</b><span>weigh-ins</span></div><div class="stat"><b class="num">' + R.days.length + '</b><span>training days</span></div></div>'
+    + proRowHtml()
     + '<h3 class="pgroup">Workouts</h3>'
     + warmCardHtml()
     + tipsCardHtml()
-    + zonesCardHtml()
+    + proLocked('zones', zonesCardHtml())
     + '<h3 class="pgroup">Appearance</h3>'
     + '<div class="card"><div class="set-line"><div><b>Light or dark</b><small>Auto follows your phone</small></div><div class="seg" role="group" aria-label="Theme">'
     + [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']].map(o => '<button type="button" data-theme-set="' + o[0] + '" aria-pressed="' + (th === o[0]) + '">' + o[1] + '</button>').join('') + '</div></div>' + accentRowHtml() + '</div>'
@@ -65,6 +72,9 @@ function bindProfile() {
   document.addEventListener('click', e => {
     if (e.target.closest('[data-name-edit]')) { ui.nameEdit = true; renderProfile(); const i = $('#pn-in'); if (i) { i.focus(); i.select(); } return; }
     if (e.target.closest('[data-name-cancel]')) { ui.nameEdit = false; renderProfile(); }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && e.target.id === 'pn-in') { ui.nameEdit = false; renderProfile(); }
   });
   document.addEventListener('submit', e => {
     if (e.target.id !== 'pn-form') return; e.preventDefault();

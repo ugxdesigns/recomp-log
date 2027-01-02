@@ -9,13 +9,18 @@
   if (native) document.documentElement.classList.add('native');
 
   function noop() {}
+  function proFrom(ci) {
+    var e = ci && ci.entitlements && ci.entitlements.active && ci.entitlements.active.pro;
+    if (!e) return { active: false };
+    return { active: !!e.isActive, product: e.productIdentifier || '', expires: e.expirationDate || null, willRenew: !!e.willRenew, period: e.periodType || '', store: e.store || '' };
+  }
   function reg(name) {
     try { return native && C.isPluginAvailable(name) ? C.registerPlugin(name) : null; } catch (e) { return null; }
   }
   var LN = reg('LocalNotifications'), FS = reg('Filesystem'), SH = reg('Share'), RT = reg('RestTimer'), APP = reg('App');
   var AUTH = reg('FirebaseAuthentication'), DB = reg('FirebaseFirestore');
   var BARS = reg('SystemBars');
-  var HEALTH = reg('Health'), HX = reg('HealthExtra'), CRASH = reg('FirebaseCrashlytics'), WIDGET = reg('HomeWidget');
+  var HEALTH = reg('Health'), HX = reg('HealthExtra'), RC = reg('Purchases'), CRASH = reg('FirebaseCrashlytics'), WIDGET = reg('HomeWidget');
 
   // ---- Firestore, shaped like the small database API the app already uses (doc/collection, set/delete/onSnapshot) ----
   function normErr(e) {
@@ -246,6 +251,42 @@
         return ((r && r.samples) || []).map(function (x) { return { t: Date.parse(x.startDate || x.endDate), bpm: +x.value }; }).filter(function (x) { return x.t > 0 && x.bpm > 0; });
       }, function () { return []; });
     },
+    // ---- Pro (RevenueCat) ----
+    // Entitlement 'pro' = an active subscription or the lifetime purchase. info(): { active, product, expires, willRenew, period, store }.
+    pro: !!RC,
+    proConfigure: function (apiKey, userId) {
+      if (!RC || !apiKey) return Promise.resolve(false);
+      return RC.configure({ apiKey: apiKey, appUserID: userId || null }).then(function () { return true; }, function () { return false; });
+    },
+    proInfo: function () {
+      if (!RC) return Promise.resolve(null);
+      return RC.getCustomerInfo().then(function (r) { return proFrom(r && r.customerInfo); }, function () { return null; });
+    },
+    // Packages in the default offering: [{ id, type: 'MONTHLY' | 'ANNUAL' | 'LIFETIME', price, priceString, perMonth, trialDays }].
+    proOfferings: function () {
+      if (!RC) return Promise.resolve([]);
+      return RC.getOfferings().then(function (o) {
+        var cur = o && o.current; if (!cur) return [];
+        return (cur.availablePackages || []).map(function (p) {
+          var pr = p.product || {}, intro = pr.introPrice, opt = pr.defaultOption, trial = opt && opt.freePhase ? opt.freePhase.billingPeriod : null;
+          var days = trial && trial.unit ? (trial.unit === 'DAY' ? trial.value : trial.unit === 'WEEK' ? trial.value * 7 : trial.unit === 'MONTH' ? trial.value * 30 : 0) : (intro && intro.price === 0 ? (intro.periodNumberOfUnits || 0) * (intro.periodUnit === 'WEEK' ? 7 : intro.periodUnit === 'MONTH' ? 30 : 1) : 0);
+          return { id: p.identifier, type: p.packageType, price: pr.price, priceString: pr.priceString, currency: pr.currencyCode, perMonth: pr.pricePerMonthString || null, trialDays: days || 0, _pkg: p };
+        });
+      }, function () { return []; });
+    },
+    proBuy: function (pkg) {
+      if (!RC) return Promise.resolve({ ok: false, cancelled: false });
+      return RC.purchasePackage({ aPackage: pkg._pkg || pkg }).then(function (r) { return { ok: true, info: proFrom(r && r.customerInfo) }; },
+        function (e) { return { ok: false, cancelled: !!(e && (e.userCancelled || e.code === '1' || e.code === 1)), message: (e && e.message) || '' }; });
+    },
+    proRestore: function () {
+      if (!RC) return Promise.resolve(null);
+      return RC.restorePurchases().then(function (r) { return proFrom(r && r.customerInfo); }, function () { return null; });
+    },
+    proLogIn: function (uid) { if (!RC || !uid) return Promise.resolve(null); return RC.logIn({ appUserID: uid }).then(function (r) { return proFrom(r && r.customerInfo); }, function () { return null; }); },
+    proLogOut: function () { if (!RC) return Promise.resolve(); return RC.logOut().catch(noop); },
+    proOnChange: function (fn) { if (RC) RC.addCustomerInfoUpdateListener(function (ci) { fn(proFrom(ci)); }).catch(noop); },
+    proManage: function () { window.open('https://play.google.com/store/account/subscriptions?package=com.recomplog.app', '_blank'); },
     // ---- Health Connect, everything at once (1.8.0) ----
     // Names: weight, bodyFat, heartRate, steps, sleep, restingHeartRate, heartRateVariability, workouts (read); saveWorkouts (write).
     // { available, granted: [names] }. Older app builds without HealthExtra fall back to the Health plugin (read types only).

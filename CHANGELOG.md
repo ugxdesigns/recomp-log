@@ -14,6 +14,36 @@ The full list of builds (date, commit, result, download link) is in [`releases/R
 
 ---
 
+## 1.9.0 (Pro built in, switched off; fixes from 1.8.0 testing)
+
+Build 55 · test build. Includes everything in 1.8.0.
+
+- **Pro is built in, with the launch switch off:**
+  - **Switch:** the app reads `pro.json` on the project website. While `"enabled"` is false, every Pro feature stays open to everyone, as before. Turning it on needs no new release.
+  - **Purchases:** through RevenueCat (Google Play Billing), with the `pro` entitlement = an active subscription or lifetime. Stays unlocked offline; Restore purchases; Manage opens Google Play.
+  - **Locked features** stay visible, blurred, with one line and **See Pro** (never hidden):
+    - Recomp dashboard
+    - 1-rep-max trends
+    - Sets per muscle over 6 weeks
+    - Heart-rate zone analysis
+    - Plan editing (buttons show a small PRO tag)
+    - Colour themes other than Blue (swatches show a lock)
+  - **Paywall:** the spec's headline and features; yearly (7-day trial, pre-selected), monthly and lifetime; the founder price when it's on; fine print. It shows unprompted only after the 3rd rated workout, at most once a week, and never during a workout.
+  - **Profile:** one "Recomp Log Pro" row under You: See Pro, or your plan and renewal date with Manage.
+  - **Grace:** anyone who already used sync or heart-rate zones when the switch turns on keeps them for 3 months.
+  - **Tester preview:** tap the version line (Profile → Help) 5 times to see the app as a free user after launch. Tap 5 times again to turn it off.
+- **New views (Pro after launch, open to all until then):**
+  - **Recomp dashboard** on Progress → Body: weight, body fat, lean mass, strength (estimated 1-rep max on your main lifts) and steps over 4, 8 or 12 weeks, with a one-line verdict.
+  - **Estimated 1-rep max** chart per lift on Lifts.
+  - **Sets per muscle, last 6 weeks**, with the 10–20 set band and "Falling behind" flags.
+- **Suggestions use Health Connect:** on a low-recovery day, or for leg exercises after a 40+ minute run or ride in the last day, exercises that would have gone up hold last time's weights, and say why.
+- **Fixes from testing 1.8.0:**
+  - Swipe down closes Change my plan (and the other sheets).
+  - Name editing is a pencil next to your name, then one row: field, ✓, ✕.
+  - Today no longer has a weigh-in card; weigh-ins are under Progress → Body.
+  - Export/backup buttons are equal width.
+- **Privacy policy:** new section on purchases (Google Play and RevenueCat).
+
 ## 1.8.0 (Health Connect in one tap, a tidier layout, permissions at sign-up)
 
 Build 54 · test build. Includes everything in 1.7.0.

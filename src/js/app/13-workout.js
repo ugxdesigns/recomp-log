@@ -164,6 +164,8 @@ function renderToday(info) {
   // A workout that's never rated shows them the next time the app opens on another day.
   const curS = state.sessions[sessKey()], midWorkout = !!(curS && hasLogged(curS) && !curS.rating && state.date === todayIso());
   clearTimeout(ui.badgeT); if (!ui.focus && !midWorkout && !$('#perm-screen')) ui.badgeT = setTimeout(() => { if (!$('#perm-screen')) checkBadges(); }, 700);
+  // Pro (after launch): the paywall may show on its own after the 3rd rated workout, once a week at most.
+  clearTimeout(ui.pwT); if (!ui.focus && !midWorkout) ui.pwT = setTimeout(maybePaywall, 3000);
   const btn = $('#start-btn');
   const total = info.total, n = info.n, any = info.any;
   btn.hidden = !total;

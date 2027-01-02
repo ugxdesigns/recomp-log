@@ -126,7 +126,8 @@ function renderProgress() {
     const v = thisW.sets[g] || 0, lv = lastW ? (lastW.sets[g] || 0) : null;
     return '<div class="mbar"><span class="mb-name">' + esc(groupShort(g)) + '</span><span class="mb-track">' + (v ? '<span class="mb-fill" style="width:' + (v / bmax * 100).toFixed(1) + '%"></span>' : '') + (lv ? '<span class="mb-tick" style="left:' + (lv / bmax * 100).toFixed(1) + '%"></span>' : '') + '</span><span class="mb-val num">' + v + (lv != null ? ' <small>vs ' + lv + '</small>' : '') + '</span></div>';
   }).join('') + '</div>' : '';
-  const card1 = '<div class="card"><div class="section-h"><h2>This week</h2><span class="muted small">Week ' + cw + (isDeload(thisW.win[0], G) ? ' · deload' : '') + '</span></div>' + tiles + outsideHtml(thisW.win) + bestList + bars + '</div>';
+  const mtrend = muscleTrendHtml(cw, look);
+  const card1 = '<div class="card"><div class="section-h"><h2>This week</h2><span class="muted small">Week ' + cw + (isDeload(thisW.win[0], G) ? ' · deload' : '') + '</span></div>' + tiles + outsideHtml(thisW.win) + bestList + bars + (mtrend ? proLocked('muscles', mtrend) : '') + '</div>';
   // ---- Strength by muscle group ----
   const groups = MUSCLES.map(m => m[0]).filter(g => lifts.some(l => l.g === g));
   if (state.progressGroup !== 'all' && groups.indexOf(state.progressGroup) === -1) state.progressGroup = 'all';
@@ -171,7 +172,8 @@ function renderProgress() {
   const avgS = done.length ? avg(done.map(w => w.value)) : null;
   const card4 = '<div class="card"><div class="section-h"><h2>Workouts per week</h2></div><div class="chart" id="wk-chart"></div>'
     + '<p class="muted small" style="margin:6px 0 0">' + (avgS != null ? fmt1(avgS) + ' workouts a week on average across finished weeks.' : 'Your first week is in progress.') + (weeks.some(w => w.deload) ? ' D marks a deload week.' : '') + '</p></div>';
-  root.innerHTML = card1 + card2 + card3 + card4;
+  const e1 = e1rmHtml();
+  root.innerHTML = card1 + (e1 ? proLocked('e1rm', e1) : '') + card2 + card3 + card4;
   const sel = pool.find(l => l.ex.id === state.progressEx);
   if (sel) drawLiftChart(sel);
   barChart($('#wk-chart'), { bars: weeks, goal: goalN, height: 170, aria: 'Workouts logged in each week of the plan', fmt: v => v + ' workout' + (v === 1 ? '' : 's') });
