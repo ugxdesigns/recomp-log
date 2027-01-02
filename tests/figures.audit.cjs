@@ -22,7 +22,7 @@ const EXPECT = [
   [/squat|lunge|leg press|split|step-up|hack|lateral walk/, { knee: 55 }], [/leg extension|leg curl|nordic/, { knee: 60 }],
   [/deadlift|rdl|romanian|hinge|swing|good morning|pull-through|back extension|hip thrust|glute bridge|high pull|snatch/, { hip: 35 }],
   [/curl(?!.*leg)/, { elbow: 90, still: ['S', 'E'] }], [/pushdown|skull|triceps ext|triceps extension|dip/, { elbow: 60 }],
-  [/calf raise/, { ankleUp: 8 }], [/press|push-up/, { elbow: 45 }], [/pull-up|chin-up|inverted row/, { elbow: 45 }], [/row|pulldown|face pull/, { elbow: 45, hand: 35 }],
+  [/calf raise/, { ankleUp: 8 }], [/press|push-up/, { elbow: 45 }], [/pull-up|chin-up|inverted row/, { elbow: 45 }], [/straight-arm/, { hand: 35 }], [/row|pulldown|face pull/, { elbow: 45, hand: 35 }],
   [/lateral raise|fly|pull-apart|reverse pec|pec deck|halo/, { hand: 35 }], [/calf raise/, { ankleUp: 8 }], [/shrug/, { shoulderUp: 5 }],
   [/crunch|sit-up|rollout|knee raise/, { hip: 30 }],
 ];

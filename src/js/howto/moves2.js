@@ -273,8 +273,8 @@
   add('copenhagen plank', Object.assign({}, M['side plank'], { props: [FLOOR, ['bench', { x: 30, y: 212, w: 60, legs: [40, 80] }]],
     a: Object.assign({}, M['side plank'].a, { hip: [150, 242], eR: [232, 276], hR: [240, 278], fL: [44, 208], fR: [70, 262] }), b: Object.assign({}, M['side plank'].b, { hip: [150, 240], eR: [232, 276], hR: [240, 278], fL: [44, 208], fR: [70, 262] }),
     mus: { primary: ['adductors', 'obliques'], secondary: ['abs'] }, cues: ['Top leg on the bench', 'Lift your hips up', 'Straight line', 'Breathe and hold'] }));
-  add('ab wheel rollout', { view: 'side', props: [FLOOR],
-    a: { hip: [100, 222], tor: -35, th: 95, sh: 180, ft: 100, hand: [168, 262], straightArm: 1 }, b: { hip: [132, 250], tor: -10, th: 150, sh: 180, ft: 100, hand: [284, 262], straightArm: 1 },
+  add('ab wheel rollout', { view: 'side', vb: '10 -8 316 316', props: [FLOOR],
+    a: { hip: [100, 222], tor: -35, th: 95, sh: 180, ft: 100, hand: [168, 262], straightArm: 1 }, b: { hip: [145, 254], tor: -8, th: 154, sh: 180, ft: 100, hand: [300, 262], straightArm: 1 },
     at: [{ w: 'wheel' }], mus: { primary: ['abs'], secondary: ['lats', 'obliques'] }, grip: { k: 'over', w: 'narrow' }, tempo: [0.4, 1.6, 0.3, 1.4, 0.4],
     cues: ['Kneel, wheel under your shoulders', 'Roll out, ribs down', 'Only as far as your back stays flat', 'Pull back with your abs'] });
   add('dead bug', { view: 'side', mirror: 1, props: [FLOOR],

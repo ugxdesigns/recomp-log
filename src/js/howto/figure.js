@@ -44,7 +44,7 @@
     // while the torso leans. straightArm: the arm stays straight to the hand target (ab wheel).
     const uaA = p.uaT != null ? p.tor + p.uaT : p.ua, faA = p.faT != null ? p.tor + p.faT : p.fa;
     if (p.elbow) { j.E = p.elbow; j.H = p.hand || add(j.E, dir(p.fa), p.faLen || LEN.fa); }
-    else if (p.hand && p.straightArm) { j.H = p.hand; const f = ual / (ual + LEN.fa); j.E = [lerp(j.S[0], j.H[0], f), lerp(j.S[1], j.H[1], f)]; }
+    else if (p.hand && p.straightArm) { const dx = p.hand[0] - j.S[0], dy = p.hand[1] - j.S[1], d = Math.hypot(dx, dy) || 1; j.E = [j.S[0] + dx / d * ual, j.S[1] + dy / d * ual]; j.H = [j.S[0] + dx / d * (ual + LEN.fa), j.S[1] + dy / d * (ual + LEN.fa)]; }
     else if (p.hand && p.faVert) { j.H = p.hand; j.E = [p.hand[0], p.hand[1] + LEN.fa]; }   // forearm straight under the hand (pulldowns)
     else if (p.hand) { const r = ik(j.S, p.hand, ual, LEN.fa, p.eb || 1); j.E = r[0]; j.H = r[1]; }
     else { j.E = add(j.S, dir(uaA), ual); j.H = add(j.E, dir(faA), p.faLen || LEN.fa); }
