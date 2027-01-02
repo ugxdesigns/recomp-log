@@ -18,6 +18,11 @@ The full list of builds (date, commit, result, download link) is in [`releases/R
 
 Build 55 · test build. Includes everything in 1.8.0.
 
+**Build 58 · (test build):**
+- **Recovery and the light-day offer are one card on Today.** A good day is one slim line (tap for why). On a low day the same card turns amber (red for “Rest day?”) with **Make it a light day** under it. No second banner.
+- Fixed: “Make it a light day” inside the recovery details did nothing.
+- **Colours after launch:** a free user's saved colour goes back to Blue when Pro launches. Pro users keep theirs, and buying Pro while trying on a colour keeps it.
+
 **Build 56 · layout clean-up (test build):**
 - **Bottom menu:** icons only, the current tab in a soft pill with a solid icon (names stay for screen readers).
 - **Progress → Lifts** in sections: This week · **Strength** (strength by muscle as one compact row per muscle, 1-rep-max trends, recent bests) · **Volume** (sets per muscle, workouts per week) · **Exercises** (the full list, folded; tapping a muscle opens it with just that muscle).

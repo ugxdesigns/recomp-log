@@ -62,15 +62,17 @@ function ringSvg(frac) {
   return '<svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="ring-bg"/><circle cx="18" cy="18" r="15" class="ring-fg" stroke-dasharray="' + (c * f).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 18 18)"/></svg>';
 }
 function todayRowHtml() {
-  // One slim row: the recovery check. Steps and weigh-ins live under Progress → Body.
-  const r = recToday(), open = ui.rowOpen || '';
-  const tiles = [];
-  if (r) tiles.push('<button type="button" class="rt rec ' + r.level + '" data-row="rec" aria-expanded="' + (open === 'rec') + '"><span class="dot" aria-hidden="true"></span><b>' + REC_WORD[r.level] + '</b><small>' + (r.sleep ? hm(r.sleep) + ' sleep' : 'Recovery') + '</small></button>');
-  let detail = '';
-  if (open === 'rec' && r) detail = '<div class="row-detail card"><ul class="plain small">' + recReasons(r).map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>'
-    + '<p class="small muted" style="margin:6px 0 0">' + (r.level === 'good' ? 'Train as planned.' : r.level === 'easy' ? 'A light day would help: same plan, a bit lighter.' : 'Your body could use a rest. If you train, keep it light.') + '</p>'
-    + (lightDay() || r.level !== 'good' ? '' : '<p class="small" style="margin:6px 0 0">Sore or tired anyway? <button type="button" class="linklike" data-lightday="1">Make it a light day</button></p>') + '</div>';
-  return '<div class="today-row n' + tiles.length + '">' + tiles.join('') + '</div>' + detail;
+  // The recovery check and the light-day offer in one card (Today has no separate banner for it).
+  // Good day: one slim line; tap it for why. Low day: the same line with the light-day button under it.
+  const r = recToday(); if (!r) return '';
+  const open = ui.rowOpen === 'rec', sess = state.sessions[sessKey()], ld = lightDay();
+  const offer = r.level !== 'good' && !ld && !hasLogged(sess) && state.date === todayIso();
+  const head = '<button type="button" class="rt rec ' + r.level + '" data-row="rec" aria-expanded="' + open + '"><span class="dot" aria-hidden="true"></span><b>' + REC_WORD[r.level] + '</b><small>' + (r.sleep ? hm(r.sleep) + ' sleep' : 'Recovery') + '</small></button>';
+  const detail = open ? '<div class="row-detail"><ul class="plain small">' + recReasons(r).map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>'
+    + '<p class="small muted" style="margin:6px 0 0">' + (r.level === 'good' ? 'Train as planned.' : r.level === 'easy' ? 'A light day is the same plan, a bit lighter.' : 'Your body could use a rest. If you train, keep it light.') + '</p>'
+    + (ld || r.level !== 'good' || hasLogged(sess) ? '' : '<p class="small" style="margin:6px 0 0">Sore or tired anyway? <button type="button" class="linklike" data-lightday="1">Make it a light day</button></p>') + '</div>' : '';
+  const msg = offer ? '<div class="rec-offer"><span>' + (r.level === 'rest' ? 'You’re not well recovered today.' : 'Recovery is a bit low today.') + ' A light day would help.</span><button type="button" class="btn" data-lightday="1">Make it a light day</button></div>' : '';
+  return '<div class="today-row n1 rec-card ' + r.level + (offer ? ' offer' : '') + (open ? ' open' : '') + '">' + head + detail + msg + '</div>';
 }
 function weighFormHtml(u, last, today, show) {
   const ago = last ? daysBetween(last.date, today) : null;

@@ -1320,3 +1320,15 @@ a.srow { text-decoration: none; }
 .pal-try { position: sticky; bottom: 0; display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 12px; border-radius: 12px; background: var(--accent-wash); font-size: 14px; }
 .pal-try .btn { flex: none; white-space: nowrap; }
 .choices.pals { display: block; }
+
+/* ---- 2.0 · Recovery and the light-day offer in one card ---- */
+.rec-card { display: flex; flex-direction: column; gap: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+.rec-card .rt { border: 0; border-radius: 0; background: none; }
+.rec-card.offer { border-color: var(--warn); background: var(--warn-wash); }
+.rec-card.offer.rest { border-color: var(--bad); background: var(--bad-wash); }
+.rec-card.open:not(.offer) { border-color: var(--accent); }
+.rec-card .row-detail { margin: 0; padding: 0 14px 12px 34px; }
+.rec-offer { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 8px 10px 34px; font-size: 14px; }
+.rec-offer .btn { height: 36px; padding: 0 14px; flex: none; }
+.rec-card.open .rec-offer { padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--warn) 30%, transparent); }
+.today-row.n1 .rt[aria-expanded="true"] { border-color: transparent; }

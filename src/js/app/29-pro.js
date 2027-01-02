@@ -71,6 +71,9 @@ function proRecordGrace() {
 }
 function renderProUi() {
   document.documentElement.classList.toggle('lock-planEdit', !pro('planEdit'));
+  // Colours other than Blue are Pro: once Pro launches, a free user's saved colour goes back to Blue
+  // (a colour only being tried on in the colour sheet isn't saved, so it's left alone).
+  if (!pro('themes') && accentPref() !== 'blue') setAccent('blue');
   if (state.view === 'profile') renderProfile();
   else if (state.view === 'progress') renderProgressPane();
   else if (state.view === 'plan' && typeof renderPlan === 'function') renderPlan();

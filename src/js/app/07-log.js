@@ -336,10 +336,11 @@ function renderLog(force) {
     const ld = lightDay(), sess = state.sessions[sessKey()], nNormal = ld ? ((sess && sess.normal) || []).filter(id => (dp.ex || []).some(e => e.id === id)).length : 0;
     banners.push(ld
       ? '<div class="banner light-on" role="status"><div><b>Light day.</b> About 15% lighter, bottom of the range, nothing near failure.' + (nNormal ? ' ' + nNormal + ' exercise' + (nNormal > 1 ? 's' : '') + ' at normal weights.' : ' Any exercise that feels fine can stay at normal weights.') + '</div><button type="button" class="btn ghost" data-lightday="0">Turn off</button></div>'
-      : fatigueFlag(state.sessions, state.date) && !hasLogged(sess)
+      : fatigueFlag(state.sessions, state.date) && !hasLogged(sess) && !(state.date === todayIso() && hcOn() && recToday() && recToday().level !== 'good')
         ? '<div class="lightbar tired"><span>Your last few workouts felt like a lot. A light day today would help you recover.</span><button type="button" class="btn" data-lightday="1">Make it a light day</button></div>'
-        : (() => { const rc = state.date === todayIso() && typeof recToday === 'function' ? recToday() : null;
-            if (rc) return rc.level === 'good' || hasLogged(sess) ? '' : '<div class="lightbar tired"><span>' + (rc.level === 'rest' ? 'You’re not well recovered today.' : 'Recovery is a bit low today.') + ' A light day would help.</span><button type="button" class="btn" data-lightday="1">Make it a light day</button></div>';
+        : (() => { const rc = state.date === todayIso() && typeof recToday === 'function' && hcOn() ? recToday() : null;
+            // With a recovery check, the light-day offer lives in its card above (one card, not two).
+            if (rc) return '';
             return '<div class="lightbar"><span>Tired, sore, or a joint acting up?</span><button type="button" class="btn ghost" data-lightday="1">Make it a light day</button></div>'; })());
   }
   $('#log-banners').innerHTML = banners.filter(Boolean).join('');
@@ -350,6 +351,11 @@ function renderLog(force) {
   if (activeId) { const el = document.getElementById(activeId); if (el && $('#log-cards').contains(el)) el.focus(); }
 }
 function bindLightDay() {
+  $('#qw-card').addEventListener('click', e => {
+    const b = e.target.closest('[data-lightday]'); if (!b || state.readonly) return;
+    updateSession(sess => { sess.lightDay = b.dataset.lightday === '1'; if (!sess.lightDay) delete sess.normal; });
+    renderLog(true); retarget();
+  });
   $('#log-banners').addEventListener('click', e => {
     if (e.target.closest('[data-go="body"]')) { const q = $('#qw-in'); if (q && state.view === 'log') { q.scrollIntoView({ block: 'center' }); q.focus(); } else go('body'); return; }
     const b = e.target.closest('[data-lightday]'); if (!b || state.readonly) return;

@@ -593,9 +593,12 @@ try {
     ok(row.length === 1 && /Rest day\?|Take it easier/.test(row[0]) && !/5,200/.test(row[0]), 'Today shows one slim line: the recovery check only (steps and weigh-ins are under Progress → Body)', row.join(' | '));
     const sug = await pg.evaluate(() => [...document.querySelectorAll('#log-cards .card[data-card]')].map(c => c.textContent).join(' | '));
     ok(!/Go up/.test(sug), 'on a low-recovery day nothing says Go up', sug.slice(0, 300));
-    ok(await pg.locator('#log-banners .lightbar.tired').isVisible() && (await pg.textContent('#log-banners')).includes('light day'), 'low recovery suggests a light day');
+    ok(await pg.locator('#qw-card .rec-card.offer').isVisible() && /(Recovery is a bit low today|You’re not well recovered today)\. A light day would help/.test(await pg.textContent('#qw-card .rec-card')) && (await pg.locator('#log-banners .lightbar').count()) === 0, 'low recovery suggests a light day in the same card (no second banner)');
     await pg.click('.today-row [data-row="rec"]'); await wait(pg);
     ok(/Slept 4h 50m \(usually 7h 30m\)/.test(await pg.textContent('.row-detail')) && /Resting heart rate 64 bpm/.test(await pg.textContent('.row-detail')), 'tapping recovery says why (sleep and resting heart rate against usual)');
+    await pg.click('#qw-card .rec-offer [data-lightday="1"]'); await wait(pg, 400);
+    ok((await pg.locator('#qw-card .rec-offer').count()) === 0 && await pg.locator('#log-banners .light-on').isVisible(), 'Make it a light day from the card turns it on (and the offer goes)');
+    await pg.click('#log-banners [data-lightday="0"]'); await wait(pg, 400);
     await pg.click('#tab-progress'); await wait(pg, 300);
     ok(/Also from other apps: 1 workout, 32 min \(Run 32 min\)/.test(await pg.textContent('#pane-lifts')), 'a run from Samsung Health shows in This week');
     await pg.click('#ptab-body'); await wait(pg, 300);
@@ -631,8 +634,10 @@ try {
     // Tester preview: tap the version 5 times.
     await pg.evaluate(() => { const d = document.querySelector('details[data-acc="help"]'); if (d) d.open = true; });
     await pg.evaluate(() => document.querySelector('[data-version]') ? 0 : 1);
+    await pg.evaluate(() => { localStorage.setItem('recomp-accent', 'teal'); document.documentElement.setAttribute('data-accent', 'teal'); });
     for (let i = 0; i < 5; i++) await pg.evaluate(() => document.querySelector('[data-version]').click());
     await wait(pg, 400);
+    ok((await pg.evaluate(() => localStorage.getItem('recomp-accent'))) === null && !(await pg.evaluate(() => document.documentElement.hasAttribute('data-accent'))), 'once Pro launches, a free user’s colour goes back to Blue');
     ok((await pg.locator('.pro-row').count()) === 1, 'tapping the version 5 times turns on the Pro preview: a Pro row shows in Profile');
     await pg.click('#tab-progress'); await wait(pg); await pg.click('#ptab-body'); await wait(pg, 400);
     ok((await pg.locator('#pane-body .pro-lock .dash').count()) === 1 && /See Pro/.test(await pg.textContent('#pane-body .pro-over')), 'as a free user the dashboard is blurred with See Pro');
