@@ -14,11 +14,19 @@
       },
       "oauth_client": [
         {
-          "client_id": "740285431363-mc7ib0hdv5iue1iurte70upjcuvu4jd1.apps.googleusercontent.com",
+          "client_id": "740285431363-c3mq4f827e3rhroaabjld5gveqlg2k5i.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.recomplog.app",
-            "certificate_hash": "c2af050c2e365281f9ddd3cae54196f59176de2d"
+            "certificate_hash": "af64af159757d44377292d947a779e62a7389715"
+          }
+        },
+        {
+          "client_id": "740285431363-m9r1ooi2namj0vna7mmjlq5lposfpv58.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.recomplog.app",
+            "certificate_hash": "c944fb88fc2c7c44a1a590a425e033e3a1b15da9"
           }
         },
         {
