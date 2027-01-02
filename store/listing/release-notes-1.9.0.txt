@@ -1,6 +1,8 @@
 - New Recomp dashboard: weight, body fat, lean mass and strength together
 - Estimated 1-rep-max trend for each lift
 - Sets per muscle over 6 weeks, with a target range
+- Health Connect: steps, sleep and a daily recovery check
 - Cleaner Progress, Profile and menu; long lists fold away
 - 25 colour themes
-- Suggestions hold the weight after a short night or a long run
+- A quick tour for new users
+- Fixed arm movements in several how-to animations
